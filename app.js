@@ -1,5 +1,12 @@
 const articles = [
   {
+    title: "Starlee",
+    description: "The operating system for self-directed learning.",
+    url: "/starlee/",
+    icon: "assets/starlee.png",
+    type: "link",
+  },
+  {
     title: "Open Source Speech‑to‑Text Tool",
     date: "May 20th, 2026",
     company: "",
@@ -62,7 +69,7 @@ function renderArticles() {
         card.rel = "noreferrer";
       }
     }
-    const metaLine = article.date ? formatDate(article.date) : `${article.company} · ${article.concept}`;
+    const metaLine = article.description || (article.date ? formatDate(article.date) : `${article.company} · ${article.concept}`);
     card.innerHTML = `
       <div class="icon" aria-hidden="true"></div>
       <div class="icon-label">${article.title}</div>
