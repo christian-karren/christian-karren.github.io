@@ -358,11 +358,13 @@ body {
 .icon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 26px 20px;
 }
 
 .icon-card {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   justify-items: center;
   gap: 10px;
   text-decoration: none;
@@ -414,13 +416,21 @@ body {
   content: none;
 }
 
+.icon-copy {
+  text-align: center;
+  line-height: 1.25;
+}
+
 .icon-label {
   font-size: 0.78rem;
   font-weight: 600;
-  text-align: center;
   text-shadow: 0 1px 4px rgba(255, 255, 255, 0.8);
-  line-height: 1.25;
-  min-height: 2.5em;
+}
+
+.icon-description {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  text-wrap: balance;
 }
 
 .icon-meta {
@@ -836,11 +846,10 @@ body {
 
   .icon-label {
     font-size: 0.74rem;
-    line-height: 1.25;
   }
 
   .icon-meta {
-    font-size: 0.7rem;
+    font-size: min(0.7rem, 3.25vw);
   }
 
   .modal {
