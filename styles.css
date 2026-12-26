@@ -50,6 +50,16 @@ body {
   overflow-x: hidden;
 }
 
+html.homepage,
+.homepage body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.homepage body {
+  display: flow-root;
+}
+
 .backdrop {
   position: fixed;
   top: 0;
