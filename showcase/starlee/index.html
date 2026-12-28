@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Starlee showcase</title>
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#010204}
+body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;color:#eee}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:750px;overflow:hidden;transform-origin:0 0}
+.fill{position:absolute;inset:0}
+.fill>img.photo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.moon{position:absolute;left:13%;top:15%;width:136px;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.star{position:absolute;border-radius:50%;background:#fafaff;box-shadow:0 0 4px #97c2ff,0 0 9px #75a9ff}
+.streak{position:absolute;left:610px;top:34px;width:190px;height:1.5px;background:linear-gradient(to right,#fff,transparent);filter:drop-shadow(0 0 4px #fff);transform-origin:0 0;opacity:0}
+.brandblock{position:absolute;left:36%;top:39%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:620px}
+.lockup{display:flex;align-items:center;gap:22px}
+.lockup .emblem{width:104px;height:104px;filter:drop-shadow(0 4px 18px #02094888)}
+.lockup .wordmark{width:390px;filter:drop-shadow(0 2px 8px #0b1d9f55) drop-shadow(0 0 18px #acc7ff40)}
+.tagline{margin-top:20px;font-size:31px;font-weight:450;letter-spacing:-.025em;color:#fff;white-space:nowrap;text-shadow:0 1px 14px #040954}
+
+#dim{background:#01020a}
+#window{position:absolute;left:59px;top:32px;width:880px;height:520px;transform-origin:0 0;border-radius:12px;overflow:hidden;background:#121212;box-shadow:0 0 0 1px #ffffff24,0 34px 90px #000c,0 8px 24px #0008;display:flex}
+.lights{position:absolute;left:16px;top:14px;display:flex;gap:8px;z-index:3}
+.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.lights i:nth-child(2){background:#febc2e}
+.lights i:nth-child(3){background:#28c840}
+aside{width:200px;flex:none;background:#000;border-right:1px solid #ffffff12;padding:40px 8px 10px;font-size:13px;color:#f1f5f9}
+.side-head{height:40px;display:flex;align-items:center;margin-bottom:8px}
+.side-head .logo{width:20px;height:20px;margin-left:8px}
+.side-head .word{width:104px;margin-left:13px}
+.row{height:32px;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 10px;margin-bottom:2px}
+.row svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row .count{margin-left:auto;color:#fff9;font-size:12px}
+.row.on{background:#ffffff17;font-weight:600}
+.row.section{margin-top:12px}
+.row.sub{padding-left:36px;color:#fff9}
+
+main{position:relative;flex:1;overflow:hidden}
+.view{position:absolute;inset:0}
+h1{position:absolute;left:34px;top:30px;font-size:25.5px;font-weight:850;color:#fff}
+.actions{position:absolute;right:34px;top:32px;display:flex;gap:24px}
+.actions img{width:21px;height:21px;filter:brightness(0) invert(1)}
+.command{position:absolute;left:34px;right:34px;top:80px;height:56px;border-radius:12px;background:#fff;border:1px solid #000;box-shadow:3px 3px 0 #000;font-size:13px;font-weight:500;color:#0905057a;display:flex;align-items:center;padding-left:20px}
+.command b{position:absolute;right:10px;width:34px;height:30px;border-radius:8px;background:#000;color:#fff;display:grid;place-items:center;font-size:17px}
+.card{position:absolute;width:192px;height:196px;border-radius:12px;background:#13284b;border:1px solid #000;box-shadow:3px 3px 0 #000,0 12px 24px -18px #0007;color:#fff}
+.card h2{position:absolute;left:18px;right:16px;top:32px;font-size:18px;font-weight:780;line-height:1.2}
+.card small{position:absolute;left:18px;bottom:19px;font:700 12px ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace}
+.card em{position:absolute;right:12px;top:8px;font-style:normal;font-size:17px;color:#fff}
+.card em.off{color:#ffffff66}
+
+#toast{position:absolute;right:22px;bottom:22px;width:322px;padding:12px 14px;display:flex;gap:12px;align-items:center;border-radius:16px;background:#2b2d33f5;border:1px solid #ffffff24;box-shadow:0 18px 44px #0009;z-index:4}
+#toast img{width:36px;height:36px}
+#toast strong{display:block;font-size:14px;font-weight:700;color:#fff}
+#toast span{display:block;margin-top:2px;font-size:12px;color:#fffa;white-space:nowrap}
+
+.bubble,.composer{background:#1e1e20;border:1px solid #000d;border-radius:12px;box-shadow:2px 3px 0 #000e,inset 0 0 0 1px #ffffff0f}
+.composer{position:absolute;left:40px;right:40px;height:92px}
+.composer .text{position:absolute;left:18px;top:17px;font-size:15px;white-space:pre}
+.composer .text.hint{color:#8a8a8e}
+.caret{display:inline-block;width:1.5px;height:17px;background:#eee;vertical-align:-3px}
+.composer .plus{position:absolute;left:18px;bottom:12px;font-size:23px;font-weight:300;color:#9ca3af}
+.composer .send{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:9px;background:#ffffff14;color:#8a8a8e;display:grid;place-items:center}
+.composer .send.ready{background:#fff;color:#000}
+.composer .send svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.starters{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:10px}
+.starters span{font-size:13px;color:#d1d5db;border:1px solid #ffffff1f;border-radius:999px;padding:9px 15px}
+#question{position:absolute;right:40px;top:44px;padding:11px 17px;font-size:15px}
+.searching{position:absolute;left:40px;top:124px;display:flex;align-items:center;gap:10px;font-size:14px;color:#9ca3af}
+.searching i{width:10px;height:10px;border-radius:50%;background:#dbe7f8;box-shadow:0 0 12px #9bbcff}
+#answer{position:absolute;left:40px;top:122px;right:40px;font-size:17px;font-weight:450;line-height:1.65;color:#d1d5db}
+#answer b{color:#fff;font-weight:700}
+#answer .w{opacity:0}
+#sources{position:absolute;left:40px;top:216px;right:40px;border-top:1px solid #ffffff1a;padding-top:16px}
+.source{display:flex;gap:12px;margin-left:20px;margin-bottom:14px}
+.source>span{font-size:13px;color:#9ca3af}
+.source strong{display:block;font-size:14px;font-weight:650;color:#eee}
+.source small{display:block;margin-top:4px;font-size:12px;color:#9ca3af}
+.source u{display:block;margin-top:7px;font-size:11px;font-weight:650;color:#9ca3af;text-decoration:none}
+#cursor{position:absolute;left:0;top:0;width:20px;z-index:6;filter:drop-shadow(0 2px 3px #0008)}
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="Starlee, the operating system for self-directed learning: a saved article lands in the library and Agent answers a question from it.">
+
+  <div class="fill" id="backdrop"><img class="photo" src="assets/forest.webp" alt=""></div>
+  <div class="fill" id="dim"></div>
+
+  <div id="window">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <aside>
+      <div class="side-head"><img class="logo" src="assets/emblem.png" alt=""><img class="word" src="assets/wordmark.webp" alt=""></div>
+      <div class="row on" id="nav-home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h12V9" fill="none"/></svg>Home<span class="count" id="count">3</span></div>
+      <div class="row"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.500-3-5.500 3 1-6.200L3 9.700l6.200-.9z"/></svg>Favorites<span class="count">1</span></div>
+      <div class="row"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>Archive</div>
+      <div class="row" id="nav-agent"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4zM12 7v6M9 10h6"/></svg>Agent</div>
+      <div class="row section"><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9zM8 8h.01"/></svg>Topics</div>
+      <div class="row sub">Memory</div>
+      <div class="row sub">Note-taking</div>
+      <div class="row sub">Reading</div>
+    </aside>
+    <main>
+      <div class="view" id="library">
+        <h1>Library</h1>
+        <div class="actions"><img src="assets/sort.png" alt=""><img src="assets/edit.png" alt=""><img src="assets/settings.svg" alt=""></div>
+        <div class="command">Paste a link or search your library<b>↵</b></div>
+        <div id="cards"></div>
+        <div id="toast"><img src="assets/emblem.png" alt=""><div><strong>Saved to Starlee</strong><span>Spaced repetition, explained</span></div></div>
+      </div>
+      <div class="view" id="chat">
+        <div class="starters" id="starters"><span>Recap my week</span><span>Connect ideas</span><span>Find something I read</span></div>
+        <div class="bubble" id="question">What should I remember about spaced repetition?</div>
+        <div class="searching" id="searching"><i></i>Searching your library…</div>
+        <p id="answer">Review something <b>just before you would forget it</b>. Each successful recall lets you wait longer before the next review.</p>
+        <div id="sources">
+          <div class="source"><span>1.</span><div><strong>Spaced repetition, explained</strong><small>Article · saved today</small><u>Open in My Library</u></div></div>
+        </div>
+        <div class="composer" id="composer">
+          <div class="text" id="draft"></div>
+          <span class="plus">+</span>
+          <span class="send" id="send"><svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-5 5m5-5 5 5"/></svg></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <svg id="cursor" viewBox="0 0 20 28"><path d="M2 2v20l5-4.500 3.500 8 4-1.800-3.500-7.700H18z" fill="#000" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg>
+
+  <div class="fill" id="brand">
+    <img class="photo" src="assets/forest.webp" alt="">
+    <img class="photo" id="wink" src="assets/wink.webp" alt="">
+    <div id="stars"></div>
+    <img class="moon" src="assets/moon.png" alt="">
+    <div class="streak" id="streak"></div>
+    <div class="brandblock" id="brandblock">
+      <div class="lockup"><img class="emblem" src="assets/emblem.png" alt=""><img class="wordmark" src="assets/wordmark.webp" alt="Starlee"></div>
+      <p class="tagline">The operating system for self-directed learning.</p>
+    </div>
+  </div>
+</div>
+<script>
+const DURATION = 15;
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const span = (t, from, to) => ease((t - from) / (to - from));
+const lerp = (a, b, k) => a + (b - a) * k;
+const show = (el, opacity, y = 0) => {
+  el.style.opacity = opacity;
+  el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
+  el.style.transform = y ? `translateY(${y}px)` : "";
+};
+
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 56 }, () => {
+  const el = document.createElement("i");
+  const size = random() < 0.12 ? 2.6 : 1.3;
+  el.className = "star";
+  el.style.cssText = `left:${random() * 74}%;top:${random() * 46}%;width:${size}px;height:${size}px`;
+  $("stars").append(el);
+  return { el, base: 0.3 + random() * 0.55, cycles: 3 + Math.floor(random() * 6), phase: random() * 6.283 };
+});
+
+const captures = [
+  ["Spaced repetition, explained", "Today"],
+  ["How to read a research paper", "Dec 21"],
+  ["The Feynman technique", "Dec 19", true],
+];
+const cards = captures.map(([title, date, favorite]) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `<em class="${favorite ? "" : "off"}">${favorite ? "★" : "☆"}</em><h2>${title}</h2><small>${date}</small>`;
+  $("cards").append(el);
+  return el;
+});
+const slot = (i) => ({ x: 34 + i * 210, y: 164 });
+
+const answerWords = [];
+(function wrap(node) {
+  [...node.childNodes].forEach((child) => {
+    if (child.nodeType !== 3) return wrap(child);
+    child.replaceWith(...child.textContent.split(/(?<= )/).map((word) => {
+      const el = document.createElement("span");
+      el.className = "w";
+      el.textContent = word;
+      answerWords.push(el);
+      return el;
+    }));
+  });
+})($("answer"));
+
+const question = $("question").textContent;
+const cursorPath = [
+  [6.9, 820, 540], [7.9, 152, 303], [8.6, 152, 303],
+  [9.4, 700, 500], [10.2, 1132, 402], [10.9, 1132, 402], [11.6, 1190, 600],
+];
+
+function render(time) {
+  const t = ((time % DURATION) + DURATION) % DURATION;
+
+  show($("brand"), t < 8 ? 1 - span(t, 3.5, 4.2) : span(t, 13.75, 14.6));
+  const title = t < 8 ? 1 - span(t, 3.15, 3.55) : span(t, 14.35, 14.95);
+  $("brandblock").style.opacity = title;
+  $("brandblock").style.transform = `translate(-50%, calc(-50% - ${10 * (1 - title)}px))`;
+  stars.forEach((s) => { s.el.style.opacity = s.base * (0.7 + 0.3 * Math.sin(6.283 * s.cycles * t / DURATION + s.phase)); });
+  const fall = (t - 1.0) / 0.9;
+  $("streak").style.opacity = fall > 0 && fall < 1 ? Math.sin(Math.PI * fall) : 0;
+  $("streak").style.transform = `rotate(-27deg) translateX(${lerp(60, -330, clamp(fall))}px)`;
+  $("wink").style.opacity = span(t, 2.2, 2.3) * (1 - span(t, 2.65, 2.8));
+
+  $("dim").style.opacity = 0.34;
+  const enter = span(t, 3.5, 4.5);
+  $("window").style.transform = `translate(0, ${lerp(46, 0, enter)}px) scale(${1.32 * lerp(0.965, 1, enter)})`;
+
+  const inChat = t >= 8.25;
+  $("nav-home").classList.toggle("on", !inChat);
+  $("nav-agent").classList.toggle("on", inChat);
+  show($("library"), 1 - span(t, 8.25, 8.55));
+  show($("chat"), span(t, 8.4, 8.75));
+
+  const drop = span(t, 5.5, 6.3);
+  const shift = span(t, 5.35, 6.05);
+  cards.forEach((el, i) => {
+    if (i === 0) {
+      const { x, y } = slot(0);
+      const fallen = clamp((t - 5.5) / 0.8);
+      const bounce = 1 + 2.2 * Math.pow(fallen - 1, 3) + 1.2 * Math.pow(fallen - 1, 2);
+      el.style.cssText = `left:${x}px;top:${y - 90 * (1 - bounce)}px;opacity:${span(t, 5.5, 5.8)};transform:scale(${lerp(1.09, 1, drop)});z-index:2`;
+      const glow = span(t, 6.0, 6.3) * (1 - span(t, 7.4, 8.1));
+      el.style.boxShadow = `3px 3px 0 #000, 0 0 0 ${2 * glow}px #9bbcff, 0 0 ${30 * glow}px #6f9bff99`;
+      return;
+    }
+    const from = slot(i - 1), to = slot(i);
+    el.style.left = `${lerp(from.x, to.x, shift)}px`;
+    el.style.top = `${lerp(from.y, to.y, shift)}px`;
+  });
+  $("count").textContent = t < 5.9 ? "2" : "3";
+  const toast = span(t, 4.75, 5.15) * (1 - span(t, 7.45, 7.85));
+  show($("toast"), toast, -16 * (1 - toast));
+
+  const sent = t >= 10.35;
+  const typed = Math.round(clamp((t - 8.85) / 1.3) * question.length);
+  const draft = $("draft");
+  const hint = sent || typed === 0;
+  draft.classList.toggle("hint", hint);
+  const text = sent ? "Ask anything about your library..." : typed ? question.slice(0, typed) : "Ask anything about your library...";
+  draft.textContent = text;
+  if (!hint) draft.insertAdjacentHTML("beforeend", '<i class="caret"></i>');
+  $("send").classList.toggle("ready", !sent && typed > 0);
+  $("composer").style.top = `${lerp(214, 402, span(t, 10.35, 10.75))}px`;
+  show($("starters"), 1 - span(t, 8.85, 9.05));
+  show($("question"), span(t, 10.45, 10.75), 14 * (1 - span(t, 10.45, 10.75)));
+  show($("searching"), span(t, 10.7, 10.85) * (1 - span(t, 11.3, 11.4)));
+  $("searching").firstElementChild.style.opacity = 0.65 + 0.35 * Math.sin(t * 9);
+  show($("answer"), t >= 11.4 ? 1 : 0);
+  answerWords.forEach((el, i) => { el.style.opacity = span(t, 11.4 + i * 0.05, 11.6 + i * 0.05); });
+  show($("sources"), span(t, 12.45, 12.8), 10 * (1 - span(t, 12.45, 12.8)));
+
+  let [, x, y] = cursorPath[0];
+  for (let i = 1; i < cursorPath.length; i++) {
+    const [from, fx, fy] = cursorPath[i - 1], [to, tx, ty] = cursorPath[i];
+    if (t > from) { const k = span(t, from, to); x = lerp(fx, tx, k); y = lerp(fy, ty, k); }
+  }
+  const press = Math.max(0, 1 - Math.abs(t - 8.2) / 0.12, 1 - Math.abs(t - 10.3) / 0.12);
+  const cursor = span(t, 6.9, 7.2) * (1 - span(t, 11.2, 11.6));
+  $("cursor").style.opacity = cursor;
+  $("cursor").style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.18 * press})`;
+}
+
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 750);
+  $("stage").style.transform = `scale(${k}) translate(-50%, -50%)`;
+}
+addEventListener("resize", fit);
+fit();
+
+window.seek = render;
+const still = new URLSearchParams(location.search).get("t");
+if (still !== null || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  render(Number(still));
+} else {
+  const start = performance.now();
+  requestAnimationFrame(function frame(now) {
+    render(Math.max(0, now - start) / 1000);
+    requestAnimationFrame(frame);
+  });
+}
+</script>
+</body>
+</html>
