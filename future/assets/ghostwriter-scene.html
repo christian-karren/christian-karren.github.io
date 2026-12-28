@@ -25,6 +25,10 @@
       overflow: hidden;
       background: #fff;
     }
+    .scene:target {
+      --duck-width: min(44cqw, 530px, 92vh);
+      --pond-y: calc(50svh + var(--duck-width) * .47 * 778 / 1026);
+    }
     .aurora, .aurora > * {
       position: absolute;
       inset: 0;
@@ -134,12 +138,21 @@
       transform-origin: 58% 0;
       transform: scaleY(-.42) translateY(-97%);
     }
+    .scene:target .reflection {
+      height: min(9cqw, 104px, 100svh - var(--pond-y) - 12px);
+    }
     @media (max-width: 620px) {
       .scene { --pond-x: 49%; --pond-y: 82%; }
       .copy { top: 24%; left: 50%; width: 88%; }
       .wordmark { width: min(62cqw, 270px); }
       .duck, .reflection { width: min(70cqw, 240px); }
       .reflection { height: min(15cqw, 52px); }
+      .scene:target {
+        --duck-width: min(70cqw, 240px);
+        --pond-x: calc(50% + var(--duck-width) * .08);
+        --pond-y: min(85svh, 100svh - min(15cqw, 52px) - 16px);
+      }
+      .scene:target .reflection { height: min(15cqw, 52px); }
     }
     @media (max-height: 610px) {
       .subtitle { margin: .75em auto 1.14em; }
@@ -154,7 +167,7 @@
   </style>
 </head>
 <body>
-  <main class="scene">
+  <main class="scene" id="centered-duck">
         <div class="aurora" aria-hidden="true">
           <div class="aurora-fallback"></div>
           <canvas hidden></canvas>
