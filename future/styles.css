@@ -16,7 +16,7 @@ body {
   padding: 36px 56px 96px;
 }
 
-h1, h2, h3, figure, ul { margin: 0; }
+h1, h2, figure, ul { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: #111; text-decoration: underline; }
 a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
@@ -79,42 +79,17 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
 h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing: .24px; }
 .events, .products { display: grid; gap: 20px; margin-top: 18px; }
 .events { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.event, .product { background: var(--frame); border-radius: 16px; }
-.event { position: relative; padding: 16px; }
-.event > img, .figma-event {
+.event { position: relative; }
+.event > img, .event > iframe {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
-  border-radius: 12px;
-  background: #f5f4f0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
 }
-.event > img { display: block; height: auto; object-fit: contain; }
-
-.figma-event {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #e8e6e1;
-  text-align: center;
-}
-.event-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #1e1e1e;
-}
-.event-icon img { border-radius: 8px; }
-.figma-event h3 { font-size: 20px; font-weight: 600; letter-spacing: -.4px; }
-.figma-event p { margin: 0; color: var(--muted); font-size: 13px; }
-.figma-event time {
-  color: #3f3e3c;
-  font: 12px/1.4 ui-monospace, monospace;
-  letter-spacing: .04em;
-}
+.event > img { object-fit: contain; }
 
 .upcoming {
   position: absolute;
@@ -133,7 +108,7 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   text-transform: uppercase;
 }
 
-.product { padding: 24px 24px 18px; }
+.product { padding: 24px 24px 18px; background: var(--frame); border-radius: 16px; }
 .product iframe {
   display: block;
   width: 100%;
@@ -174,7 +149,7 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   .intro { padding-top: 36px; }
   .showcase { margin-top: 36px; }
   .events { grid-template-columns: 1fr; }
-  .event, .product { padding: 12px; }
+  .product { padding: 12px; }
   .upcoming { top: 4px; right: 9px; }
   .product iframe { min-height: 504px; }
   .product figcaption { margin-top: 10px; }

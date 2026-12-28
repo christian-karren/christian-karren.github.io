@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Paint the Future — Luminous Canvas</title>
+  <style>
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      background: #fff;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <main aria-label="Paint the Future animated poster">
+    <canvas id="stage" role="img" aria-label="Friends of Figma San Francisco presents Paint the Future. The animated Figma logo rearranges above the title. Saturday, February 6, 2027 at 2:00 PM PST."></canvas>
+  </main>
+  <script>
+    'use strict';
+    const size = 1080;
+    const motionDuration = 7.84;
+    const pauseDuration = 10_000;
+    const frameTime = 0.08;
+    const radius = 90;
+    const canvas = document.querySelector('#stage');
+    const context = canvas.getContext('2d', { alpha: false });
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const mix = (a, b, f) => a + (b - a) * f;
+    const radians = degrees => degrees * Math.PI / 180;
+
+    // One line per source frame: five sets of center, angle and scale, then the highlight angle.
+    const keyframes = `
+      710 420 0 100 100 889 420 0 100 100 709 598 0 100 99 889 599 0 101 100 710 778 0 101 101 -120
+      710 420 0 100 100 889 420 0 101 100 710 598 0 100 99 889 599 0 101 100 710 778 0 100 101 -121
+      710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 889 599 0 101 100 740 800 343 102 100 -125
+      710 420 0 100 100 889 420 0 100 100 710 599 0 100 100 889 599 0 101 100 858 800 287 102 101 -129
+      710 420 0 100 100 888 420 0 102 100 710 599 0 100 100 889 599 0 101 100 888 778 270 100 100 -133
+      710 420 0 100 100 889 420 0 100 100 688 628 343 101 101 889 599 0 101 100 889 778 270 99 100 -137
+      710 420 0 100 100 889 420 0 101 100 686 747 290 103 102 889 599 0 101 100 889 778 270 99 99 -141
+      710 420 0 100 100 889 420 0 101 100 708 775 271 104 101 889 599 0 101 100 889 778 270 99 99 -144
+      710 420 0 100 100 889 420 0 101 100 709 778 270 100 100 856 599 0 102 100 889 778 270 100 99 -148
+      710 420 0 100 100 889 420 0 101 100 710 777 270 100 100 745 599 0 103 100 889 778 270 99 99 -149
+      710 420 0 100 100 889 421 0 101 100 710 779 270 100 100 712 598 0 103 100 889 778 270 99 99 -154
+      710 420 0 100 100 913 448 17 101 105 710 778 269 100 100 711 599 0 102 100 889 778 270 99 99 -159
+      710 420 0 100 100 915 570 72 103 103 710 778 270 100 100 711 598 0 102 100 889 778 270 99 99 -163
+      710 420 0 100 100 892 600 90 101 103 710 778 270 100 100 710 599 0 100 100 889 778 270 99 99 -165
+      746 401 18 100 100 892 600 90 100 103 710 778 270 100 100 710 599 0 100 100 889 778 271 99 99 -169
+      847 399 72 102 100 892 600 90 100 103 710 778 270 100 100 710 599 0 100 100 889 778 270 99 99 -173
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 599 0 100 100 889 778 270 99 99 -177
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 599 0 100 100 889 778 270 99 99 180
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 599 0 101 100 889 778 270 99 99 175
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 599 0 100 100 889 778 270 99 99 173
+      889 420 90 100 100 890 599 90 101 100 710 778 270 100 100 711 566 0 104 100 889 778 270 99 99 167
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 456 0 101 102 889 778 270 99 99 163
+      889 420 90 100 100 889 600 90 100 100 710 778 270 100 100 710 423 0 102 103 889 778 270 99 99 160
+      889 420 90 100 100 889 599 90 100 101 710 745 270 100 100 710 423 0 101 103 889 778 270 99 99 156
+      889 420 90 100 100 889 600 90 100 100 709 635 269 102 100 710 421 0 101 101 889 778 270 99 99 152
+      889 420 90 100 100 889 599 90 101 100 709 603 270 104 99 710 421 0 101 100 889 778 270 98 100 149
+      889 420 90 100 100 889 600 90 100 100 709 602 270 103 99 710 420 0 101 100 889 778 270 99 99 147
+      889 420 90 100 100 889 599 90 101 101 709 600 270 101 99 710 421 0 100 101 861 799 285 101 102 143
+      889 420 90 100 100 889 599 90 100 101 710 600 270 100 98 710 420 0 101 100 745 798 343 102 105 139
+      889 420 90 100 100 889 599 90 101 100 709 599 270 100 99 710 420 0 101 100 713 778 0 103 102 135
+      889 420 90 100 100 889 631 90 103 101 709 599 270 99 100 710 420 0 101 100 712 777 1 102 100 131
+      889 420 90 100 100 889 741 90 105 101 710 599 270 100 100 710 420 0 101 100 710 778 -1 100 100 128
+      889 420 90 100 100 889 775 90 104 102 710 599 270 100 100 710 420 0 101 100 709 778 -1 100 100 124
+      912 451 108 100 100 889 775 90 104 101 710 599 270 100 100 710 420 0 101 100 710 778 -1 100 100 120
+      914 568 163 100 102 889 776 90 103 101 710 599 270 100 100 710 420 0 101 100 710 778 -1 99 100 116
+      889 599 180 100 100 889 777 90 101 101 710 599 270 100 100 710 420 0 101 100 709 778 0 100 100 112
+      889 599 180 100 100 889 778 90 101 100 710 599 270 100 100 710 420 0 101 100 709 778 -1 100 99 108
+      889 599 180 100 100 889 777 90 100 101 710 599 270 100 100 710 420 0 101 100 709 778 -1 100 100 105
+      889 599 180 100 100 889 778 90 101 100 710 599 270 100 100 710 420 0 101 100 709 777 0 100 100 103
+      889 599 180 100 100 889 778 90 101 100 710 599 270 100 100 741 420 0 105 101 709 778 -1 100 100 98
+      889 599 180 100 100 889 777 90 101 101 710 599 270 100 100 853 421 0 104 100 709 778 0 100 100 93
+      889 599 180 100 100 889 777 90 101 101 710 599 270 100 100 884 421 0 106 100 709 778 0 100 100 89
+      889 599 180 100 100 889 778 90 101 101 687 569 288 100 100 887 420 0 103 100 709 778 0 100 100 87
+      889 599 180 100 100 889 778 90 101 100 687 455 342 103 103 887 421 0 103 100 709 778 -1 100 100 83
+      889 599 180 100 100 889 778 90 101 100 710 420 0 100 100 889 420 0 101 100 709 778 -1 100 99 80
+      889 599 180 100 100 889 778 90 101 100 710 421 0 100 101 889 420 0 101 100 709 719 0 100 101 76
+      889 599 180 100 100 889 778 90 101 100 710 421 0 100 101 889 420 0 101 100 710 661 -1 101 103 72
+      889 599 180 100 100 889 778 90 101 101 710 420 0 100 100 889 420 0 101 100 710 602 0 101 103 68
+      889 599 180 100 100 859 800 107 101 102 710 420 0 100 100 889 420 0 101 100 710 599 1 100 100 64
+      889 599 180 100 100 741 801 163 101 103 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 60
+      889 599 180 100 100 711 780 180 102 102 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 57
+      889 599 180 100 100 711 779 180 102 102 710 420 0 100 100 889 420 0 101 100 710 599 -1 100 100 55
+      889 622 180 100 100 711 779 180 101 102 710 420 0 100 100 889 421 0 100 100 710 599 0 100 100 52
+      889 687 180 100 100 710 779 180 101 102 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 47
+      889 777 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 44
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 39
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 421 0 100 100 710 599 0 100 100 36
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 32
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 28
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 24
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 100 101 710 599 0 100 100 20
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 100 101 710 599 0 100 100 16
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 100 101 710 599 0 100 100 13
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 100 101 710 599 0 100 100 11
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 7
+      889 778 180 100 100 710 778 180 101 100 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 3
+      889 789 180 100 91 710 789 180 100 91 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 0
+      889 801 180 100 83 710 801 180 100 83 710 420 0 100 100 889 420 0 101 100 710 599 0 100 100 -5
+      776 745 285 100 100 823 573 285 100 100 710 421 0 100 99 889 422 0 100 101 709 600 0 99 100 -8
+      735 366 50 100 100 864 510 50 100 100 709 426 0 100 99 889 426 0 100 100 710 606 -1 100 100 -13
+      777 206 76 100 100 817 352 76 100 100 709 437 -1 99 99 889 437 0 100 100 710 616 0 100 100 -15
+      838 175 130 100 100 736 295 130 100 100 710 454 0 101 97 890 452 0 101 103 710 632 -1 100 101 -19
+      870 183 163 101 101 714 230 163 101 101 709 475 0 101 98 889 476 0 101 104 710 657 -4 101 100 -24
+      889 188 184 101 102 710 177 184 101 102 709 505 0 101 100 889 508 0 101 102 710 687 -1 101 102 -28
+      885 208 197 101 101 714 155 197 101 101 709 539 -2 100 104 888 542 0 102 103 710 722 -1 100 101 -31
+      875 245 209 101 95 718 158 209 101 95 710 581 0 100 100 889 583 0 101 103 709 763 -1 101 101 -34
+      876 262 210 101 103 720 174 210 101 103 709 604 0 100 100 889 605 0 101 104 709 785 0 100 101 -37
+      862 308 226 102 102 736 180 226 102 102 710 649 0 101 102 889 652 0 101 101 709 831 0 100 101 -41
+      829 347 248 101 104 763 181 248 101 104 710 661 0 100 99 889 663 0 101 101 710 842 0 101 100 -45
+      782 384 279 101 104 810 207 279 101 104 710 668 -1 100 99 889 668 0 101 100 710 847 0 100 100 -49
+      725 403 324 101 104 870 298 324 101 104 710 670 0 100 100 889 670 0 101 100 710 849 0 100 100 -52
+      710 563 0 100 103 888 563 0 101 103 710 738 -1 100 105 889 744 0 102 101 711 922 0 100 101 -52
+      710 579 0 100 105 889 579 0 101 105 708 755 -2 101 102 888 759 0 102 103 710 939 -1 101 101 -57
+      710 576 0 100 102 888 576 0 102 102 708 752 -2 100 101 888 753 0 104 104 710 935 -1 100 100 -62
+      710 555 0 100 101 889 555 0 101 101 710 732 0 100 100 889 734 0 102 101 710 913 -1 100 101 -68
+      710 522 0 100 100 889 522 0 101 100 710 699 0 100 100 889 700 0 101 100 710 879 -1 100 100 -72
+      710 429 0 100 100 889 429 0 101 100 709 607 0 101 100 889 609 0 102 101 710 786 0 100 100 -74
+      710 359 0 100 102 889 359 0 102 102 710 536 0 101 100 889 538 0 102 101 709 717 0 100 102 -77
+      710 363 0 100 101 889 363 0 102 101 710 540 0 101 99 889 543 0 101 103 710 720 -2 102 101 -81
+      710 390 0 100 100 889 390 0 101 100 710 568 0 100 100 889 569 0 101 101 710 747 0 101 100 -85
+      710 413 0 100 100 889 413 0 101 100 710 591 0 100 100 889 592 0 101 100 710 770 0 100 100 -89
+      710 425 0 100 100 889 425 0 101 100 710 603 0 100 100 889 603 0 101 100 710 782 0 100 100 -93
+      710 428 0 100 100 889 428 0 101 100 710 605 0 100 100 889 606 0 101 100 710 784 0 100 100 -97
+      710 425 0 100 100 889 425 0 101 100 710 603 0 100 100 889 604 0 100 100 710 783 0 100 100 -100
+      710 423 0 100 100 889 423 0 101 100 710 601 0 100 100 889 601 0 101 100 710 780 0 100 100 -104
+      710 420 0 100 100 889 420 0 101 100 710 598 0 100 100 889 599 0 101 100 710 778 0 100 100 -108
+      710 420 0 100 100 889 420 0 101 100 710 597 0 100 100 889 599 0 101 100 710 777 0 100 100 -111
+      710 420 0 100 100 889 420 0 100 100 709 598 0 100 99 889 599 0 101 100 710 778 0 101 101 -120
+    `.trim().split(/\n/).map(line => {
+      const values = line.trim().split(' ').map(Number);
+      return Array.from({length: 5}, (_, i) => {
+        const n = i * 5;
+        return [values[n], values[n + 1], values[n + 2], values[n + 3] / 100, values[n + 4] / 100, values[25]];
+      });
+    });
+    // Interior samples from the reference PNG, converted from its Display profile to sRGB.
+    const palette = [
+      [255, 55, 55],
+      [255, 114, 56],
+      [135, 79, 255],
+      [0, 182, 255],
+      [35, 203, 113],
+    ];
+    const materials = palette.map(base => [base.map(c => c * .79), base, base.map(c => mix(c, 255, .43))]);
+    const neon = {
+      acrylic: {blur: 12, opacity: .33, offset: 0},
+      'neon-glass': {blur: 24, opacity: .40, offset: 0},
+      backlit: {blur: 19, opacity: .57, offset: 0},
+      dichroic: {blur: 9, opacity: .16, offset: 5},
+    };
+
+    function surface(w, h) {
+      const layer = document.createElement('canvas');
+      layer.width = w;
+      layer.height = h;
+      return layer;
+    }
+
+    function random(seed) {
+      return () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    function paintedMaterial(index) {
+      const size = 288;
+      const layer = surface(size, size);
+      const brush = layer.getContext('2d');
+      const pixels = brush.createImageData(size, size);
+      const [shadow, mid, light] = materials[index];
+      const rng = random(1289 + 971 * index);
+      for (let y = 0, i = 0; y < size; y++) {
+        for (let x = 0; x < size; x++, i += 4) {
+          const value = 0.49 + (rng() + rng() - 1) * 0.39;
+          const fleck = (rng() - 0.46) * 30;
+          const stops = value < 0.5 ? [shadow, mid] : [mid, light];
+          const fraction = value < 0.5 ? value * 2 : value * 2 - 1;
+          for (let c = 0; c < 3; c++) pixels.data[i + c] = mix(stops[0][c], stops[1][c], fraction) + fleck;
+          pixels.data[i + 3] = 255;
+        }
+      }
+      brush.putImageData(pixels, 0, 0);
+      return layer;
+    }
+
+    const studioLightRadius = 192;
+
+    function smoothMaterial(index, finish) {
+      const size = studioLightRadius * 2;
+      const layer = surface(size, size);
+      const brush = layer.getContext('2d');
+      const pixels = brush.createImageData(size, size);
+      const [shadow, mid, light] = materials[index];
+      for (let y = 0, i = 0; y < size; y++) {
+        for (let x = 0; x < size; x++, i += 4) {
+          const u = (x - size / 2) / 128;
+          const v = (y - size / 2) / 128;
+          const diffuse = (u + v) / 2;
+          let tone, sheen;
+          if (finish === 'glossy') {
+            tone = .52 - .38 * diffuse;
+            const panel = Math.hypot((u + .26 + .28 * (v + .40)) / .33, (v + .40) / .14);
+            sheen = .63 * Math.exp(-(panel ** 4)) +
+              .12 * Math.exp(-2 * ((u + .34) ** 2 + (v + .36) ** 2));
+          } else if (finish === 'matte') {
+            tone = .57 - .23 * diffuse;
+            sheen = .09 * Math.exp(-3 * ((u + .46) ** 2 + (v + .37) ** 2));
+          } else {
+            tone = .49 - .44 * diffuse;
+            const band = (v + .44 + .58 * u) / .26;
+            sheen = .29 * Math.exp(-(band ** 2) - ((u + .14) / .77) ** 2);
+          }
+          const stops = tone < .5 ? [shadow, mid] : [mid, light];
+          const blend = clamp(tone * 2 - (tone < .5 ? 0 : 1), 0, 1);
+          for (let c = 0; c < 3; c++) pixels.data[i + c] = mix(mix(stops[0][c], stops[1][c], blend), 255, sheen);
+          pixels.data[i + 3] = 255;
+        }
+      }
+      brush.putImageData(pixels, 0, 0);
+      return layer;
+    }
+
+    function distanceToRim(index, x, y) {
+      const arc = Math.abs(Math.hypot(x, y) - radius);
+      if (index === 3) return arc;
+      if (index === 4) {
+        const top = Math.hypot(x - clamp(x, 0, radius), y + radius);
+        const right = Math.hypot(x - radius, y - clamp(y, -radius, 0));
+        return x > 0 && y < 0 ? Math.min(top, right) : Math.min(top, right, arc);
+      }
+      const u = index === 1 ? -x : x;
+      const flat = Math.hypot(u - radius, y - clamp(y, -radius, radius));
+      const cap = Math.hypot(u - clamp(u, 0, radius), Math.abs(y) - radius);
+      return u <= 0 ? Math.min(flat, cap, arc) : Math.min(flat, cap);
+    }
+
+    function neonMaterial(index, id) {
+      const layer = surface(256, 256);
+      const brush = layer.getContext('2d');
+      const pixels = brush.createImageData(layer.width, layer.height);
+      const base = palette[index];
+      const bell = n => Math.exp(-n * n);
+      for (let y = -128, i = 0; y < 128; y++) {
+        for (let x = -128; x < 128; x++, i += 4) {
+          const u = x / radius, v = y / radius;
+          const d = distanceToRim(index, x, y);
+          const litSide = clamp(.48 - .29 * (u + v), .12, 1);
+          let tint, shine, spectrum = 0;
+          if (id === 'acrylic') {
+            tint = .48 - .63 * bell(d / 13);
+            shine = .70 * bell((d - 4.5) / 2.8);
+          } else if (id === 'neon-glass') {
+            tint = .19 + .42 * bell((u + .26) / .85) * bell((v + .28) / .82) -
+              .23 * bell((d - 13) / 8);
+            shine = .94 * bell((d - 2.5) / 2.3) * (.62 + .38 * litSide) +
+              .17 * bell((v + .42 + .54 * u) / .23);
+          } else if (id === 'backlit') {
+            tint = .08 - .22 * bell(d / 13);
+            shine = .64 * bell((d - 16) / 10) +
+              .88 * bell((d - 10) / 2.6) +
+              .25 * bell((u + .28) / .72) * bell((v + .36) / .77);
+          } else {
+            tint = .12 + .14 * (u - v) - .26 * bell((d - 7) / 5);
+            shine = .86 * bell((v + .42 + .40 * u) / .074) * bell((u + .14) / .76) +
+              .54 * bell((v - .48 - .25 * u) / .079) * bell((u - .25) / .65) +
+              .60 * bell((d - 2.7) / 2.4);
+            spectrum = .51 * bell((d - 6.5) / 3.3);
+          }
+          for (let c = 0; c < 3; c++) {
+            const iridescent = 176 + 79 * Math.cos(5 * (u - v) + 2 * Math.PI * c / 3);
+            const body = mix(base[c], tint < 0 ? 0 : 255, Math.min(Math.abs(tint), 1));
+            pixels.data[i + c] = mix(mix(body, iridescent, spectrum), 255, clamp(shine, 0, .96));
+          }
+          pixels.data[i + 3] = 255;
+        }
+      }
+      brush.putImageData(pixels, 0, 0);
+      return layer;
+    }
+
+    function studioLightMaterial(id) {
+      const layer = surface(studioLightRadius * 2, studioLightRadius * 2);
+      const brush = layer.getContext('2d');
+      const pixels = brush.createImageData(layer.width, layer.height);
+      for (let y = -studioLightRadius, i = 0; y < studioLightRadius; y++) {
+        for (let x = -studioLightRadius; x < studioLightRadius; x++, i += 4) {
+          const u = x / radius, v = y / radius;
+          const acrylic = id === 'acrylic';
+          const gradient = (acrylic ? .092 : .18) * clamp(-(u + v), -1, 1);
+          const sweep = acrylic
+            ? .30 * Math.exp(-(((v + .48 + .45 * u) / .038) ** 2) - (((u + .13) / .79) ** 2))
+            : 0;
+          const alpha = sweep + Math.abs(gradient) * (1 - sweep);
+          const white = sweep + Math.max(gradient, 0) * (1 - sweep);
+          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = alpha ? 255 * white / alpha : 0;
+          pixels.data[i + 3] = 255 * alpha;
+        }
+      }
+      brush.putImageData(pixels, 0, 0);
+      return layer;
+    }
+
+    const silhouettes = palette.map((_, i) => {
+      const path = new Path2D();
+      if (i === 3) {
+        path.arc(0, 0, radius, 0, 2 * Math.PI);
+      } else if (i === 4) {
+        path.moveTo(0, -radius);
+        path.lineTo(radius, -radius);
+        path.lineTo(radius, 0);
+        path.arc(0, 0, radius, 0, Math.PI * 1.5);
+      } else if (i === 1) {
+        path.moveTo(-radius, -radius);
+        path.lineTo(0, -radius);
+        path.arc(0, 0, radius, -Math.PI / 2, Math.PI / 2);
+        path.lineTo(-radius, radius);
+      } else {
+        path.moveTo(radius, radius);
+        path.lineTo(0, radius);
+        path.arc(0, 0, radius, Math.PI / 2, Math.PI * 1.5);
+        path.lineTo(radius, -radius);
+      }
+      path.closePath();
+      return path;
+    });
+
+    const haloRadius = 210;
+
+    function haloMaterial(index, {blur, opacity, offset}) {
+      const layer = surface(haloRadius * 2, haloRadius * 2);
+      const brush = layer.getContext('2d');
+      brush.translate(haloRadius, haloRadius + offset);
+      brush.filter = `blur(${blur}px)`;
+      brush.fillStyle = `rgba(${palette[index]},${opacity})`;
+      brush.fill(silhouettes[index]);
+      return layer;
+    }
+
+    const finishes = new Map();
+
+    function getFinish(id) {
+      if (!finishes.has(id)) {
+        const effect = Object.hasOwn(neon, id) ? neon[id] : null;
+        const paint = palette.map((_, i) => effect ? neonMaterial(i, id)
+          : id === 'grain' ? paintedMaterial(i) : smoothMaterial(i, id));
+        const halos = effect && palette.map((_, i) => haloMaterial(i, effect));
+        const studioLight = id === 'acrylic' || id === 'grain' ? studioLightMaterial(id) : null;
+        const studioPaint = !effect && id !== 'grain';
+        finishes.set(id, {paint, halos, studioLight, studioPaint});
+      }
+      return finishes.get(id);
+    }
+    const texture = 'acrylic';
+    const finish = getFinish(texture);
+
+    const dots = surface(1, 1).getContext('2d');
+
+    function poseAt(index, time) {
+      const frame = clamp(time / frameTime, 0, keyframes.length - 1);
+      const a = Math.floor(frame);
+      const b = Math.min(a + 1, keyframes.length - 1);
+      const p = frame - a;
+      const previous = keyframes[Math.max(0, a - 1)][index];
+      const following = keyframes[Math.min(b + 1, keyframes.length - 1)][index];
+      return keyframes[a][index].map((value, i) => {
+        const next = keyframes[b][index][i];
+        const delta = (from, to) => i === 2 || i === 5
+          ? ((to - from + 180) % 360 + 360) % 360 - 180
+          : to - from;
+        const step = delta(value, next);
+        if (i > 2 || !step) return value + step * p;
+        const tangent = other => step * other > 0 ? 2 * step * other / (step + other) : 0;
+        const start = tangent(delta(previous[i], value));
+        const end = tangent(delta(next, following[i]));
+        return value + p * (
+          p * (3 - 2 * p) * step + (1 - p) * ((1 - p) * start - p * end)
+        );
+      });
+    }
+
+    function paintedEdge(index, time, pose) {
+      const [x, y, angle, scaleX, scaleY] = pose;
+      const before = poseAt(index, time - .084);
+      const dx = x - before[0];
+      const dy = y - before[1];
+      const strength = clamp((Math.hypot(dx, dy) - 17) / 100, 0, 1);
+      if (!strength) return null;
+
+      const rotation = radians(angle);
+      const heading = Math.atan2(-dy, -dx) - rotation;
+      const centerX = index === 0 || index === 2 ? 14 : index === 1 ? -14 : 0;
+      const centerY = index === 4 ? -13 : 0;
+      const rng = random(7193 + 233 * index);
+      const edge = new Path2D();
+      const [r, g, b] = palette[index];
+      for (let i = -1; i <= 1; i++) {
+        const direction = heading + i * .52 + (rng() - .5) * .16;
+        const c = Math.cos(direction);
+        const s = Math.sin(direction);
+        let inside = 0;
+        let outside = 150;
+        for (let step = 0; step < 9; step++) {
+          const d = (inside + outside) / 2;
+          if (dots.isPointInPath(silhouettes[index], centerX + c * d, centerY + s * d)) inside = d;
+          else outside = d;
+        }
+        const rimX = centerX + c * inside;
+        const rimY = centerY + s * inside;
+        const phase = .82 + .18 * Math.sin(time * 18 + i * 1.7);
+        const length = (13 + 10 * rng()) * strength * phase;
+        const width = (9 + 5 * rng()) * Math.sqrt(strength);
+        const point = (u, v) => [rimX + c * u - s * v, rimY + s * u + c * v];
+        edge.moveTo(...point(-18, -width));
+        edge.bezierCurveTo(...point(1, -width), ...point(length * .45, -width * .38), ...point(length * .74, -width * .30));
+        edge.bezierCurveTo(...point(length * 1.10, -width * .22), ...point(length * 1.13, width * .24), ...point(length * .73, width * .32));
+        edge.bezierCurveTo(...point(length * .30, width * .43), ...point(-2, width), ...point(-18, width));
+        edge.closePath();
+
+        const bead = clamp((strength - .69) / .31, 0, 1);
+        if (i === (index % 2 ? -1 : 1) && bead > 0) {
+          const [px, py] = point(length + 8 + 11 * bead, width * .2);
+          const cos = Math.cos(rotation);
+          const sin = Math.sin(rotation);
+          context.beginPath();
+          context.ellipse(x + px * scaleX * cos - py * scaleY * sin,
+            y + px * scaleX * sin + py * scaleY * cos,
+            4 * bead, 2.5 * bead, direction + rotation, 0, Math.PI * 2);
+          context.fillStyle = `rgba(${r},${g},${b},${.85 * bead})`;
+          context.fill();
+        }
+      }
+      return edge;
+    }
+
+    function placePiece(pose) {
+      const [x, y, angle, scaleX, scaleY] = pose;
+      context.translate(x, y);
+      context.rotate(radians(angle));
+      context.scale(scaleX, scaleY);
+    }
+
+    function drawPiece(i, t, pose) {
+      const finishAngle = texture === 'grain' ? radians(keyframes[0][i][5]) : 0;
+      const edge = paintedEdge(i, t, pose);
+      const studioTransform = (finish.studioPaint || finish.studioLight) && context.getTransform();
+      const drawStudio = image => {
+        context.setTransform(studioTransform);
+        context.drawImage(image, pose[0] - studioLightRadius, pose[1] - studioLightRadius);
+      };
+      const paintFace = () => {
+        if (finish.studioPaint) {
+          drawStudio(finish.paint[i]);
+        } else {
+          context.rotate(finishAngle);
+          context.drawImage(finish.paint[i], -128, -128, 256, 256);
+          if (finish.studioLight) drawStudio(finish.studioLight);
+        }
+      };
+      context.save();
+      placePiece(pose);
+      if (edge) {
+        context.save();
+        const [r, g, b] = palette[i];
+        context.fillStyle = `rgb(${r},${g},${b})`;
+        context.fill(edge);
+        context.clip(edge);
+        paintFace();
+        context.restore();
+      }
+      context.clip(silhouettes[i]);
+      paintFace();
+      context.restore();
+    }
+
+    const titleArt = new Image();
+    const pointer = new Path2D('M0 0 L37 15.7 L21.2 21.6 L11.1 37.6 Z');
+    const blue = '#0d99ff';
+    const emblemScale = .55;
+    const emblemX = size / 2 - 799.5 * emblemScale;
+    const emblemY = 405 - 599 * emblemScale;
+
+    function drawFraming() {
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.font = '15px monospace';
+      context.letterSpacing = '2.1px';
+      context.fillStyle = '#454545';
+      context.fillText('FRIENDS OF FIGMA SAN FRANCISCO PRESENTS', 540, 91);
+      context.font = '28px monospace';
+      context.letterSpacing = '1.9px';
+      context.fillStyle = '#707070';
+      context.fillText('SAT, FEB 6, 2027 / 2:00 PM PST', 540, 983);
+
+      context.drawImage(titleArt, 261 * size / 1430, 928 * size / 1430, 914 * size / 1430, 138 * size / 1430);
+      const left = 119, top = 681, right = 963, bottom = 836;
+      context.strokeStyle = blue;
+      context.lineWidth = 1.25;
+      context.strokeRect(left, top, right - left, bottom - top);
+      context.fillStyle = '#fff';
+      for (const x of [left, right]) for (const y of [top, bottom]) {
+        context.fillRect(x - 4.5, y - 4.5, 9, 9);
+        context.strokeRect(x - 4.5, y - 4.5, 9, 9);
+      }
+      context.save();
+      context.translate(right + 7, bottom + 6);
+      context.lineJoin = 'round';
+      context.lineWidth = 3.2;
+      context.strokeStyle = '#fff';
+      context.shadowColor = 'rgba(20,36,56,.20)';
+      context.shadowBlur = 8 * canvas.width / size;
+      context.shadowOffsetY = 4 * canvas.height / size;
+      context.stroke(pointer);
+      context.shadowColor = 'transparent';
+      context.fillStyle = blue;
+      context.fill(pointer);
+      context.stroke(pointer);
+      context.restore();
+    }
+
+    function draw(t) {
+      t = Math.min(t, motionDuration);
+      context.setTransform(canvas.width / size, 0, 0, canvas.height / size, 0, 0);
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, size, size);
+      context.save();
+      context.translate(emblemX, emblemY);
+      context.scale(emblemScale, emblemScale);
+      const order = t >= 5.36 && t < 5.65 ? [1, 0, 4, 2, 3] : [4, 2, 3, 1, 0];
+      const poses = palette.map((_, i) => poseAt(i, t));
+      if (finish.halos) {
+        for (const i of order) {
+          context.save();
+          if (finish.studioLight) context.translate(4, 7);
+          placePiece(poses[i]);
+          context.drawImage(finish.halos[i], -haloRadius, -haloRadius);
+          context.restore();
+        }
+      }
+      for (const i of order) drawPiece(i, t, poses[i]);
+      context.restore();
+      drawFraming();
+    }
+
+    let time = 0;
+    let request;
+    let replay;
+
+    function play() {
+      time = 0;
+      draw(time);
+      const start = performance.now();
+      function tick(now) {
+        time = clamp((now - start) / 1000, 0, motionDuration);
+        draw(time);
+        if (time < motionDuration) {
+          request = requestAnimationFrame(tick);
+        } else {
+          replay = setTimeout(play, pauseDuration);
+        }
+      }
+      request = requestAnimationFrame(tick);
+    }
+
+    function syncMotion() {
+      cancelAnimationFrame(request);
+      clearTimeout(replay);
+      if (reduced.matches) {
+        time = 0;
+        draw(time);
+      } else {
+        play();
+      }
+    }
+
+    function resize() {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(bounds.width * ratio));
+      canvas.height = Math.max(1, Math.round(bounds.height * ratio));
+      draw(time);
+    }
+
+    titleArt.src = 'data:image/png;base64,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';
+    titleArt.decode().then(() => {
+      resize();
+      new ResizeObserver(resize).observe(canvas);
+      reduced.addEventListener('change', syncMotion);
+      syncMotion();
+    });
+  </script>
+</body>
+</html>
