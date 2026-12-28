@@ -1,7 +1,7 @@
 :root {
   --screen: 100vh;
   --gutter: 56px;
-  --corners: 35px 35px 0 0;
+  --corner: 35px;
 }
 
 @supports (height: 100svh) {
@@ -27,7 +27,9 @@ body { max-width: none; padding: 0; }
 .stage, .sheet { position: relative; }
 .stage:not(.lead), .sheet { z-index: 1; }
 .stage:not(.lead), .sheet, .stage:not(.lead) .sticky-screen { min-height: var(--screen); }
-.stage:not(.lead) .sticky-screen, .sheet { border-radius: var(--corners); overflow: hidden; }
+.stage:not(.lead) .sticky-screen, .sheet { overflow: hidden; }
+.stage:not(.lead) .sticky-screen { border-radius: var(--panel-corner, var(--corner)) var(--panel-corner, var(--corner)) 0 0; }
+.sheet { border-radius: var(--corner) var(--corner) 0 0; }
 .sticky-screen > iframe { display: block; width: 100%; height: var(--screen); border: 0; }
 .night .sticky-screen { background: #081f9d; }
 .dawn .sticky-screen { background: #eff3f7; }
@@ -41,15 +43,23 @@ body { max-width: none; padding: 0; }
 .sheet-content { max-width: 840px; margin-inline: auto; }
 
 @media (min-width: 1000px) {
-  :root { --corners: 50px 50px 0 0; }
+  :root { --corner: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage:not(.lead) { --panel-corner: 0px; }
 }
 
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .has-takeovers .stage { display: flow-root; }
+  .has-takeovers .stage:not(.lead) {
+    --dwell: calc(.65 * var(--screen));
+    min-height: calc(var(--screen) + var(--dwell));
+  }
   .has-takeovers .pin-track {
     position: absolute;
     inset: 0 0 auto;
-    height: calc(2 * var(--screen));
+    height: calc(2 * var(--screen) + var(--dwell, 0px));
   }
   .has-takeovers .lead .pin-track {
     position: relative;
