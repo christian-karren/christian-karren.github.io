@@ -1,0 +1,129 @@
+.variant .ambassador {
+  min-height: 87px;
+  justify-content: flex-end;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.variant .stickers { gap: 12px; }
+.variant .sticker img { width: var(--cognition-size); height: var(--cognition-size); border-radius: 0; }
+.variant .sticker { transform: none; }
+
+.variant .upcoming {
+  top: 12px;
+  right: 12px;
+  padding: 5px 11px;
+  transform: none;
+  border: 0;
+  box-shadow: none;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.v1 { --cognition-size: 30px; }
+.v1 .sticker {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(17, 17, 17, .08);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .04);
+}
+
+.v1 .upcoming {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(17, 17, 17, .08);
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(10px);
+  color: #111;
+}
+
+.v1 .upcoming::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #111;
+}
+
+.v2 .sticker, .v4 .sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  color: #111;
+  letter-spacing: normal;
+}
+
+.v2 { --cognition-size: 18px; }
+.v2 .stickers { gap: 8px; }
+.v2 .sticker {
+  height: 36px;
+  padding: 0 13px 0 10px;
+  border: 1px solid rgba(17, 17, 17, .1);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .04);
+  font-size: 13px;
+}
+
+.v2 .upcoming { box-shadow: 0 2px 8px rgba(0, 0, 0, .14); }
+
+.v3 { --cognition-size: 34px; }
+.v3 .sticker {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, .06), 0 4px 12px rgba(17, 17, 17, .08);
+}
+
+.v3 .sticker.figma { transform: rotate(-2.5deg); }
+.v3 .sticker.cognition { transform: rotate(2.5deg); }
+.v3 .upcoming {
+  transform: rotate(2deg);
+  border: 1.5px solid #fff;
+  box-shadow: 0 3px 10px rgba(17, 17, 17, .16);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.v4 { --cognition-size: 26px; }
+.v4 .stickers { align-items: center; }
+.v4 .sticker {
+  height: auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.v4 .stickers::before {
+  content: "";
+  order: 1;
+  width: 1px;
+  height: 16px;
+  background: rgba(17, 17, 17, .12);
+}
+
+.v4 .sticker.cognition { order: 2; }
+.v4 .upcoming {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(17, 17, 17, .8);
+  backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 540px) {
+  .variant .ambassador {
+    min-height: 79px;
+    justify-content: flex-start;
+  }
+}

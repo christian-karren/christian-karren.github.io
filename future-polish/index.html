@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Future | Design preview</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        color: #111;
+        font: 14px/1.4 Inter, system-ui, sans-serif;
+      }
+      header { padding: 16px clamp(20px, 4vw, 56px) 12px; border-bottom: 1px solid #1112; }
+      h1 { margin: 0; font-size: 16px; font-weight: 600; }
+      nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      button {
+        padding: 6px 10px;
+        border: 1px solid #1112;
+        border-radius: 6px;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover { border-color: #111; }
+      button[aria-pressed="true"] { background: #111; color: #fff; }
+      button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+      p { margin: 8px 0 0; color: #666; }
+      iframe { display: block; width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Future design preview</h1>
+      <nav aria-label="Preview versions">
+        <button type="button" aria-pressed="true" data-src="../future/" data-note="The current ambassador logos and event stickers, unchanged.">Current /future</button>
+        <button type="button" aria-pressed="false" data-src="./v1.html" data-note="Flat logo tiles and a frosted Upcoming pill.">V1 Flat minimal</button>
+        <button type="button" aria-pressed="false" data-src="./v2.html" data-note="Named brand pills and a solid black Upcoming pill.">V2 Brand pills</button>
+        <button type="button" aria-pressed="false" data-src="./v3.html" data-note="Gently tilted logo tiles and a slimmer Upcoming sticker.">V3 Refined stickers</button>
+        <button type="button" aria-pressed="false" data-src="./v4.html" data-note="Unboxed marks and a compact Upcoming badge.">V4 Editorial marks</button>
+      </nav>
+      <p id="description" aria-live="polite">The current ambassador logos and event stickers, unchanged.</p>
+    </header>
+    <iframe src="../future/" title="Current /future" aria-describedby="description"></iframe>
+    <script>
+      const buttons = document.querySelectorAll('nav button');
+      const preview = document.querySelector('iframe');
+      const description = document.querySelector('#description');
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          if (button.getAttribute('aria-pressed') === 'true') return;
+          document.querySelector('button[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+          button.setAttribute('aria-pressed', 'true');
+          description.textContent = button.dataset.note;
+          preview.title = button.textContent;
+          preview.src = button.dataset.src;
+        });
+      }
+    </script>
+  </body>
+</html>
