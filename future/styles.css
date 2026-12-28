@@ -5,7 +5,6 @@
   font-family: Inter, system-ui, sans-serif;
   --muted: #6b7280;
   --secondary: #707887;
-  --frame: #f4f4f5;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -16,7 +15,7 @@ body {
   padding: 36px 56px 96px;
 }
 
-h1, h2, figure, ul { margin: 0; }
+h1, h2, ul { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: #111; text-decoration: underline; }
 a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
@@ -108,18 +107,16 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   text-transform: uppercase;
 }
 
-.product { padding: 24px 24px 18px; background: var(--frame); border-radius: 16px; }
-.product iframe {
+.products > iframe {
   display: block;
   width: 100%;
   min-height: 345px;
-  aspect-ratio: 1280 / 560;
+  aspect-ratio: 1328 / 560;
   border: 0;
-  border-radius: 12px;
+  border-radius: 16px;
 }
 .starlee-scene { background: #020832; }
 .ghostwriter-scene { background: #fff; }
-.product figcaption { margin-top: 14px; font-size: 14px; font-weight: 600; letter-spacing: -.14px; }
 
 .writing { margin-top: 64px; padding-top: 28px; border-top: 1px solid #ececee; }
 .writing ul { padding: 18px 0 0; list-style: none; }
@@ -149,10 +146,8 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   .intro { padding-top: 36px; }
   .showcase { margin-top: 36px; }
   .events { grid-template-columns: 1fr; }
-  .product { padding: 12px; }
   .upcoming { top: 4px; right: 9px; }
-  .product iframe { min-height: 504px; }
-  .product figcaption { margin-top: 10px; }
+  .products > iframe { min-height: 504px; }
   .writing { margin-top: 48px; }
   .site-footer { margin-top: 40px; }
 }
