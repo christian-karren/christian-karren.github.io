@@ -1,50 +1,127 @@
-const track = document.querySelector('.takeovers');
-const night = track.querySelector('.night');
-const dawn = track.querySelector('.dawn');
-const header = document.querySelector('.site-header');
-const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-let frame = 0;
-let height;
-let inset;
+const stages = [...document.querySelectorAll('.stage')];
+const leadScreen = stages[0].querySelector('.sticky-screen');
+const sheet = document.querySelector('.sheet');
+const night = document.querySelector('.night');
+const dawn = document.querySelector('.dawn');
+const motion = matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const frames = new Map();
+let pendingFrame = 0;
+let wheelTarget = null;
+let wheelTime = 0;
+let lastScroll = scrollY;
+let viewportHeight = 1;
+let maxScroll = 0;
 
-function ease(value) {
-  const t = Math.max(0, Math.min(1, value));
-  return t * t * (3 - 2 * t);
-}
-
-function paint() {
-  frame = 0;
-  const entry = 1 - ease((night.getBoundingClientRect().top / height - .04) / .61);
-  const reveal = 1 - dawn.getBoundingClientRect().top / height;
-  const crossing = ease(reveal / .88);
-  const edgeGlow = Math.sin(Math.PI * crossing);
-  night.style.setProperty('--edge', `${inset * (1 - entry)}px`);
-  night.style.setProperty('--radius', `${16 * (1 - entry)}px`);
-  night.style.setProperty('--drift', `${-height * crossing * .037}px`);
-  night.style.setProperty('--zoom', 1 + crossing * .085);
-  night.style.setProperty('--light', Math.sqrt(crossing) * .96);
-  dawn.style.setProperty('--feather', `${edgeGlow * Math.min(105, height * .12)}px`);
-  dawn.style.setProperty('--haze', edgeGlow * .64);
-}
+const clamp = (value, max = 1) => Math.max(0, Math.min(value, max));
 
 function queuePaint() {
-  if (motion.matches && !frame) frame = requestAnimationFrame(paint);
+  if (motion.matches && !pendingFrame) pendingFrame = requestAnimationFrame(paint);
 }
 
-function measure() {
-  track.style.setProperty('--full-width', `${document.documentElement.clientWidth}px`);
-  height = night.offsetHeight;
-  inset = header.getBoundingClientRect().left;
+function paint(now) {
+  pendingFrame = 0;
+  if (!motion.matches) return;
+
+  if (wheelTarget !== null) {
+    const current = scrollY;
+    const distance = wheelTarget - current;
+    const elapsed = wheelTime ? now - wheelTime : 1000 / 60;
+    wheelTime = now;
+    if (Math.abs(distance) < 5) {
+      window.scrollTo(0, wheelTarget);
+      wheelTarget = null;
+    } else {
+      window.scrollTo(0, current + distance * (1 - .9 ** (elapsed * .06)));
+      queuePaint();
+    }
+    lastScroll = scrollY;
+  }
+
+  const progress = stages.map((stage, index) => {
+    const next = stages[index + 1] || sheet;
+    return clamp(1 - next.getBoundingClientRect().top / viewportHeight);
+  });
+
+  stages.forEach((stage, index) => {
+    const value = progress[index];
+    stage.style.setProperty('--progress', value);
+    const copy = frames.get(stage);
+    if (copy) copy.style.scale = 1 - .2 * value;
+  });
+
+  const crossing = progress[1];
+  dawn.style.setProperty('--art-scale', .9 + .1 * clamp(crossing / .85));
+  dawn.style.setProperty('--glow', Math.sin(Math.PI * crossing) ** 1.4 * .75);
+}
+
+function onScroll() {
+  if (wheelTarget !== null && scrollY !== lastScroll) wheelTarget = null;
   queuePaint();
 }
 
+function onWheel(event) {
+  if (!motion.matches || !finePointer.matches || !event.cancelable || event.defaultPrevented ||
+      event.ctrlKey || event.shiftKey || event.altKey || event.metaKey ||
+      Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight : 1;
+  const target = clamp((wheelTarget ?? scrollY) + event.deltaY * unit, maxScroll);
+  if (target === scrollY && wheelTarget === null) return;
+
+  event.preventDefault();
+  if (wheelTarget === null) wheelTime = 0;
+  wheelTarget = target;
+  queuePaint();
+}
+
+function measure() {
+  viewportHeight = night.querySelector('.sticky-screen').offsetHeight || 1;
+  leadScreen.style.setProperty('--lead-height', `${leadScreen.offsetHeight}px`);
+  maxScroll = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  if (wheelTarget !== null) wheelTarget = clamp(wheelTarget, maxScroll);
+  queuePaint();
+}
+
+function bindFrame(iframe, stage, copySelector) {
+  function bind() {
+    const doc = iframe.contentDocument;
+    if (!doc) return;
+    doc.addEventListener('wheel', onWheel, { passive: false });
+    if (stage) {
+      const copy = doc.querySelector(copySelector);
+      if (copy) frames.set(stage, copy);
+    }
+    queuePaint();
+  }
+  iframe.addEventListener('load', bind);
+  bind();
+}
+
 function syncMotion() {
-  track.classList.toggle('has-takeovers', motion.matches);
+  document.documentElement.classList.toggle('has-takeovers', motion.matches);
+  if (!motion.matches) {
+    wheelTarget = null;
+    for (const copy of frames.values()) copy.style.removeProperty('scale');
+  }
   measure();
 }
 
-addEventListener('scroll', queuePaint, { passive: true });
-addEventListener('resize', measure);
-new ResizeObserver(measure).observe(night);
+bindFrame(night.querySelector('iframe'), night, '.intro');
+bindFrame(dawn.querySelector('iframe'), dawn, '.copy');
+bindFrame(document.querySelector('.event iframe'));
+window.addEventListener('wheel', onWheel, { passive: false });
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', measure);
 motion.addEventListener('change', syncMotion);
+const resize = new ResizeObserver(measure);
+resize.observe(document.body);
+resize.observe(leadScreen);
+
+const entrance = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  sheet.classList.add('is-entering');
+  entrance.disconnect();
+}, { threshold: .35 });
+entrance.observe(sheet);
 syncMotion();
