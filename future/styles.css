@@ -152,7 +152,9 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   border-radius: 1px;
 }
 
-.products > iframe {
+.products { grid-template-columns: minmax(0, 1fr); }
+
+.products > :is(iframe, .talkbot-scene) {
   display: block;
   width: 100%;
   min-height: 345px;
@@ -162,6 +164,47 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
 }
 .starlee-scene { background: #020832; }
 .ghostwriter-scene { background: #fff; }
+
+.talkbot-scene {
+  position: relative;
+  container-type: inline-size;
+  background: #0e1a30;
+  text-align: center;
+}
+
+.talkbot-scene :is(h3, p) {
+  position: absolute;
+  left: calc(385 / 1328 * 100%);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.talkbot-scene h3 {
+  top: calc(227 / 560 * 100%);
+  color: #b1ddf6;
+  font-size: calc(64 / 1328 * 100cqw);
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
+
+.talkbot-scene p {
+  top: calc(316 / 560 * 100%);
+  color: #e0f1fc;
+  font-size: calc(17 / 1328 * 100cqw);
+  font-weight: 400;
+  letter-spacing: calc(-.39 / 1328 * 100cqw);
+}
+
+.talkbot-scene img {
+  position: absolute;
+  top: calc(13 / 560 * 100%);
+  left: calc(726 / 1328 * 100%);
+  width: calc(436.16 / 1328 * 100%);
+  height: calc(509.01 / 1328 * 100cqw);
+  object-fit: contain;
+}
 
 .writing { margin-top: 64px; padding-top: 28px; border-top: 1px solid #ececee; }
 .writing ul { padding: 18px 0 0; list-style: none; }
@@ -189,7 +232,20 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   .showcase { margin-top: 36px; }
   .events { grid-template-columns: 1fr; }
   .upcoming { top: 4px; right: 9px; }
-  .products > iframe { min-height: 504px; }
+  .products > :is(iframe, .talkbot-scene) { min-height: 504px; }
+  .products > .talkbot-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+  }
+  .talkbot-scene :is(h3, p, img) { position: static; }
+  .talkbot-scene :is(h3, p) { transform: none; white-space: normal; }
+  .talkbot-scene h3 { font-size: 48px; }
+  .talkbot-scene p { font-size: 17px; letter-spacing: -.39px; }
+  .talkbot-scene img { width: min(100%, 268px); height: auto; min-height: 0; }
   .writing { margin-top: 48px; }
 }
 
