@@ -100,6 +100,176 @@ path.wordmark-wall-edge {
   .site-shell { padding-top: 24px; }
 }
 
+.lead .sticky-screen { container-type: inline-size; }
+
+.apple-carousel {
+  --carousel-ink: #09090b;
+  --carousel-dot: #71717b;
+  position: relative;
+  container-type: inline-size;
+  width: 100cqw;
+  margin: 18px calc((100% - 100cqw) / 2) 0;
+}
+
+.apple-carousel-content {
+  --apple-carousel-gap: 20px;
+  --apple-carousel-item-width: min(max(87.5cqw, 256px), 1152px);
+  --apple-carousel-padding: max(6.25cqw, (100cqw - 1152px) / 2);
+  position: relative;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.apple-carousel-content::-webkit-scrollbar { display: none; }
+.apple-carousel-content[data-animating] { scroll-snap-type: none; }
+
+.apple-carousel-list {
+  display: grid;
+  width: max-content;
+  grid-auto-flow: column;
+  gap: var(--apple-carousel-gap);
+  padding-inline: var(--apple-carousel-padding);
+  list-style: none;
+}
+
+.apple-carousel-item {
+  position: relative;
+  width: var(--apple-carousel-item-width);
+  height: 608px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #f4f4f5;
+  scroll-snap-align: center;
+}
+
+.apple-carousel-item[data-clone] { scroll-snap-stop: always; }
+
+.apple-carousel-item > :is(iframe, .talkbot-scene) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
+
+.apple-carousel-item > .ghostwriter-scene { pointer-events: none; }
+
+.apple-carousel .talkbot-copy [id^="talkbot-requirements-"] {
+  margin-top: .85em;
+  color: #e2eaff;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: -.008em;
+  text-shadow: 0 1px 6px #0014536b;
+}
+
+.apple-carousel .talkbot-copy [id^="talkbot-requirements-"] span { padding-inline: .35em; }
+
+.apple-carousel-controls:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+}
+
+.apple-carousel-tab-list {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  background: #f4f4f5;
+}
+
+.apple-carousel-tab, .apple-carousel-play-button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  border-radius: 9999px;
+}
+
+.apple-carousel-tab {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin-inline: 8px;
+  overflow: hidden;
+  background: var(--carousel-dot);
+  transition: width 400ms cubic-bezier(.645, .045, .355, 1), background-color 150ms ease;
+}
+
+.apple-carousel-tab[data-current] { width: 48px; }
+.apple-carousel-tab:not([data-current]):hover { background: var(--carousel-ink); }
+
+.apple-carousel-tab [data-slot="apple-carousel-tab-progress"] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--carousel-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.apple-carousel-play-button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--carousel-ink);
+  background: #f4f4f5;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.apple-carousel-play-button:hover { background: #f4f4f5cc; }
+.apple-carousel-play-button:active { transform: scale(.97); }
+.apple-carousel-play-button svg { display: block; width: 24px; height: 24px; }
+
+:is(.apple-carousel-tab, .apple-carousel-play-button, .apple-carousel-item):focus-visible {
+  outline: 2px solid #71717a;
+  outline-offset: 3px;
+}
+
+.apple-carousel-item:focus-visible { outline-offset: -2px; }
+
+@container (max-width: 1024px) {
+  .apple-carousel-item { height: 560px; }
+}
+
+@container (max-width: 768px) {
+  .apple-carousel-content {
+    --apple-carousel-item-width: calc(max(87.5cqw, 256px) - var(--apple-carousel-gap));
+    scroll-padding-inline-start: var(--apple-carousel-padding);
+  }
+  .apple-carousel-item { height: 384px; scroll-snap-align: start; }
+  .apple-carousel-tab[data-current] { width: 32px; }
+  .apple-carousel-item > .talkbot-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .apple-carousel .talkbot-copy { position: static; width: 100%; padding: 0; }
+  .apple-carousel .talkbot-scene h3 { font-size: 40px; }
+  .apple-carousel .talkbot-scene img {
+    position: static;
+    transform: none;
+    width: min(100%, 268px);
+    height: 46%;
+    object-fit: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-carousel-tab, .apple-carousel-play-button { transition: background-color 150ms ease; }
+  .apple-carousel-play-button:active { transform: none; }
+}
+
 .stage, .sheet { position: relative; }
 .stage:not(.lead), .sheet { z-index: 1; }
 .stage:not(.lead), .sheet, .stage:not(.lead) .sticky-screen { min-height: var(--screen); }
@@ -158,6 +328,10 @@ path.wordmark-wall-edge {
   }
   .has-takeovers .lead .site-shell {
     transform: scale(calc(1 - .2 * var(--progress, 0)));
+  }
+  .has-takeovers .lead .apple-carousel {
+    transform: scale(calc(1 / (1 - .2 * var(--progress, 0))));
+    transform-origin: center top;
   }
   .has-takeovers .sticky-screen::after {
     content: "";
