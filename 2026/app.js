@@ -13,7 +13,7 @@ const articles = [
     description: "Speech to text with the click of a button.",
     url: "https://github.com/christian-karren/splashaudio/releases/latest",
     target: "_blank",
-    icon: "/assets/talkbot-icon.png",
+    icon: "/assets/talkbot-icon.png?v=2",
     type: "link",
   },
   {

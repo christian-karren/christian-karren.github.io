@@ -132,6 +132,11 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
   letter-spacing: .01em;
 }
 
+@media (min-width: 541px) {
+  .intro:has(> .ambassador--editorial) { align-items: flex-start; }
+  .ambassador--editorial { justify-content: flex-start; }
+}
+
 .brand-marks, .brand-mark {
   display: flex;
   align-items: center;
