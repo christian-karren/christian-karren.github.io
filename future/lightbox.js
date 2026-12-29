@@ -21,6 +21,7 @@
   const sheetDuration = 280;
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
+  let widthFitted = false;
   let activeRow, opening, closing = false;
   let documentLoad;
 
@@ -29,34 +30,36 @@
   const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const point = event => ({ x: event.clientX, y: event.clientY });
 
-  const verticalLimit = scale => Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2 + panGutter);
+  const topOffset = scale => (image.offsetHeight * scale - stage.clientHeight) / 2 + panGutter;
 
   function render() {
     const ready = image?.parentNode === stage;
     const limit = (imageSize, stageSize) => zoom > 1 ? Math.max(0, (imageSize * zoom - stageSize) / 2) : 0;
     const maxX = limit(image?.offsetWidth || 0, stage.clientWidth);
-    const maxY = ready && zoom > 1 ? verticalLimit(zoom) : 0;
+    const maxY = !ready ? 0 : widthFitted ? topOffset(zoom) : zoom > 1 ? Math.max(0, topOffset(zoom)) : 0;
     x = clamp(x, -maxX, maxX);
-    y = clamp(y, -maxY, maxY);
+    y = clamp(y, Math.min(-maxY, maxY), maxY);
     stage.style.setProperty('--poster-x', `${x}px`);
     stage.style.setProperty('--poster-y', `${y + pull}px`);
     stage.style.setProperty('--poster-zoom', zoom);
     stage.style.setProperty('--poster-scrim', 1 - Math.min(Math.abs(pull) / 180, 1) * .6);
-    dialog.toggleAttribute('data-zoomed', zoom > 1);
+    dialog.toggleAttribute('data-zoomed', widthFitted || zoom > 1);
+    dialog.toggleAttribute('data-width-fitted', widthFitted);
     dialog.toggleAttribute('data-pulling', pull !== 0);
     const active = document.activeElement;
-    zoomIn.disabled = !ready || zoom >= maxZoom;
-    zoomOut.disabled = !ready || zoom <= 1;
+    zoomIn.disabled = !ready || widthFitted;
+    zoomOut.disabled = !ready || (!widthFitted && zoom <= 1);
     if (active === zoomIn && zoomIn.disabled) (zoomOut.disabled ? close : zoomOut).focus();
     if (active === zoomOut && zoomOut.disabled) (zoomIn.disabled ? close : zoomIn).focus();
   }
 
   function setZoom(value, from, to = from) {
     if (closing || opening || image?.parentNode !== stage) return;
+    widthFitted = false;
     const next = clamp(value, 1, maxZoom);
     if (!from && zoom === 1 && next > 1) {
       x = 0;
-      y = verticalLimit(next);
+      y = Math.max(0, topOffset(next));
     } else if (from) {
       const box = stage.getBoundingClientRect();
       const ratio = next / zoom;
@@ -66,6 +69,24 @@
       x *= next / zoom;
       y *= next / zoom;
     }
+    zoom = next;
+    pull = 0;
+    render();
+  }
+
+  function stepZoom(increase) {
+    if (closing || opening || image?.parentNode !== stage) return;
+    if (increase && widthFitted) return;
+    if (!widthFitted && (increase ? zoom < 2 : zoom <= 2)) {
+      setZoom(increase ? 2 : 1);
+      return;
+    }
+    const gutter = parseFloat(getComputedStyle(dialog).getPropertyValue('--poster-gutter'));
+    const next = increase ? (stage.clientWidth - 2 * gutter) / parseFloat(getComputedStyle(image).width) : 2;
+    const readingOffset = Math.max(0, topOffset(zoom) - y);
+    widthFitted = increase;
+    y = topOffset(next) - (readingOffset <= panGutter ? 0 : readingOffset * next / zoom);
+    x = increase ? 0 : x;
     zoom = next;
     pull = 0;
     render();
@@ -90,7 +111,7 @@
     rowHeading.style.width = `${title.width}px`;
     surface.style.transformOrigin = '0 0';
     heading.style.transition = 'none';
-    const zoomed = zoom > 1;
+    const zoomed = widthFitted || zoom > 1;
     function draw(p) {
       const remaining = 1 - p;
       surface.style.transform = `translate(${left * remaining}px, ${top * remaining}px) scale(${scaleX * remaining + p}, ${scaleY * remaining + p})`;
@@ -355,6 +376,7 @@
     dialog.removeAttribute('data-transitioning');
     dialog.removeAttribute('data-screen-white');
     zoom = 1;
+    widthFitted = false;
     x = y = pull = 0;
     render();
     activeRow.focus({ preventScroll: true });
@@ -365,8 +387,8 @@
     event.preventDefault();
     dismiss();
   });
-  zoomIn.addEventListener('click', () => setZoom(zoom * 2));
-  zoomOut.addEventListener('click', () => setZoom(zoom / 2));
+  zoomIn.addEventListener('click', () => stepZoom(true));
+  zoomOut.addEventListener('click', () => stepZoom(false));
   window.addEventListener('resize', () => { if (dialog.open) render(); });
 
   dialog.addEventListener('keydown', event => {
@@ -383,13 +405,13 @@
     }
     if (closing || dialog.dataset.view !== 'poster' || event.altKey || event.ctrlKey || event.metaKey) return;
     switch (event.key) {
-      case '+': case '=': setZoom(zoom * 2); break;
-      case '-': setZoom(zoom / 2); break;
+      case '+': case '=': stepZoom(true); break;
+      case '-': stepZoom(false); break;
       case '0': setZoom(1); break;
-      case 'ArrowLeft': if (zoom === 1) return; x += 50; render(); break;
-      case 'ArrowRight': if (zoom === 1) return; x -= 50; render(); break;
-      case 'ArrowUp': if (zoom === 1) return; y += 50; render(); break;
-      case 'ArrowDown': if (zoom === 1) return; y -= 50; render(); break;
+      case 'ArrowLeft': if (!widthFitted && zoom === 1) return; x += 50; render(); break;
+      case 'ArrowRight': if (!widthFitted && zoom === 1) return; x -= 50; render(); break;
+      case 'ArrowUp': if (!widthFitted && zoom === 1) return; y += 50; render(); break;
+      case 'ArrowDown': if (!widthFitted && zoom === 1) return; y -= 50; render(); break;
       default: return;
     }
     event.preventDefault();
@@ -403,7 +425,7 @@
     const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
     if (event.ctrlKey || event.metaKey) {
       setZoom(zoom * Math.exp(-dy * .005), point(event));
-    } else if (zoom > 1) {
+    } else if (widthFitted || zoom > 1) {
       x -= dx;
       y -= dy;
       render();
@@ -438,7 +460,7 @@
       const other = [...pointers.values()].find(item => item !== pointer).at;
       setZoom(zoom * distance(at, other) / Math.max(1, distance(previous, other)),
         midpoint(previous, other), midpoint(at, other));
-    } else if (zoom > 1) {
+    } else if (widthFitted || zoom > 1) {
       x += at.x - previous.x;
       y += at.y - previous.y;
       render();
@@ -460,11 +482,11 @@
     }
     dialog.removeAttribute('data-gesturing');
     if (event.type === 'pointerup') {
-      if (Math.abs(pull) >= 110 || (!moved && !pointer.onImage && zoom === 1)) {
+      if (Math.abs(pull) >= 110 || (!moved && !pointer.onImage && !widthFitted && zoom === 1)) {
         dismiss();
         return;
       }
-      if (!moved && pointer.onImage && distance(point(event), pointer.start) < 6) setZoom(zoom === 1 ? 2 : 1);
+      if (!moved && pointer.onImage && distance(point(event), pointer.start) < 6) setZoom(!widthFitted && zoom === 1 ? 2 : 1);
     }
     pull = 0;
     render();
