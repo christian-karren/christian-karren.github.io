@@ -31,7 +31,7 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
 .social-icons a:hover { filter: brightness(.45); }
 .social-icons img { display: block; }
 .social-icons--wordmark { gap: 14px; }
-.social-icons--wordmark img { width: 28px; height: 28px; }
+.social-icons--wordmark img { width: 25px; height: 25px; }
 
 .future-wordmark {
   display: block;
