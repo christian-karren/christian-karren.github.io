@@ -163,6 +163,10 @@
   }
 }
 
+@media (max-width: 768px) {
+  .apple-carousel[data-mobile-manual] .apple-carousel-controls { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-carousel-tab, .apple-carousel-play-button { transition: background-color 150ms ease; }
   .apple-carousel-play-button:active { transform: none; }
