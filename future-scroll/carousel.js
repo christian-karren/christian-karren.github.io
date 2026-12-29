@@ -25,7 +25,7 @@
 
 const CLONE_COUNT = 4;
 const SETTLE_DELAY = 150;
-const DURATION = 3600;
+const DEFAULT_AUTOPLAY_DURATION = 3600;
 const SCROLL_BASE_DURATION = .5;
 const SCROLL_EXTRA_CARD_DURATION = .1;
 const SCROLL_MAX_DURATION = .9;
@@ -45,18 +45,29 @@ function springFrequency(duration) {
   return 2 * Math.PI / (1.2 * duration);
 }
 
+function copySlide(slide, suffix) {
+  const copy = slide.cloneNode(true);
+  const ids = new Map();
+  for (const element of [copy, ...copy.querySelectorAll('[id]')]) {
+    if (!element.id) continue;
+    ids.set(element.id, element.id + suffix);
+    element.id = ids.get(element.id);
+  }
+  for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+    for (const child of [copy, ...copy.querySelectorAll(`[${attribute}]`)]) {
+      if (!child.hasAttribute(attribute)) continue;
+      child.setAttribute(attribute, child.getAttribute(attribute).split(/\s+/).map(id => ids.get(id) ?? id).join(' '));
+    }
+  }
+  return copy;
+}
+
 function cloneSlide(slide, suffix) {
-  const clone = slide.cloneNode(true);
+  const clone = copySlide(slide, suffix);
   clone.removeAttribute('id');
   clone.dataset.clone = '';
   clone.inert = true;
   clone.setAttribute('aria-hidden', 'true');
-  for (const child of clone.querySelectorAll('[id]')) child.id += suffix;
-  for (const attribute of ['aria-labelledby', 'aria-describedby']) {
-    for (const child of clone.querySelectorAll(`[${attribute}]`)) {
-      child.setAttribute(attribute, child.getAttribute(attribute).split(/\s+/).map(id => id + suffix).join(' '));
-    }
-  }
   return clone;
 }
 
@@ -64,20 +75,24 @@ function mountCarousel(root) {
   const viewport = root.querySelector('.apple-carousel-content');
   const list = root.querySelector('.apple-carousel-list');
   const slides = [...list.children];
+  const autoplay = root.dataset.autoplay !== 'false';
+  const autoplayDuration = Number(root.dataset.duration) || DEFAULT_AUTOPLAY_DURATION;
   const tabs = [...root.querySelectorAll('.apple-carousel-tab')];
   const playButton = root.querySelector('.apple-carousel-play-button');
-  const paths = [...playButton.querySelectorAll('path')];
+  const paths = playButton?.querySelectorAll('path');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (slides.length < 2 || slides.length !== tabs.length) return;
+  if (slides.length < 2 || (autoplay && (!playButton || slides.length !== tabs.length))) return;
 
+  root.hidden = false;
   slides.forEach((slide, i) => { slide.dataset.index = i; });
   const cloneCount = Math.min(CLONE_COUNT, slides.length);
   list.prepend(...slides.slice(-cloneCount).map(slide => cloneSlide(slide, '-leading')));
   list.append(...slides.slice(0, cloneCount).map(slide => cloneSlide(slide, '-trailing')));
   const allSlides = [...list.children];
-  slides.forEach((slide, i) => {
+  tabs.forEach((tab, i) => {
+    const slide = slides[i];
     slide.setAttribute('role', 'tabpanel');
-    slide.setAttribute('aria-labelledby', tabs[i].id);
+    slide.setAttribute('aria-labelledby', tab.id);
   });
 
   let index = -1;
@@ -115,7 +130,7 @@ function mountCarousel(root) {
   function morphIcon(instant = reducedMotion.matches) {
     cancelAnimationFrame(iconFrame);
     const target = isPlaying ? PAUSE_ICON : PLAY_ICON;
-    const from = paths.map(path => path.getAttribute('d').match(PATH_NUMBER).map(Number));
+    const from = Array.from(paths, path => path.getAttribute('d').match(PATH_NUMBER).map(Number));
     const to = target.map(path => path.match(PATH_NUMBER).map(Number));
     const start = performance.now();
     const frequency = springFrequency(ICON_DURATION);
@@ -142,6 +157,7 @@ function mountCarousel(root) {
   }
 
   function syncPlayback() {
+    if (!autoplay) return;
     const playing = inView && (playback === 'playing' || (playback === 'auto' && !reducedMotion.matches));
     if (playing !== isPlaying) {
       isPlaying = playing;
@@ -163,6 +179,7 @@ function mountCarousel(root) {
       slide.tabIndex = accessible ? 0 : -1;
       slide.toggleAttribute('data-current', current);
     });
+    if (!autoplay) return;
     tabs.forEach((tab, i) => {
       tab.toggleAttribute('data-current', i === next);
       tab.setAttribute('aria-selected', String(i === next));
@@ -173,10 +190,10 @@ function mountCarousel(root) {
     progress = new Animation(new KeyframeEffect(
       tabs[next].querySelector('[data-slot="apple-carousel-tab-progress"]'),
       [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-      { duration: DURATION, fill: 'forwards' }
+      { duration: autoplayDuration, fill: 'forwards' }
     ), document.timeline);
     progress.onfinish = () => {
-      if (isPlaying) scrollToSlide(nearestSlide().nextElementSibling ?? slides[0]);
+      if (isPlaying) move(1);
     };
     syncPlayback();
   }
@@ -198,6 +215,12 @@ function mountCarousel(root) {
 
   function wrapFromClone(slide) {
     if (slide.hasAttribute('data-clone')) writeScrollLeft(getSnapLeft(slides[Number(slide.dataset.index)]));
+  }
+
+  function move(direction) {
+    const current = nearestSlide();
+    const sibling = direction > 0 ? current.nextElementSibling : current.previousElementSibling;
+    scrollToSlide(sibling ?? slides[(Number(current.dataset.index) + direction + slides.length) % slides.length]);
   }
 
   function scrollToSlide(slide) {
@@ -311,21 +334,25 @@ function mountCarousel(root) {
     });
   });
 
-  playButton.addEventListener('click', () => {
-    if (isPlaying) pause();
-    else {
-      playback = 'playing';
-      syncPlayback();
-    }
-  });
-
   selectSlide(0);
   writeScrollLeft(getSnapLeft(slides[0]));
-  root.querySelector('.apple-carousel-controls').hidden = false;
-  new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .25;
-    syncPlayback();
-  }, { threshold: .25 }).observe(viewport);
+  if (autoplay) {
+    playButton.addEventListener('click', () => {
+      if (isPlaying) pause();
+      else {
+        playback = 'playing';
+        syncPlayback();
+      }
+    });
+    root.querySelector('.apple-carousel-controls').hidden = false;
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .25;
+      syncPlayback();
+    }, { threshold: .25 }).observe(viewport);
+  } else {
+    root.querySelector('[data-slot="apple-carousel-prev"]')?.addEventListener('click', () => move(-1));
+    root.querySelector('[data-slot="apple-carousel-next"]')?.addEventListener('click', () => move(1));
+  }
   let width = viewport.clientWidth;
   new ResizeObserver(() => {
     if (width === viewport.clientWidth) return;
@@ -336,10 +363,17 @@ function mountCarousel(root) {
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
       if (scrollAnimation) scrollToSlide(slides[index]);
-      morphIcon(true);
+      if (autoplay) morphIcon(true);
     }
     syncPlayback();
   });
 }
 
-document.querySelectorAll('.apple-carousel').forEach(mountCarousel);
+const carousels = document.querySelectorAll('[data-slot="apple-carousel"]');
+for (const root of carousels) {
+  if (!root.dataset.slidesFrom) continue;
+  const source = document.getElementById(root.dataset.slidesFrom);
+  if (!source) continue;
+  root.querySelector('.apple-carousel-list').append(...Array.from(source.children, slide => copySlide(slide, `-${root.id}`)));
+}
+carousels.forEach(mountCarousel);

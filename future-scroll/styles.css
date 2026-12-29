@@ -111,6 +111,8 @@ path.wordmark-wall-edge {
   margin: 18px calc((100% - 100cqw) / 2) 0;
 }
 
+.apple-carousel + .apple-carousel { margin-top: 44px; }
+
 .apple-carousel-content {
   --apple-carousel-gap: 20px;
   --apple-carousel-item-width: min(max(87.5cqw, 256px), 1152px);
@@ -228,7 +230,34 @@ path.wordmark-wall-edge {
 .apple-carousel-play-button:active { transform: scale(.97); }
 .apple-carousel-play-button svg { display: block; width: 24px; height: 24px; }
 
-:is(.apple-carousel-tab, .apple-carousel-play-button, .apple-carousel-item):focus-visible {
+.apple-carousel-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  color: var(--carousel-ink);
+  background: #f4f4f5eb;
+  box-shadow: 0 2px 12px #09090b2e;
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.apple-carousel-arrow[data-slot="apple-carousel-prev"] { inset-inline-start: clamp(8px, 2cqw, 28px); }
+.apple-carousel-arrow[data-slot="apple-carousel-next"] { inset-inline-end: clamp(8px, 2cqw, 28px); }
+.apple-carousel-arrow:hover { background: #fff; }
+.apple-carousel-arrow:active { transform: scale(.94); }
+.apple-carousel-arrow svg { width: 24px; height: 24px; }
+
+:is(.apple-carousel-tab, .apple-carousel-play-button, .apple-carousel-arrow, .apple-carousel-item):focus-visible {
   outline: 2px solid #71717a;
   outline-offset: 3px;
 }
@@ -246,6 +275,8 @@ path.wordmark-wall-edge {
   }
   .apple-carousel-item { height: 384px; scroll-snap-align: start; }
   .apple-carousel-tab[data-current] { width: 32px; }
+  .apple-carousel-arrow { width: 44px; height: 44px; }
+  .apple-carousel-arrow svg { width: 20px; height: 20px; }
   .apple-carousel-item > .talkbot-scene {
     display: flex;
     flex-direction: column;
@@ -266,8 +297,8 @@ path.wordmark-wall-edge {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .apple-carousel-tab, .apple-carousel-play-button { transition: background-color 150ms ease; }
-  .apple-carousel-play-button:active { transform: none; }
+  .apple-carousel-tab, .apple-carousel-play-button, .apple-carousel-arrow { transition: background-color 150ms ease; }
+  .apple-carousel-play-button:active, .apple-carousel-arrow:active { transform: none; }
 }
 
 .stage, .sheet { position: relative; }
