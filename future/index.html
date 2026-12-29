@@ -9,12 +9,30 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=24" />
+    <link rel="stylesheet" href="styles.css?v=25" />
     <script src="lightbox.js?v=24" defer></script>
+    <script src="wordmark.js?v=1" type="module"></script>
   </head>
   <body>
     <header class="site-header">
-      <span class="site-name">christiankarren.com</span>
+      <button class="future-wordmark" type="button" aria-label="Press christiankarren.com wordmark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 50" width="434" height="50" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="future-wordmark-hatch" width="5.6" height="5.6" patternUnits="userSpaceOnUse">
+              <rect width="5.6" height="5.6" fill="#fff" />
+              <path d="M-1 1 1-1M0 5.6 5.6 0M4.6 6.6 6.6 4.6" stroke="#e4e4e7" stroke-width=".56" />
+            </pattern>
+            <radialGradient id="future-wordmark-light" cx="217" cy="25" r="144" gradientUnits="userSpaceOnUse">
+              <stop class="wordmark-light-core" />
+              <stop class="wordmark-light-core" offset=".24" />
+              <stop offset="1" stop-color="#71717a" />
+            </radialGradient>
+          </defs>
+          <path class="wordmark-walls" fill="#fff" />
+          <path class="wordmark-wall-edge wordmark-edge" />
+          <path class="wordmark-face wordmark-edge" fill="url(#future-wordmark-hatch)" fill-rule="evenodd" />
+        </svg>
+      </button>
       <nav class="social-icons" aria-label="Social profiles">
         <a href="https://github.com/christian-karren" aria-label="GitHub"><img src="./assets/github.svg" width="15" height="15" alt="" /></a>
         <a href="https://x.com/cpkarren" aria-label="X"><img src="./assets/x.svg" width="15" height="15" alt="" /></a>
