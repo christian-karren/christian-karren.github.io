@@ -8,8 +8,8 @@
     <title>Christian Karren</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=14" />
-    <script src="lightbox.js?v=14" defer></script>
+    <link rel="stylesheet" href="styles.css?v=15" />
+    <script src="lightbox.js?v=15" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -90,7 +90,9 @@
       </section>
     </main>
     <dialog class="poster-lightbox" aria-labelledby="poster-caption">
-      <div class="poster-lightbox-stage"></div>
+      <div class="poster-lightbox-stage">
+        <div class="poster-lightbox-scrim" aria-hidden="true"></div>
+      </div>
       <div class="poster-lightbox-tools" role="group" aria-label="Poster controls">
         <button type="button" data-zoom-out aria-label="Zoom out" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5"/></svg>

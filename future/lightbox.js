@@ -4,14 +4,17 @@
   if (!trigger || !dialog?.showModal) return;
 
   const stage = dialog.querySelector('.poster-lightbox-stage');
+  const scrim = stage.querySelector('.poster-lightbox-scrim');
   const title = trigger.querySelector('span');
   const status = dialog.querySelector('.poster-lightbox-status');
   const zoomIn = dialog.querySelector('[data-zoom-in]');
   const zoomOut = dialog.querySelector('[data-zoom-out]');
   const close = dialog.querySelector('[data-poster-close]');
   const maxZoom = 4;
+  const panGutter = 32;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const morphTiming = { duration: 220, easing: 'cubic-bezier(.2, .65, .3, 1)' };
+  const openingTiming = { duration: 360, easing: 'cubic-bezier(.16, 1, .3, 1)' };
+  const closingTiming = { duration: 280, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'forwards' };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
   let opening, closing = false;
@@ -20,12 +23,13 @@
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const point = event => ({ x: event.clientX, y: event.clientY });
+  const verticalLimit = scale => Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2 + panGutter);
 
   function render() {
     const ready = image?.parentNode === stage;
     const limit = (imageSize, stageSize) => zoom > 1 ? Math.max(0, (imageSize * zoom - stageSize) / 2) : 0;
     const maxX = limit(image?.offsetWidth || 0, stage.clientWidth);
-    const maxY = limit(image?.offsetHeight || 0, stage.clientHeight);
+    const maxY = ready && zoom > 1 ? verticalLimit(zoom) : 0;
     x = clamp(x, -maxX, maxX);
     y = clamp(y, -maxY, maxY);
     stage.style.setProperty('--poster-x', `${x}px`);
@@ -47,7 +51,7 @@
     if (next !== zoom) opening?.cancel();
     if (!from && zoom === 1 && next > 1) {
       x = 0;
-      y = (image.offsetHeight * next - stage.clientHeight) / 2;
+      y = verticalLimit(next);
     } else if (from) {
       const box = stage.getBoundingClientRect();
       const ratio = next / zoom;
@@ -79,18 +83,19 @@
       return;
     }
 
+    const scrimOpacity = getComputedStyle(scrim).opacity;
     dialog.setAttribute('data-closing', '');
+    const fade = scrim.animate([{ opacity: scrimOpacity }, { opacity: 0 }], closingTiming);
+    const motions = [fade];
     if (image?.parentNode === stage) {
       const { transform, opacity } = getComputedStyle(image);
       opening?.cancel();
-      image.animate([
+      motions.push(image.animate([
         { transform, opacity },
         { transform: titleTransform(), opacity: 0 },
-      ], { ...morphTiming, fill: 'forwards' });
+      ], closingTiming));
     }
-    const fade = dialog.animate([{ opacity: getComputedStyle(dialog).opacity }, { opacity: 0 }],
-      { ...morphTiming, fill: 'forwards' });
-    fade.finished.then(() => {
+    Promise.all(motions.map(motion => motion.finished)).then(() => {
       dialog.close();
       fade.cancel();
     });
@@ -117,7 +122,7 @@
         opening = poster.animate([
           { transform: titleTransform(), opacity: 0 },
           { transform: getComputedStyle(poster).transform, opacity: 1 },
-        ], morphTiming);
+        ], openingTiming);
       }
     };
     poster.onerror = () => {
