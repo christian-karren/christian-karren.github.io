@@ -18,11 +18,10 @@
   const panGutter = 32;
   const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sheetTiming = { duration: 280, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
-  const titleTiming = { ...sheetTiming, duration: 220 };
+  const sheetDuration = 280;
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
-  let activeRow, opening = [], closing = false;
+  let activeRow, opening, closing = false;
   let documentLoad;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -30,13 +29,6 @@
   const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const point = event => ({ x: event.clientX, y: event.clientY });
 
-  function hold(motions) {
-    motions.forEach(motion => {
-      motion.pause();
-      motion.currentTime = 0;
-    });
-    return motions;
-  }
   const verticalLimit = scale => Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2 + panGutter);
 
   function render() {
@@ -60,7 +52,7 @@
   }
 
   function setZoom(value, from, to = from) {
-    if (closing || opening.length || image?.parentNode !== stage) return;
+    if (closing || opening || image?.parentNode !== stage) return;
     const next = clamp(value, 1, maxZoom);
     if (!from && zoom === 1 && next > 1) {
       x = 0;
@@ -88,67 +80,69 @@
     const rowDate = activeRow.querySelector('time').getBoundingClientRect();
     date.style.left = `${rowDate.left - viewport.left}px`;
     date.style.top = `${rowDate.top - viewport.top}px`;
-    const sheet = {
-      top: `${row.top - viewport.top}px`, left: `${row.left - viewport.left}px`,
-      width: `${row.width}px`, height: `${row.height}px`,
-    };
-    const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
-      height: `${viewport.height}px` };
+    const top = row.top - viewport.top;
+    const left = row.left - viewport.left;
+    const scaleX = row.width / viewport.width;
+    const scaleY = row.height / viewport.height;
     const dy = destination.top - title.top;
-    const rowStart = { transform: 'none' };
-    const rowEnd = { transform: `translateY(${dy}px)` };
-    const headerStart = { transform: `translateY(${-dy}px)` };
-    const headerEnd = { transform: 'none' };
     rowHeading.style.left = `${title.left - viewport.left}px`;
     rowHeading.style.top = `${title.top - viewport.top}px`;
     rowHeading.style.width = `${title.width}px`;
-    if (reverse) {
-      const fadeDuration = 160;
-      const returnTiming = { ...titleTiming, delay: fadeDuration };
-      const first = [
-        heading.animate([{ ...headerEnd, opacity: zoom > 1 ? 0 : 1 }, { ...headerStart, opacity: 0 }], returnTiming),
-        rowHeading.animate([{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }], returnTiming),
-        content.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }],
-          { duration: fadeDuration, easing: 'ease-in', fill: 'both' }),
-      ];
-      const second = hold([
-        surface.animate([fullscreen, sheet], sheetTiming),
-        date.animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: 84, delay: sheetTiming.duration - 84, fill: 'both' }),
-      ]);
-      return [first, second];
+    surface.style.transformOrigin = '0 0';
+    heading.style.transition = 'none';
+    const zoomed = zoom > 1;
+    function draw(p) {
+      const remaining = 1 - p;
+      surface.style.transform = `translate(${left * remaining}px, ${top * remaining}px) scale(${scaleX * remaining + p}, ${scaleY * remaining + p})`;
+      heading.style.transform = `translateY(${-dy * remaining}px)`;
+      rowHeading.style.transform = `translateY(${dy * p}px)`;
+      heading.style.opacity = zoomed ? 0 : p;
+      rowHeading.style.opacity = remaining;
+      date.style.opacity = Math.max(0, 1 - p / .3);
     }
-    const first = [
-      surface.animate([sheet, fullscreen], sheetTiming),
-      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
-      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], sheetTiming),
-      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], sheetTiming),
-    ];
-    const second = hold([
-      content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-        titleTiming),
-    ]);
-    return [first, second];
+    draw(reverse ? 1 : 0);
+    const start = performance.now();
+    return new Promise(resolve => {
+      function tick(now) {
+        const t = clamp((now - start) / sheetDuration, 0, 1);
+        const eased = t * t * (3 - 2 * t);
+        if (reverse && t > 0) dialog.removeAttribute('data-screen-white');
+        draw(reverse ? 1 - eased : eased);
+        if (t < 1) requestAnimationFrame(tick);
+        else {
+          if (!reverse) dialog.setAttribute('data-screen-white', '');
+          resolve();
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function clearSheetMotion() {
+    for (const element of [surface, heading, rowHeading, date]) {
+      element.style.removeProperty('transform');
+      element.style.removeProperty('opacity');
+    }
+    heading.style.removeProperty('transition');
   }
 
   async function dismiss() {
     if (closing || !dialog.open) return;
     closing = true;
-    if (reducedMotion.matches) {
+    if (reducedMotion.matches && !opening) {
       finishDismiss();
       return;
     }
 
     dialog.setAttribute('data-closing', '');
-    await Promise.allSettled(opening.map(motion => motion.finished));
+    if (opening) await opening;
     dialog.setAttribute('data-transitioning', '');
-    const [returnTitle, collapse] = animateSheet(true);
-    await Promise.all(returnTitle.map(motion => motion.finished));
-    dialog.removeAttribute('data-screen-white');
-    collapse.forEach(motion => motion.play());
-    await Promise.all(collapse.map(motion => motion.finished));
+    const fade = content.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }],
+      { duration: 160, easing: 'ease-in', fill: 'both' });
+    await fade.finished;
+    await animateSheet(true);
     finishDismiss();
-    [...returnTitle, ...collapse].forEach(motion => motion.cancel());
+    fade.cancel();
   }
 
   function loadPoster(url, filled) {
@@ -323,22 +317,20 @@
       return;
     }
     dialog.setAttribute('data-transitioning', '');
-    const [fill, reveal] = animateSheet(false);
-    const motions = [...fill, ...reveal];
-    opening = motions;
-    const filled = fill[0].finished.then(() => {
-      if (opening !== motions) return;
-      dialog.setAttribute('data-screen-white', '');
-      reveal.forEach(motion => motion.play());
+    content.style.opacity = 0;
+    const filled = animateSheet(false);
+    opening = filled.then(async () => {
+      const reveal = content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 220, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' });
+      await reveal.finished;
+      content.style.removeProperty('opacity');
+      reveal.cancel();
+      clearSheetMotion();
+      dialog.removeAttribute('data-transitioning');
+      opening = undefined;
     });
     if (view === 'poster') loadPoster(src, filled);
     else loadDocument(view, src);
-    Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
-      if (opening !== motions) return;
-      opening = [];
-      motions.forEach(motion => motion.cancel());
-      dialog.removeAttribute('data-transitioning');
-    });
   }
 
   triggers.forEach(trigger => {
@@ -352,8 +344,7 @@
     document.documentElement.classList.remove('poster-lightbox-open');
     image?.remove();
     image = undefined;
-    opening.forEach(motion => motion.cancel());
-    opening = [];
+    clearSheetMotion();
     documentLoad?.();
     documentLoad = undefined;
     reader.replaceChildren();
@@ -407,7 +398,7 @@
   dialog.addEventListener('wheel', event => {
     if (dialog.dataset.view !== 'poster') return;
     event.preventDefault();
-    if (closing || opening.length) return;
+    if (closing || opening) return;
     const dx = event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1);
     const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
     if (event.ctrlKey || event.metaKey) {
@@ -420,7 +411,7 @@
   }, { passive: false });
 
   stage.addEventListener('pointerdown', event => {
-    if (closing || opening.length || event.button !== 0 || pointers.size >= 2) return;
+    if (closing || opening || event.button !== 0 || pointers.size >= 2) return;
     const at = point(event);
     if (!pointers.size) moved = false;
     else moved = true;
