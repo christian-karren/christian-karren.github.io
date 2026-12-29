@@ -28,6 +28,7 @@
     const radius = 90;
     const canvas = document.querySelector('#stage');
     const context = canvas.getContext('2d', { alpha: false });
+    const homepage = new URLSearchParams(location.search).get('layout') === 'homepage';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
     const mix = (a, b, f) => a + (b - a) * f;
@@ -490,8 +491,8 @@
     function drawFraming() {
       context.textAlign = 'center';
       context.textBaseline = 'middle';
-      context.font = '15px monospace';
-      context.letterSpacing = '2.1px';
+      context.font = homepage ? '17.25px monospace' : '15px monospace';
+      context.letterSpacing = homepage ? '2.415px' : '2.1px';
       context.fillStyle = '#454545';
       context.fillText('FRIENDS OF FIGMA SAN FRANCISCO PRESENTS', 540, 91);
       context.font = '28px monospace';
@@ -552,6 +553,7 @@
     let time = 0;
     let request;
     let replay;
+    let readyToPlay = !homepage;
 
     function play() {
       time = 0;
@@ -575,7 +577,7 @@
       if (reduced.matches) {
         time = 0;
         draw(time);
-      } else {
+      } else if (readyToPlay) {
         play();
       }
     }
@@ -593,7 +595,19 @@
       resize();
       new ResizeObserver(resize).observe(canvas);
       reduced.addEventListener('change', syncMotion);
-      syncMotion();
+      if (homepage) {
+        new IntersectionObserver((entries, observer) => {
+          const entry = entries.find(({ isIntersecting }) => isIntersecting);
+          if (!entry) return;
+          observer.disconnect();
+          setTimeout(() => {
+            readyToPlay = true;
+            syncMotion();
+          }, Math.max(0, entry.time + 3000 - performance.now()));
+        }).observe(canvas);
+      } else {
+        syncMotion();
+      }
     });
   </script>
 </body>
