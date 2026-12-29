@@ -47,7 +47,7 @@
     dialog.toggleAttribute('data-width-fitted', widthFitted);
     dialog.toggleAttribute('data-pulling', pull !== 0);
     const active = document.activeElement;
-    zoomIn.disabled = !ready || widthFitted;
+    zoomIn.disabled = !ready || widthFitted || zoom >= maxZoom;
     zoomOut.disabled = !ready || (!widthFitted && zoom <= 1);
     if (active === zoomIn && zoomIn.disabled) (zoomOut.disabled ? close : zoomOut).focus();
     if (active === zoomOut && zoomOut.disabled) (zoomIn.disabled ? close : zoomIn).focus();
@@ -76,13 +76,14 @@
 
   function stepZoom(increase) {
     if (closing || opening || image?.parentNode !== stage) return;
-    if (increase && widthFitted) return;
+    if (increase && (widthFitted || zoom >= maxZoom)) return;
     if (!widthFitted && (increase ? zoom < 2 : zoom <= 2)) {
       setZoom(increase ? 2 : 1);
       return;
     }
     const gutter = parseFloat(getComputedStyle(dialog).getPropertyValue('--poster-gutter'));
-    const next = increase ? (stage.clientWidth - 2 * gutter) / parseFloat(getComputedStyle(image).width) : 2;
+    const fitWidthScale = (stage.clientWidth - 2 * gutter) / parseFloat(getComputedStyle(image).width);
+    const next = increase ? Math.min(maxZoom, fitWidthScale > zoom ? fitWidthScale : zoom * 1.5) : 2;
     const readingOffset = Math.max(0, topOffset(zoom) - y);
     widthFitted = increase;
     y = topOffset(next) - (readingOffset <= panGutter ? 0 : readingOffset * next / zoom);
