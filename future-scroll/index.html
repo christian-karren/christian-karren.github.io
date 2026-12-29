@@ -9,9 +9,9 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
     <script src="brand.js?v=8" defer></script>
-    <script src="wordmark.js?v=2" type="module"></script>
+    <script src="wordmark.js?v=3" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
   </head>
   <body>
@@ -39,21 +39,21 @@
               </header>
 
               <button class="spotlight-wordmark" type="button" aria-label="Press christiankarren.com wordmark">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 53" width="354" height="53" fill="none" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 50" width="434" height="50" fill="none" aria-hidden="true">
                   <defs>
-                    <radialGradient id="wordmark-face-light" cx="177" cy="26.5" r="142" gradientUnits="userSpaceOnUse">
-                      <stop class="wordmark-face-light" stop-color="#fff" />
-                      <stop offset="1" stop-color="#d3d3da" />
-                    </radialGradient>
-                    <radialGradient id="wordmark-edge-light" cx="177" cy="26.5" r="142" gradientUnits="userSpaceOnUse">
-                      <stop class="wordmark-edge-light" stop-color="#27272e" />
-                      <stop offset="1" stop-color="#73737e" />
+                    <pattern id="wordmark-hatch" width="5.6" height="5.6" patternUnits="userSpaceOnUse">
+                      <rect width="5.6" height="5.6" fill="#fff" />
+                      <path d="M-1 1 1-1M0 5.6 5.6 0M4.6 6.6 6.6 4.6" stroke="#e4e4e7" stroke-width=".56" />
+                    </pattern>
+                    <radialGradient id="wordmark-edge-light" cx="217" cy="25" r="144" gradientUnits="userSpaceOnUse">
+                      <stop class="wordmark-light-core" />
+                      <stop class="wordmark-light-core" offset=".24" />
+                      <stop offset="1" stop-color="#d4d4d8" />
                     </radialGradient>
                   </defs>
-                  <path class="wordmark-wall-under" fill="#a5a5b0" />
-                  <path class="wordmark-wall-side" fill="#bdbdc7" />
-                  <path class="wordmark-wall-edge" stroke="url(#wordmark-edge-light)" stroke-width=".8" />
-                  <path class="wordmark-face" fill="url(#wordmark-face-light)" stroke="url(#wordmark-edge-light)" />
+                  <path class="wordmark-walls" fill="#fff" />
+                  <path class="wordmark-wall-edge wordmark-edge" />
+                  <path class="wordmark-face wordmark-edge" fill="url(#wordmark-hatch)" fill-rule="evenodd" />
                 </svg>
               </button>
 
