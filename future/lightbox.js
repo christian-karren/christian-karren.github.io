@@ -22,7 +22,7 @@
   const titleTiming = { ...sheetTiming, duration: 220 };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
-  let activeRow, opening = [], preparing = false, closing = false;
+  let activeRow, opening = [], closing = false;
   let documentLoad;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -83,6 +83,7 @@
     const viewport = dialog.getBoundingClientRect();
     const row = activeRow.parentElement.getBoundingClientRect();
     const title = activeRow.querySelector('span').getBoundingClientRect();
+    heading.style.left = `${title.left - viewport.left}px`;
     const destination = heading.firstElementChild.getBoundingClientRect();
     const rowDate = activeRow.querySelector('time').getBoundingClientRect();
     date.style.left = `${rowDate.left - viewport.left}px`;
@@ -93,11 +94,10 @@
     };
     const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
       height: `${viewport.height}px` };
-    const dx = destination.left - title.left;
     const dy = destination.top - title.top;
     const rowStart = { transform: 'none' };
-    const rowEnd = { transform: `translate(${dx}px, ${dy}px)` };
-    const headerStart = { transform: `translate(${-dx}px, ${-dy}px)` };
+    const rowEnd = { transform: `translateY(${dy}px)` };
+    const headerStart = { transform: `translateY(${-dy}px)` };
     const headerEnd = { transform: 'none' };
     rowHeading.style.left = `${title.left - viewport.left}px`;
     rowHeading.style.top = `${title.top - viewport.top}px`;
@@ -118,15 +118,15 @@
       ]);
       return [first, second];
     }
-    const first = hold([
+    const first = [
       surface.animate([sheet, fullscreen], sheetTiming),
       date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
-    ]);
+      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], sheetTiming),
+      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], sheetTiming),
+    ];
     const second = hold([
-      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], titleTiming),
-      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], titleTiming),
       content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-        { ...titleTiming, delay: titleTiming.duration }),
+        titleTiming),
     ]);
     return [first, second];
   }
@@ -134,7 +134,7 @@
   async function dismiss() {
     if (closing || !dialog.open) return;
     closing = true;
-    if (preparing || reducedMotion.matches) {
+    if (reducedMotion.matches) {
       finishDismiss();
       return;
     }
@@ -151,7 +151,7 @@
     [...returnTitle, ...collapse].forEach(motion => motion.cancel());
   }
 
-  function loadPoster(url) {
+  function loadPoster(url, filled) {
     status.textContent = 'Loading poster…';
     status.setAttribute('data-loading', '');
     const poster = new Image(1739, 2610);
@@ -159,14 +159,17 @@
     poster.alt = heading.textContent;
     poster.draggable = false;
     poster.src = url;
-    return poster.decode().then(() => {
-      if (!dialog.open || closing || image !== poster) return;
+    const isCurrent = () => dialog.open && !closing && image === poster;
+    return filled.then(async () => {
+      if (!isCurrent()) return;
+      await poster.decode();
+      if (!isCurrent()) return;
       stage.append(poster);
       status.textContent = '';
       status.removeAttribute('data-loading');
       render();
     }).catch(() => {
-      if (!dialog.open || closing || image !== poster) return;
+      if (!isCurrent()) return;
       status.removeAttribute('data-loading');
       status.textContent = 'The poster could not be loaded.';
     });
@@ -312,30 +315,24 @@
     activeRow.setAttribute('data-view-active', '');
     status.textContent = '';
     status.removeAttribute('data-loading');
-    const ready = view === 'poster' ? loadPoster(src) : loadDocument(view, src);
     if (reducedMotion.matches) {
+      heading.style.left = `${activeRow.querySelector('span').getBoundingClientRect().left - dialog.getBoundingClientRect().left}px`;
       dialog.setAttribute('data-screen-white', '');
+      if (view === 'poster') loadPoster(src, Promise.resolve());
+      else loadDocument(view, src);
       return;
     }
     dialog.setAttribute('data-transitioning', '');
-    dialog.setAttribute('data-preparing', '');
-    preparing = true;
     const [fill, reveal] = animateSheet(false);
     const motions = [...fill, ...reveal];
     opening = motions;
-    ready.then(async () => {
-      if (view === 'poster' && opening === motions) {
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      }
-      if (opening !== motions) return;
-      preparing = false;
-      dialog.removeAttribute('data-preparing');
-      fill.forEach(motion => motion.play());
-      await Promise.allSettled(fill.map(motion => motion.finished));
+    const filled = fill[0].finished.then(() => {
       if (opening !== motions) return;
       dialog.setAttribute('data-screen-white', '');
       reveal.forEach(motion => motion.play());
     });
+    if (view === 'poster') loadPoster(src, filled);
+    else loadDocument(view, src);
     Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
       if (opening !== motions) return;
       opening = [];
@@ -357,7 +354,6 @@
     image = undefined;
     opening.forEach(motion => motion.cancel());
     opening = [];
-    preparing = false;
     documentLoad?.();
     documentLoad = undefined;
     reader.replaceChildren();
@@ -366,7 +362,6 @@
     dialog.removeAttribute('data-gesturing');
     dialog.removeAttribute('data-closing');
     dialog.removeAttribute('data-transitioning');
-    dialog.removeAttribute('data-preparing');
     dialog.removeAttribute('data-screen-white');
     zoom = 1;
     x = y = pull = 0;
