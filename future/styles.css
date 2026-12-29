@@ -224,11 +224,13 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
 
 html.poster-lightbox-open,
 html.poster-lightbox-open body { overflow: hidden; }
+html.poster-lightbox-open { background-color: #fff; }
 
 .poster-lightbox {
   --poster-inset: max(72px, env(safe-area-inset-top), env(safe-area-inset-bottom));
   --poster-gutter: 32px;
   position: fixed;
+  z-index: 9999;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -243,6 +245,7 @@ html.poster-lightbox-open body { overflow: hidden; }
   color: inherit;
 }
 .poster-lightbox::backdrop { background: transparent; }
+.poster-lightbox[open]:not([data-transitioning]):not([data-pulling]) { background: #fff; }
 .poster-lightbox-stage {
   position: absolute;
   inset: 0;
@@ -292,6 +295,15 @@ html.poster-lightbox-open body { overflow: hidden; }
   transition: opacity 160ms ease-out 200ms;
 }
 .poster-lightbox[data-zoomed] .writing-view-title { opacity: 0; transition: none; }
+.writing-view-row-title {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.15px;
+  pointer-events: none;
+}
 .writing-view-date {
   position: absolute;
   z-index: 1;
@@ -302,15 +314,36 @@ html.poster-lightbox-open body { overflow: hidden; }
 }
 .writing a[data-view-active] { visibility: hidden; }
 .poster-lightbox:not([data-view="poster"]) :is(.poster-lightbox-stage, .poster-lightbox-caption, [data-zoom-in], [data-zoom-out]),
-.poster-lightbox[data-view="poster"] :is(.writing-view-document, .writing-view-source) { display: none; }
-.poster-lightbox:not([data-view="poster"]) .writing-view-title { width: calc(100% - 108px); }
+.poster-lightbox[data-view="poster"] .writing-view-document { display: none; }
+.poster-lightbox:not([data-view="poster"]) .writing-view-title { width: calc(100% - 64px); }
 .writing-view-document {
   position: absolute;
   inset: var(--poster-inset) 0 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.writing-view-document iframe { display: block; width: 100%; height: 100%; border: 0; }
+.writing-view-document { background: #fff; }
+.writing-view-document .article-card {
+  max-width: 792px;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 40px) clamp(20px, 5vw, 36px) 64px;
+  color: #18181b;
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.article-card .article-header, .article-card .article-section { display: grid; gap: 16px; }
+.article-card .article-header h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.12; letter-spacing: -.04em; }
+.article-card .article-meta, .article-card figcaption { font-size: 13px; color: var(--secondary); }
+.article-card .article-dek { font-size: 1.1em; }
+.article-card .article-section { margin-top: clamp(24px, 4vw, 40px); }
+.article-card .article-section h2 { font-size: clamp(21px, 3vw, 30px); line-height: 1.25; letter-spacing: -.025em; }
+.article-card :is(p, figure, blockquote) { margin: 0; }
+.article-card figure { display: grid; gap: 8px; }
+.article-card img { display: block; width: 100%; height: auto; }
+.article-card blockquote { padding-inline-start: 16px; border-inline-start: 2px solid #d4d4d8; font-style: italic; }
+.article-card a { text-decoration: underline; }
+.article-card .article-sources ul { display: grid; gap: 8px; padding-inline-start: 22px; font-size: 15px; }
 .writing-view-deck { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 12px 16px 24px; }
 .writing-view-slide { display: block; max-width: 100%; height: auto; border: 1px solid #ececee; border-radius: 8px; }
 .writing-view-deck nav { display: flex; align-items: center; gap: 12px; font-size: 13px; }
@@ -340,7 +373,7 @@ html.poster-lightbox-open body { overflow: hidden; }
   gap: 8px;
   transition: opacity 200ms ease-out;
 }
-.poster-lightbox-tools :is(button, a) {
+.poster-lightbox-tools button {
   display: grid;
   place-items: center;
   width: 36px;
@@ -351,8 +384,8 @@ html.poster-lightbox-open body { overflow: hidden; }
   color: #18181b;
   cursor: pointer;
 }
-.poster-lightbox-tools :is(button, a):hover:not(:disabled) { background: #e4e4e7; }
-.poster-lightbox-tools :is(button, a):focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.poster-lightbox-tools button:hover:not(:disabled) { background: #e4e4e7; }
+.poster-lightbox-tools button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .poster-lightbox-tools button:disabled { opacity: .5; cursor: default; }
 .poster-lightbox-tools svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .poster-lightbox-caption {

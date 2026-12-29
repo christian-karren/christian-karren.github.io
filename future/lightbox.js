@@ -6,10 +6,10 @@
   const stage = dialog.querySelector('.poster-lightbox-stage');
   const surface = dialog.querySelector('.writing-view-surface');
   const heading = dialog.querySelector('.writing-view-title');
+  const rowHeading = dialog.querySelector('.writing-view-row-title');
   const date = dialog.querySelector('.writing-view-date');
   const content = dialog.querySelector('.writing-view-content');
   const reader = dialog.querySelector('.writing-view-document');
-  const source = dialog.querySelector('.writing-view-source');
   const status = dialog.querySelector('.poster-lightbox-status');
   const zoomIn = dialog.querySelector('[data-zoom-in]');
   const zoomOut = dialog.querySelector('[data-zoom-out]');
@@ -18,7 +18,7 @@
   const panGutter = 32;
   const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sheetTiming = { duration: 460, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
+  const sheetTiming = { duration: 280, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
   let activeRow, opening = [], preparing = false, closing = false;
@@ -85,27 +85,38 @@
     };
     const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
       height: `${viewport.height}px`, boxShadow: 'inset 0 0 0 1px transparent, 0 4px 16px transparent' };
-    const rowTitle = { transform: `translate(${title.left - destination.left}px, ${title.top - destination.top}px)` };
-    const headerTitle = { transform: 'none' };
+    const dx = destination.left - title.left;
+    const dy = destination.top - title.top;
+    const rowStart = { transform: 'none' };
+    const rowEnd = { transform: `translate(${dx}px, ${dy}px)` };
+    const headerStart = { transform: `translate(${-dx}px, ${-dy}px)` };
+    const headerEnd = { transform: 'none' };
+    rowHeading.style.left = `${title.left - viewport.left}px`;
+    rowHeading.style.top = `${title.top - viewport.top}px`;
+    rowHeading.style.width = `${title.width}px`;
     if (reverse) {
-      const duration = 420;
+      const duration = 160;
       return [
-        surface.animate([fullscreen, sheet], { ...sheetTiming, duration }),
-        heading.animate([headerTitle, rowTitle], { ...sheetTiming, duration }),
-        heading.animate([{ opacity: zoom > 1 ? 0 : 1 }, { opacity: 1 }],
-          { duration: 140, fill: 'both' }),
+        surface.animate([fullscreen, sheet], { ...sheetTiming, delay: duration }),
+        heading.animate([{ ...headerEnd, opacity: zoom > 1 ? 0 : 1 }, { ...headerStart, opacity: 0 }],
+          { ...sheetTiming, duration }),
+        rowHeading.animate(zoom > 1
+          ? [{ ...rowStart, opacity: 0 }, { ...rowStart, opacity: 1 }]
+          : [{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }],
+          { ...sheetTiming, duration: zoom > 1 ? 80 : duration, delay: zoom > 1 ? duration : 0 }),
         date.animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: duration * .3, delay: duration * .7, fill: 'both' }),
+          { duration: 84, delay: duration + 196, fill: 'both' }),
+        content.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }],
+          { duration, easing: 'ease-in', fill: 'both' }),
       ];
     }
-    const rowClip = `inset(${row.top - viewport.top}px ${viewport.right - row.right}px ${viewport.bottom - row.bottom}px ${row.left - viewport.left}px)`;
+    const reveal = { ...sheetTiming, duration: 220, delay: sheetTiming.duration };
     return [
       surface.animate([sheet, fullscreen], sheetTiming),
-      heading.animate([rowTitle, headerTitle], sheetTiming),
-      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }),
-      content.animate([{ clipPath: rowClip }, { clipPath: 'inset(0px)' }], sheetTiming),
-      content.animate([{ opacity: 0 }, { opacity: 1 }],
-        { duration: 200, delay: 250, easing: 'ease-out', fill: 'both' }),
+      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], reveal),
+      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], reveal),
+      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
+      content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], reveal),
     ];
   }
 
@@ -120,13 +131,10 @@
     dialog.setAttribute('data-closing', '');
     await Promise.allSettled(opening.map(motion => motion.finished));
     dialog.setAttribute('data-transitioning', '');
-    const fade = content.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }],
-      { duration: 140, easing: 'ease-in', fill: 'both' });
-    await fade.finished;
     const collapse = animateSheet(true);
     await Promise.all(collapse.map(motion => motion.finished));
     finishDismiss();
-    [fade, ...collapse].forEach(motion => motion.cancel());
+    collapse.forEach(motion => motion.cancel());
   }
 
   function loadPoster(url) {
@@ -150,43 +158,35 @@
     });
   }
 
-  function loadDocument(view, url, label) {
+  function loadDocument(view, url) {
     documentLoad?.();
     documentLoad = undefined;
     if (view === 'article') {
-      const frame = document.createElement('iframe');
-      frame.title = label;
-      frame.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-      frame.addEventListener('load', () => {
-        frame.contentDocument?.addEventListener('keydown', event => {
-          if (event.key === 'Escape') dismiss();
-        });
-      });
       const controller = new AbortController();
       documentLoad = () => controller.abort();
       status.textContent = 'Loading article…';
       status.setAttribute('data-loading', '');
       return fetch(url, { signal: controller.signal }).then(async response => {
         if (!response.ok) throw new Error('Could not load the article');
-        const article = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const page = document.createElement('template');
+        page.innerHTML = await response.text();
+        const article = page.content.querySelector('article.article-card');
+        if (!article?.textContent.trim()) throw new Error('Article not found');
         if (controller.signal.aborted) return;
-        const base = article.createElement('base');
-        base.href = response.url;
-        article.head.prepend(base);
         article.querySelectorAll('script').forEach(script => script.remove());
-        frame.srcdoc = '<!doctype html>' + article.documentElement.outerHTML;
-        await new Promise(resolve => {
-          frame.addEventListener('load', resolve, { once: true });
-          controller.signal.addEventListener('abort', resolve, { once: true });
-          reader.append(frame);
+        article.querySelectorAll('img[src], a[href]').forEach(node => {
+          const attr = node.matches('img') ? 'src' : 'href';
+          node.setAttribute(attr, new URL(node.getAttribute(attr), response.url).href);
         });
+        reader.append(article);
+        await Promise.allSettled([...article.querySelectorAll('img')].map(img => img.decode()));
         if (controller.signal.aborted) return;
         status.textContent = '';
         status.removeAttribute('data-loading');
       }).catch(() => {
         if (controller.signal.aborted) return;
         status.removeAttribute('data-loading');
-        status.textContent = 'The article could not be loaded. Open the original in a new tab.';
+        status.textContent = 'The article could not be loaded.';
       });
     }
 
@@ -251,7 +251,7 @@
         } catch {
           if (cancelled) return;
           status.removeAttribute('data-loading');
-          status.textContent = 'The slide could not be loaded. Open the original PDF in a new tab.';
+          status.textContent = 'The slide could not be loaded.';
         } finally {
           busy = false;
         }
@@ -263,7 +263,7 @@
     }).catch(() => {
       if (cancelled) return;
       status.removeAttribute('data-loading');
-      status.textContent = 'The slides could not be loaded. Open the original PDF in a new tab.';
+      status.textContent = 'The slides could not be loaded.';
     });
   }
 
@@ -277,14 +277,14 @@
     const label = document.createElement('span');
     label.textContent = activeRow.querySelector('span').textContent;
     heading.replaceChildren(label);
+    rowHeading.textContent = label.textContent;
     date.textContent = activeRow.querySelector('time').textContent;
-    source.href = activeRow.href;
     dialog.showModal();
     document.documentElement.classList.add('poster-lightbox-open');
     activeRow.setAttribute('data-view-active', '');
     status.textContent = '';
     status.removeAttribute('data-loading');
-    const ready = view === 'poster' ? loadPoster(activeRow.href) : loadDocument(view, activeRow.href, label.textContent);
+    const ready = view === 'poster' ? loadPoster(activeRow.href) : loadDocument(view, activeRow.href);
     if (reducedMotion.matches) return;
     dialog.setAttribute('data-transitioning', '');
     dialog.setAttribute('data-preparing', '');
@@ -352,7 +352,7 @@
 
   dialog.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
-      const buttons = [...dialog.querySelectorAll('button:not(:disabled), a[href], iframe')].filter(el => el.getClientRects().length);
+      const buttons = [...dialog.querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.getClientRects().length);
       const first = buttons[0];
       const last = buttons.at(-1);
       if (!buttons.includes(document.activeElement) ||

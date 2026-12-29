@@ -6,10 +6,11 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Christian Karren — design, software development, community building, and product management." />
     <title>Christian Karren</title>
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=18" />
-    <script src="lightbox.js?v=18" defer></script>
+    <link rel="stylesheet" href="styles.css?v=19" />
+    <script src="lightbox.js?v=19" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -92,6 +93,7 @@
     <dialog class="poster-lightbox" aria-labelledby="writing-view-title">
       <div class="writing-view-surface" aria-hidden="true"></div>
       <h2 id="writing-view-title" class="writing-view-title"></h2>
+      <span class="writing-view-row-title" aria-hidden="true"></span>
       <time class="writing-view-date" aria-hidden="true"></time>
       <div class="writing-view-content">
       <div class="poster-lightbox-stage">
@@ -105,9 +107,6 @@
         <button type="button" data-zoom-in aria-label="Zoom in" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5m-2.5-2.5v5"/></svg>
         </button>
-        <a class="writing-view-source" target="_blank" rel="noopener" aria-label="Open original in a new tab">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6" fill="none" stroke-linejoin="round"/></svg>
-        </a>
         <button type="button" data-poster-close aria-label="Close" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
