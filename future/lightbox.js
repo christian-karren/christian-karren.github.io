@@ -24,6 +24,7 @@
   let widthFitted = false;
   let activeRow, opening, closing = false;
   let documentLoad;
+  let warmPoster, warmDeck;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -168,13 +169,11 @@
   }
 
   function loadPoster(url, filled) {
-    status.textContent = 'Loading poster…';
-    status.setAttribute('data-loading', '');
-    const poster = new Image(1739, 2610);
+    const poster = warmPoster || createPoster(url);
+    warmPoster = undefined;
     image = poster;
     poster.alt = heading.textContent;
     poster.draggable = false;
-    poster.src = url;
     const isCurrent = () => dialog.open && !closing && image === poster;
     return filled.then(async () => {
       if (!isCurrent()) return;
@@ -190,6 +189,60 @@
       status.textContent = 'The poster could not be loaded.';
     });
   }
+
+  function createPoster(url) {
+    const poster = new Image(1739, 2610);
+    poster.src = url;
+    return poster;
+  }
+
+  function prepareDeck(url) {
+    let stopped = false, job;
+    const ready = import(pdfBase + 'pdf.mjs').then(async pdfjs => {
+      if (stopped) return;
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfBase + 'pdf.worker.mjs';
+      job = pdfjs.getDocument({ url, isEvalSupported: false, disableStream: true, disableAutoFetch: true });
+      const pdf = await job.promise;
+      const first = await pdf.getPage(1);
+      await first.getOperatorList();
+      return { pdf, first };
+    });
+    return {
+      ready,
+      stop() {
+        stopped = true;
+        job?.destroy().catch(() => {});
+      },
+    };
+  }
+
+  function warmWritingMedia() {
+    const writing = document.querySelector('#writing');
+    if (!writing || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (dialog.open) return;
+      const poster = warmPoster = createPoster(writing.querySelector('[data-viewer-type="poster"]').dataset.src);
+      poster.decode().catch(() => {
+        if (warmPoster === poster) warmPoster = undefined;
+      });
+      const deck = warmDeck = prepareDeck(writing.querySelector('[data-viewer-type="deck"]').dataset.src);
+      const discard = () => {
+        if (warmDeck !== deck) return;
+        warmDeck = undefined;
+        deck.stop();
+      };
+      const timeout = setTimeout(discard, 15000);
+      deck.ready.then(() => clearTimeout(timeout), () => {
+        clearTimeout(timeout);
+        discard();
+      });
+    }, { rootMargin: '600px 0px' });
+    observer.observe(writing);
+  }
+  if (document.readyState === 'complete') warmWritingMedia();
+  else window.addEventListener('load', warmWritingMedia, { once: true });
 
   function loadDocument(view, url) {
     documentLoad?.();
@@ -239,19 +292,23 @@
       });
     }
 
-    let cancelled = false, job, rendering;
-    documentLoad = () => {
+    const prepared = warmDeck || prepareDeck(url);
+    warmDeck = undefined;
+    let cancelled = false, rendering;
+    const stopLoading = () => {
       cancelled = true;
+      clearTimeout(timeout);
       rendering?.cancel();
-      job?.destroy();
+      prepared.stop();
     };
-    status.textContent = 'Loading slides…';
-    status.setAttribute('data-loading', '');
-    return import(pdfBase + 'pdf.mjs').then(async pdfjs => {
-      if (cancelled) return;
-      pdfjs.GlobalWorkerOptions.workerSrc = pdfBase + 'pdf.worker.mjs';
-      job = pdfjs.getDocument({ url, isEvalSupported: false });
-      const pdf = await job.promise;
+    const timeout = setTimeout(() => {
+      stopLoading();
+      reader.replaceChildren();
+      status.removeAttribute('data-loading');
+      status.textContent = 'The slides took too long to load. Close and reopen to try again.';
+    }, 15000);
+    documentLoad = stopLoading;
+    return prepared.ready.then(async ({ pdf, first }) => {
       if (cancelled) return;
       const deck = document.createElement('div');
       deck.className = 'writing-view-deck';
@@ -276,7 +333,7 @@
         if (busy || cancelled || number < 1 || number > pdf.numPages) return;
         busy = true;
         try {
-          const slide = await pdf.getPage(number);
+          const slide = number === 1 ? first : await pdf.getPage(number);
           if (cancelled) return;
           const bounds = slide.getViewport({ scale: 1 });
           const width = Math.min(reader.clientWidth - 32, (reader.clientHeight - 96) * bounds.width / bounds.height, 1200);
@@ -313,7 +370,7 @@
       if (cancelled) return;
       status.removeAttribute('data-loading');
       status.textContent = 'The slides could not be loaded.';
-    });
+    }).finally(() => clearTimeout(timeout));
   }
 
   function openViewer(event) {
