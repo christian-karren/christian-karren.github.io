@@ -141,9 +141,8 @@
 @container (max-width: 768px) {
   .apple-carousel-content {
     --apple-carousel-item-width: calc(max(87.5cqw, 256px) - var(--apple-carousel-gap));
-    scroll-padding-inline-start: var(--apple-carousel-padding);
   }
-  .apple-carousel-item { height: 448px; max-height: none; scroll-snap-align: start; }
+  .apple-carousel-item { height: 448px; max-height: none; }
   .apple-carousel-tab[data-current] { width: 32px; }
   .apple-carousel-item > .talkbot-scene {
     display: flex;
