@@ -9,11 +9,11 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=17" />
+    <link rel="stylesheet" href="styles.css?v=18" />
     <script src="brand.js?v=8" defer></script>
     <script src="wordmark.js?v=4" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
-    <script src="carousel.js?v=2" type="module"></script>
+    <script src="carousel.js?v=3" type="module"></script>
   </head>
   <body>
     <main>
@@ -109,9 +109,9 @@
               </section>
               <section class="showcase products-carousel-section" aria-labelledby="products-carousel-title">
                 <h2 id="products-carousel-title">[Products]</h2>
-                <div class="apple-carousel" data-slot="apple-carousel">
+                <div class="apple-carousel" data-slot="apple-carousel" data-duration="9000">
                   <div class="apple-carousel-content" data-slot="apple-carousel-content">
-                    <ul class="apple-carousel-list" data-slot="apple-carousel-list" role="list">
+                    <ul class="apple-carousel-list" data-slot="apple-carousel-list" id="autoplay-product-slides" role="list">
                       <li class="apple-carousel-item" data-slot="apple-carousel-item" id="product-starlee">
                         <iframe class="starlee-scene" src="../future/assets/starlee-scene.html?v=8" title="Starlee"></iframe>
                       </li>
@@ -155,6 +155,21 @@
                       </svg>
                     </button>
                   </div>
+                </div>
+                <div class="apple-carousel" data-slot="apple-carousel" data-autoplay="false" data-slides-from="autoplay-product-slides" id="manual-products" role="region" aria-label="Products with arrow navigation" hidden>
+                  <div class="apple-carousel-content" data-slot="apple-carousel-content" id="manual-products-track">
+                    <ul class="apple-carousel-list" data-slot="apple-carousel-list" role="list"></ul>
+                  </div>
+                  <button type="button" class="apple-carousel-arrow" data-slot="apple-carousel-prev" aria-label="Previous product" aria-controls="manual-products-track">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m15 5-7 7 7 7" />
+                    </svg>
+                  </button>
+                  <button type="button" class="apple-carousel-arrow" data-slot="apple-carousel-next" aria-label="Next product" aria-controls="manual-products-track">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 5 7 7-7 7" />
+                    </svg>
+                  </button>
                 </div>
               </section>
             </div>
