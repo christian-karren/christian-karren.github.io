@@ -29,6 +29,7 @@ const DURATION = 3600;
 const SCROLL_BASE_DURATION = .5;
 const SCROLL_EXTRA_CARD_DURATION = .1;
 const SCROLL_MAX_DURATION = .9;
+const ICON_DURATION = .3;
 
 const PAUSE_ICON = [
   'M5.5 5.5L8.5 5.5L8.5 18.5L5.5 18.5Z',
@@ -39,6 +40,10 @@ const PLAY_ICON = [
   'M13 9.08L18.01 12L18.01 12L13 14.92Z',
 ];
 const PATH_NUMBER = /[\d.]+/g;
+
+function springFrequency(duration) {
+  return 2 * Math.PI / (1.2 * duration);
+}
 
 function cloneSlide(slide, suffix) {
   const clone = slide.cloneNode(true);
@@ -84,7 +89,7 @@ function mountCarousel(root) {
   let scrollAnimation;
   let scrollFrame = 0;
   let settleTimer;
-  let ignoreScrollUntil = 0;
+  let writtenScrollLeft = NaN;
 
   function getSnapLeft(slide) {
     const start = getComputedStyle(slide).scrollSnapAlign === 'start';
@@ -113,17 +118,19 @@ function mountCarousel(root) {
     const from = paths.map(path => path.getAttribute('d').match(PATH_NUMBER).map(Number));
     const to = target.map(path => path.match(PATH_NUMBER).map(Number));
     const start = performance.now();
+    const frequency = springFrequency(ICON_DURATION);
     function tick(now) {
-      const t = (now - start) / 300;
-      if (instant || t >= 1.6) {
+      const t = (now - start) / 1000;
+      const decay = Math.exp(-frequency * t);
+      const remaining = (1 + frequency * t) * decay;
+      if (instant || (remaining < .005 && frequency ** 2 * t * decay < .02)) {
         paths.forEach((path, i) => path.setAttribute('d', target[i]));
         return;
       }
-      const mix = 1 - (1 + 8 * t) * Math.exp(-8 * t);
       paths.forEach((path, i) => {
         let n = 0;
         path.setAttribute('d', target[i].replace(PATH_NUMBER, () => {
-          const value = from[i][n] + (to[i][n] - from[i][n]) * mix;
+          const value = to[i][n] + (from[i][n] - to[i][n]) * remaining;
           n++;
           return value.toFixed(3);
         }));
@@ -175,8 +182,12 @@ function mountCarousel(root) {
   }
 
   function writeScrollLeft(left) {
-    ignoreScrollUntil = performance.now() + SETTLE_DELAY;
     viewport.scrollLeft = left;
+    writtenScrollLeft = viewport.scrollLeft;
+  }
+
+  function isOwnScroll() {
+    return scrollAnimation || Math.abs(viewport.scrollLeft - writtenScrollLeft) <= 1;
   }
 
   function stopScrollAnimation() {
@@ -205,7 +216,7 @@ function mountCarousel(root) {
 
     const cards = Math.max(Math.abs(offset) / slide.offsetWidth, 1);
     const duration = Math.min(SCROLL_BASE_DURATION + (cards - 1) * SCROLL_EXTRA_CARD_DURATION, SCROLL_MAX_DURATION);
-    const frequency = 2 * Math.PI / (1.2 * duration);
+    const frequency = springFrequency(duration);
     const slope = velocity + frequency * offset;
     const start = performance.now();
     scrollAnimation = { velocity, frame: 0 };
@@ -216,7 +227,7 @@ function mountCarousel(root) {
       const decay = Math.exp(-frequency * t);
       const remaining = (offset + slope * t) * decay;
       scrollAnimation.velocity = (slope - frequency * (offset + slope * t)) * decay;
-      if ((Math.abs(remaining) < 1 && Math.abs(scrollAnimation.velocity) < 20) || t >= 2 * duration) {
+      if (Math.abs(remaining) <= .5 && Math.abs(scrollAnimation.velocity) <= 2) {
         writeScrollLeft(to);
         wrapFromClone(slide);
         stopScrollAnimation();
@@ -235,12 +246,12 @@ function mountCarousel(root) {
 
   function onInput() {
     stopScrollAnimation();
-    ignoreScrollUntil = 0;
+    writtenScrollLeft = NaN;
     pause();
   }
 
   function settle() {
-    if (scrollAnimation || performance.now() < ignoreScrollUntil) return;
+    if (isOwnScroll()) return;
     const slide = nearestSlide();
     selectSlide(Number(slide.dataset.index));
     wrapFromClone(slide);
@@ -250,7 +261,7 @@ function mountCarousel(root) {
     if (!scrollFrame) {
       scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0;
-        if (scrollAnimation || performance.now() < ignoreScrollUntil) return;
+        if (isOwnScroll()) return;
         pause();
         selectSlide(Number(nearestSlide().dataset.index));
       });

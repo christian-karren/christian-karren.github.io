@@ -103,6 +103,8 @@ path.wordmark-wall-edge {
 .lead .sticky-screen { container-type: inline-size; }
 
 .apple-carousel {
+  --carousel-ink: #09090b;
+  --carousel-dot: #71717b;
   position: relative;
   container-type: inline-size;
   width: 100cqw;
@@ -196,18 +198,18 @@ path.wordmark-wall-edge {
   height: 8px;
   margin-inline: 8px;
   overflow: hidden;
-  background: #71717a;
+  background: var(--carousel-dot);
   transition: width 400ms cubic-bezier(.645, .045, .355, 1), background-color 150ms ease;
 }
 
 .apple-carousel-tab[data-current] { width: 48px; }
-.apple-carousel-tab:not([data-current]):hover { background: #111; }
+.apple-carousel-tab:not([data-current]):hover { background: var(--carousel-ink); }
 
 .apple-carousel-tab [data-slot="apple-carousel-tab-progress"] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #111;
+  background: var(--carousel-ink);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -217,7 +219,7 @@ path.wordmark-wall-edge {
   place-items: center;
   width: 56px;
   height: 56px;
-  color: #111;
+  color: var(--carousel-ink);
   background: #f4f4f5;
   transition: background-color 150ms ease-out, transform 150ms ease-out;
 }
@@ -326,6 +328,10 @@ path.wordmark-wall-edge {
   }
   .has-takeovers .lead .site-shell {
     transform: scale(calc(1 - .2 * var(--progress, 0)));
+  }
+  .has-takeovers .lead .apple-carousel {
+    transform: scale(calc(1 / (1 - .2 * var(--progress, 0))));
+    transform-origin: center top;
   }
   .has-takeovers .sticky-screen::after {
     content: "";
