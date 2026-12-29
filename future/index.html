@@ -8,8 +8,8 @@
     <title>Christian Karren</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=16" />
-    <script src="lightbox.js?v=16" defer></script>
+    <link rel="stylesheet" href="styles.css?v=17" />
+    <script src="lightbox.js?v=17" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -83,32 +83,41 @@
       <section class="writing" id="writing" aria-labelledby="writing-title">
         <h2 id="writing-title">[Writing &amp; Research]</h2>
         <ul>
-          <li><a href="/article.html"><span>The Rising Strategic Value of Creative in Digital Advertising</span><time datetime="2025-12-04">Dec 4, 2025</time></a></li>
-          <li><a href="/assets/TechHistory.pdf"><span>Tech History Slide Deck</span><time datetime="2024-12-22">Dec 22, 2024</time></a></li>
-          <li><a href="/assets/factgrid-poster.png" data-poster-trigger><span>FactGrid Cuneiform Research Poster</span><time datetime="2024-05-01">May 1, 2024</time></a></li>
+          <li><a href="/article.html" data-writing-view="article"><span>The Rising Strategic Value of Creative in Digital Advertising</span><time datetime="2025-12-04">Dec 4, 2025</time></a></li>
+          <li><a href="/assets/TechHistory.pdf" data-writing-view="deck"><span>Tech History Slide Deck</span><time datetime="2024-12-22">Dec 22, 2024</time></a></li>
+          <li><a href="/assets/factgrid-poster.png" data-writing-view="poster"><span>FactGrid Cuneiform Research Poster</span><time datetime="2024-05-01">May 1, 2024</time></a></li>
         </ul>
       </section>
     </main>
-    <dialog class="poster-lightbox" aria-labelledby="poster-caption">
+    <dialog class="poster-lightbox" aria-labelledby="writing-view-title">
+      <div class="writing-view-surface" aria-hidden="true"></div>
+      <h2 id="writing-view-title" class="writing-view-title"></h2>
+      <time class="writing-view-date" aria-hidden="true"></time>
+      <div class="writing-view-content">
       <div class="poster-lightbox-stage">
         <div class="poster-lightbox-scrim" aria-hidden="true"></div>
       </div>
-      <div class="poster-lightbox-tools" role="group" aria-label="Poster controls">
+      <div class="writing-view-document"></div>
+      <div class="poster-lightbox-tools" role="group" aria-label="Viewer controls">
         <button type="button" data-zoom-out aria-label="Zoom out" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5"/></svg>
         </button>
         <button type="button" data-zoom-in aria-label="Zoom in" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5m-2.5-2.5v5"/></svg>
         </button>
+        <a class="writing-view-source" target="_blank" rel="noopener" aria-label="Open original in a new tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6" fill="none" stroke-linejoin="round"/></svg>
+        </a>
         <button type="button" data-poster-close aria-label="Close" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </div>
       <div class="poster-lightbox-caption">
-        <span id="poster-caption">FactGrid Cuneiform Research Poster</span>
+        <span>FactGrid Cuneiform Research Poster</span>
         <time datetime="2024-05-01">May 1, 2024</time>
       </div>
       <p class="poster-lightbox-status" role="status"></p>
+      </div>
     </dialog>
   </body>
 </html>

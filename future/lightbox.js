@@ -1,11 +1,15 @@
 (() => {
-  const trigger = document.querySelector('[data-poster-trigger]');
+  const triggers = document.querySelectorAll('[data-writing-view]');
   const dialog = document.querySelector('.poster-lightbox');
-  if (!trigger || !dialog?.showModal) return;
+  if (!triggers.length || !dialog?.showModal) return;
 
   const stage = dialog.querySelector('.poster-lightbox-stage');
-  const scrim = stage.querySelector('.poster-lightbox-scrim');
-  const title = trigger.querySelector('span');
+  const surface = dialog.querySelector('.writing-view-surface');
+  const heading = dialog.querySelector('.writing-view-title');
+  const date = dialog.querySelector('.writing-view-date');
+  const content = dialog.querySelector('.writing-view-content');
+  const reader = dialog.querySelector('.writing-view-document');
+  const source = dialog.querySelector('.writing-view-source');
   const status = dialog.querySelector('.poster-lightbox-status');
   const zoomIn = dialog.querySelector('[data-zoom-in]');
   const zoomOut = dialog.querySelector('[data-zoom-out]');
@@ -13,11 +17,11 @@
   const maxZoom = 4;
   const panGutter = 32;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const openingTiming = { duration: 360, easing: 'cubic-bezier(.16, 1, .3, 1)' };
-  const closingTiming = { duration: 400, easing: 'ease-in-out', fill: 'forwards' };
+  const sheetTiming = { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
-  let opening, closing = false;
+  let activeRow, opening = [], closing = false;
+  let documentLoad;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -46,9 +50,8 @@
   }
 
   function setZoom(value, from, to = from) {
-    if (closing || image?.parentNode !== stage) return;
+    if (closing || opening.length || image?.parentNode !== stage) return;
     const next = clamp(value, 1, maxZoom);
-    if (next !== zoom) opening?.cancel();
     if (!from && zoom === 1 && next > 1) {
       x = 0;
       y = verticalLimit(next);
@@ -66,16 +69,31 @@
     render();
   }
 
-  function titleTransform() {
-    const target = title.getBoundingClientRect();
-    const viewport = stage.getBoundingClientRect();
-    const dx = target.left + target.width / 2 - viewport.left - viewport.width / 2;
-    const dy = target.top + target.height / 2 - viewport.top - viewport.height / 2;
-    const scale = Math.min(1, target.width / image.offsetWidth, target.height / image.offsetHeight);
-    return `translate(${dx}px, ${dy}px) scale(${scale})`;
+  function animateSheet(reverse) {
+    const viewport = dialog.getBoundingClientRect();
+    const row = activeRow.parentElement.getBoundingClientRect();
+    const title = activeRow.querySelector('span').getBoundingClientRect();
+    const destination = heading.firstElementChild.getBoundingClientRect();
+    const rowDate = activeRow.querySelector('time').getBoundingClientRect();
+    date.style.left = `${rowDate.left - viewport.left}px`;
+    date.style.top = `${rowDate.top - viewport.top}px`;
+    const sheet = {
+      top: `${row.top - viewport.top}px`, left: `${row.left - viewport.left}px`,
+      width: `${row.width}px`, height: `${row.height}px`,
+      boxShadow: 'inset 0 1px #f3f4f6, inset 0 -1px #f3f4f6',
+    };
+    const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
+      height: `${viewport.height}px`, boxShadow: 'inset 0 0 transparent' };
+    const rowTitle = { transform: `translate(${title.left - destination.left}px, ${title.top - destination.top}px)` };
+    const timing = reverse ? { ...sheetTiming, duration: 320, direction: 'reverse', easing: 'ease-in-out' } : sheetTiming;
+    return [
+      surface.animate([sheet, fullscreen], timing),
+      heading.animate([rowTitle, { transform: 'none' }], timing),
+      date.animate([{ opacity: 1 }, { opacity: 0 }], timing),
+    ];
   }
 
-  function dismiss() {
+  async function dismiss() {
     if (closing || !dialog.open) return;
     closing = true;
     if (reducedMotion.matches) {
@@ -83,72 +101,199 @@
       return;
     }
 
-    const scrimOpacity = getComputedStyle(scrim).opacity;
     dialog.setAttribute('data-closing', '');
-    const fade = scrim.animate([{ opacity: scrimOpacity }, { opacity: 0 }], closingTiming);
-    const motions = [fade];
-    if (image?.parentNode === stage) {
-      const { transform } = getComputedStyle(image);
-      opening?.cancel();
-      motions.push(image.animate([
-        { transform },
-        { transform: titleTransform() },
-      ], closingTiming));
-      motions.push(image.animate([
-        { opacity: 1 },
-        { opacity: 1, offset: .75 },
-        { opacity: 0 },
-      ], { ...closingTiming, easing: 'linear' }));
-    }
-    Promise.all(motions.map(motion => motion.finished)).then(() => {
-      dialog.close();
-      fade.cancel();
-    });
+    await Promise.allSettled(opening.map(motion => motion.finished));
+    dialog.setAttribute('data-transitioning', '');
+    const fade = content.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }],
+      { duration: 140, easing: 'ease-in', fill: 'both' });
+    await fade.finished;
+    const collapse = animateSheet(true);
+    await Promise.all(collapse.map(motion => motion.finished));
+    dialog.close();
+    [fade, ...collapse].forEach(motion => motion.cancel());
   }
 
-  trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    if (dialog.open) return;
-    dialog.showModal();
-    document.documentElement.classList.add('poster-lightbox-open');
+  function loadPoster(url) {
     status.textContent = 'Loading poster…';
     const poster = new Image(1739, 2610);
     image = poster;
-    poster.alt = dialog.querySelector('#poster-caption').textContent;
+    poster.alt = heading.textContent;
     poster.draggable = false;
     poster.onload = () => {
       if (!dialog.open || closing || image !== poster) return;
       stage.append(poster);
       status.textContent = '';
       render();
-      if (!reducedMotion.matches) {
-        opening = poster.animate([
-          { transform: titleTransform(), opacity: 0 },
-          { transform: getComputedStyle(poster).transform, opacity: 1 },
-        ], openingTiming);
-      }
     };
     poster.onerror = () => {
       if (dialog.open && !closing && image === poster) status.textContent = 'The poster could not be loaded.';
     };
-    poster.src = trigger.href;
+    poster.src = url;
+  }
+
+  function loadDocument(view, url, label) {
+    documentLoad?.();
+    documentLoad = undefined;
+    if (view === 'article') {
+      const frame = document.createElement('iframe');
+      frame.title = label;
+      frame.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+      frame.addEventListener('load', () => {
+        frame.contentDocument?.addEventListener('keydown', event => {
+          if (event.key === 'Escape') dismiss();
+        });
+      });
+      const controller = new AbortController();
+      documentLoad = () => controller.abort();
+      status.textContent = 'Loading article…';
+      fetch(url, { signal: controller.signal }).then(async response => {
+        if (!response.ok) throw new Error('Could not load the article');
+        const article = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (controller.signal.aborted) return;
+        const base = article.createElement('base');
+        base.href = response.url;
+        article.head.prepend(base);
+        article.querySelectorAll('script').forEach(script => script.remove());
+        frame.srcdoc = '<!doctype html>' + article.documentElement.outerHTML;
+        reader.append(frame);
+        status.textContent = '';
+      }).catch(() => {
+        if (!controller.signal.aborted) status.textContent = 'The article could not be loaded. Open the original in a new tab.';
+      });
+      return;
+    }
+
+    let cancelled = false, job, rendering;
+    documentLoad = () => {
+      cancelled = true;
+      rendering?.cancel();
+      job?.destroy();
+    };
+    status.textContent = 'Loading slides…';
+    const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+    import(pdfBase + 'pdf.mjs').then(async pdfjs => {
+      if (cancelled) return;
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfBase + 'pdf.worker.mjs';
+      job = pdfjs.getDocument({ url, isEvalSupported: false });
+      const pdf = await job.promise;
+      if (cancelled) return;
+      const deck = document.createElement('div');
+      deck.className = 'writing-view-deck';
+      const canvas = document.createElement('canvas');
+      canvas.className = 'writing-view-slide';
+      canvas.setAttribute('role', 'img');
+      const nav = document.createElement('nav');
+      nav.setAttribute('aria-label', 'Slides');
+      const count = document.createElement('span');
+      count.setAttribute('aria-live', 'polite');
+      function button(text, step) {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.textContent = text;
+        control.addEventListener('click', () => showSlide(page + step));
+        return control;
+      }
+      const previous = button('Previous', -1);
+      const next = button('Next', 1);
+      let page = 1, busy = false;
+      async function showSlide(number) {
+        if (busy || cancelled || number < 1 || number > pdf.numPages) return;
+        busy = true;
+        try {
+          const slide = await pdf.getPage(number);
+          if (cancelled) return;
+          const bounds = slide.getViewport({ scale: 1 });
+          const width = Math.min(reader.clientWidth - 32, (reader.clientHeight - 96) * bounds.width / bounds.height, 1200);
+          const scale = Math.max(width, 1) / bounds.width;
+          const viewport = slide.getViewport({ scale: scale * Math.min(devicePixelRatio, 2) });
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          canvas.style.width = `${width}px`;
+          rendering = slide.render({ canvasContext: canvas.getContext('2d'), viewport });
+          await rendering.promise;
+          page = number;
+          count.textContent = `${page} / ${pdf.numPages}`;
+          canvas.setAttribute('aria-label', `Slide ${page} of ${pdf.numPages}`);
+          const focused = document.activeElement;
+          previous.disabled = page === 1;
+          next.disabled = page === pdf.numPages;
+          if (focused === previous && previous.disabled) next.focus();
+          if (focused === next && next.disabled) previous.focus();
+          status.textContent = '';
+        } catch {
+          if (!cancelled) status.textContent = 'The slide could not be loaded. Open the original PDF in a new tab.';
+        } finally {
+          busy = false;
+        }
+      }
+      nav.append(previous, count, next);
+      deck.append(canvas, nav);
+      reader.append(deck);
+      await showSlide(1);
+    }).catch(() => {
+      if (!cancelled) status.textContent = 'The slides could not be loaded. Open the original PDF in a new tab.';
+    });
+  }
+
+  function openViewer(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    activeRow = event.currentTarget;
+    const view = activeRow.dataset.writingView;
+    dialog.dataset.view = view;
+    const label = document.createElement('span');
+    label.textContent = activeRow.querySelector('span').textContent;
+    heading.replaceChildren(label);
+    date.textContent = activeRow.querySelector('time').textContent;
+    source.href = activeRow.href;
+    dialog.showModal();
+    document.documentElement.classList.add('poster-lightbox-open');
+    activeRow.setAttribute('data-view-active', '');
+    status.textContent = '';
+    if (view === 'poster') loadPoster(activeRow.href);
+    else loadDocument(view, activeRow.href, label.textContent);
+    if (reducedMotion.matches) return;
+    dialog.setAttribute('data-transitioning', '');
+    const motions = [...animateSheet(false), content.animate(
+      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 180, delay: 220, easing: 'ease-out', fill: 'both' },
+    )];
+    opening = motions;
+    Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
+      if (opening !== motions) return;
+      opening = [];
+      motions.forEach(motion => motion.cancel());
+      dialog.removeAttribute('data-transitioning');
+    });
+  }
+
+  triggers.forEach(trigger => {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.addEventListener('click', openViewer);
   });
 
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     document.documentElement.classList.remove('poster-lightbox-open');
     image?.remove();
-    image = opening = undefined;
+    image = undefined;
+    opening.forEach(motion => motion.cancel());
+    opening = [];
+    documentLoad?.();
+    documentLoad = undefined;
+    reader.replaceChildren();
     closing = false;
     pointers.clear();
     dialog.removeAttribute('data-gesturing');
     dialog.removeAttribute('data-closing');
+    dialog.removeAttribute('data-transitioning');
     zoom = 1;
     x = y = pull = 0;
     render();
-    trigger.focus({ preventScroll: true });
+    activeRow.removeAttribute('data-view-active');
+    activeRow.focus({ preventScroll: true });
+    activeRow = undefined;
   });
   close.addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => {
@@ -161,7 +306,7 @@
 
   dialog.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
-      const buttons = [...dialog.querySelectorAll('button:not(:disabled)')];
+      const buttons = [...dialog.querySelectorAll('button:not(:disabled), a[href], iframe')].filter(el => el.getClientRects().length);
       const first = buttons[0];
       const last = buttons.at(-1);
       if (!buttons.includes(document.activeElement) ||
@@ -171,7 +316,7 @@
       }
       return;
     }
-    if (closing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (closing || dialog.dataset.view !== 'poster' || event.altKey || event.ctrlKey || event.metaKey) return;
     switch (event.key) {
       case '+': case '=': setZoom(zoom * 2); break;
       case '-': setZoom(zoom / 2); break;
@@ -186,8 +331,9 @@
   });
 
   dialog.addEventListener('wheel', event => {
+    if (dialog.dataset.view !== 'poster') return;
     event.preventDefault();
-    if (closing) return;
+    if (closing || opening.length) return;
     const dx = event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1);
     const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
     if (event.ctrlKey || event.metaKey) {
@@ -200,7 +346,7 @@
   }, { passive: false });
 
   stage.addEventListener('pointerdown', event => {
-    if (closing || event.button !== 0 || pointers.size >= 2) return;
+    if (closing || opening.length || event.button !== 0 || pointers.size >= 2) return;
     const at = point(event);
     if (!pointers.size) moved = false;
     else moved = true;
