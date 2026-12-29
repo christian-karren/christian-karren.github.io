@@ -299,7 +299,13 @@
         frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
           ${base.outerHTML}${stylesheet.outerHTML}
-          <style>html, body.article-page { background: #ffffff; }</style>
+          <style>
+            html, body.article-page { background: #ffffff; }
+            @media (max-width: 640px) {
+              .article-shell { display: block; min-height: 0; padding: 16px 20px 24px; }
+              .article-card { max-height: none; overflow: visible; padding: 0; }
+            }
+          </style>
           </head><body class="article-page">${main.outerHTML}</body></html>`;
         await new Promise(resolve => {
           frame.addEventListener('load', resolve, { once: true });
