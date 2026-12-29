@@ -35,7 +35,8 @@
 .apple-carousel-item {
   position: relative;
   width: var(--apple-carousel-item-width);
-  height: 608px;
+  height: 588px;
+  max-height: max(345px, 100svh - 125px);
   overflow: hidden;
   border-radius: 32px;
   background: #f4f4f5;
@@ -134,7 +135,7 @@
 .apple-carousel-item:focus-visible { outline-offset: -2px; }
 
 @container (max-width: 1024px) {
-  .apple-carousel-item { height: 560px; }
+  .apple-carousel-item { height: 540px; }
 }
 
 @container (max-width: 768px) {
@@ -142,7 +143,7 @@
     --apple-carousel-item-width: calc(max(87.5cqw, 256px) - var(--apple-carousel-gap));
     scroll-padding-inline-start: var(--apple-carousel-padding);
   }
-  .apple-carousel-item { height: 448px; scroll-snap-align: start; }
+  .apple-carousel-item { height: 448px; max-height: none; scroll-snap-align: start; }
   .apple-carousel-tab[data-current] { width: 32px; }
   .apple-carousel-item > .talkbot-scene {
     display: flex;
