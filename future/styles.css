@@ -260,7 +260,19 @@ html.poster-lightbox-open body { overflow: hidden; }
   pointer-events: none;
 }
 .writing-view-surface { position: absolute; inset: 0; background: #fff; }
+.poster-lightbox[data-preparing] .writing-view-surface::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: linear-gradient(90deg, transparent, #9ca3af, transparent) 0 / 35% 100% no-repeat;
+  animation: writing-view-loading 900ms ease-in-out infinite alternate;
+}
+@keyframes writing-view-loading { to { background-position: 100% 0; } }
 .poster-lightbox:not([data-transitioning])[data-view="poster"] .writing-view-surface { visibility: hidden; }
+.poster-lightbox[data-transitioning] .poster-lightbox-scrim { visibility: hidden; }
 .writing-view-content { position: absolute; inset: 0; }
 .writing-view-title {
   position: absolute;
@@ -277,16 +289,17 @@ html.poster-lightbox-open body { overflow: hidden; }
   line-height: 1.25;
   letter-spacing: -.15px;
   pointer-events: none;
+  transition: opacity 160ms ease-out 200ms;
 }
+.poster-lightbox[data-zoomed] .writing-view-title { opacity: 0; transition: none; }
 .writing-view-date {
   position: absolute;
   z-index: 1;
-  visibility: hidden;
+  opacity: 0;
   color: var(--secondary);
   font-size: 13px;
   pointer-events: none;
 }
-.poster-lightbox[data-transitioning] .writing-view-date { visibility: visible; }
 .writing a[data-view-active] { visibility: hidden; }
 .poster-lightbox:not([data-view="poster"]) :is(.poster-lightbox-stage, .poster-lightbox-caption, [data-zoom-in], [data-zoom-out]),
 .poster-lightbox[data-view="poster"] :is(.writing-view-document, .writing-view-source) { display: none; }
@@ -367,6 +380,17 @@ html.poster-lightbox-open body { overflow: hidden; }
   color: var(--muted);
   pointer-events: none;
 }
+.poster-lightbox-status[data-loading] {
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
+  padding: 10px 16px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-size: 14px;
+}
 
 @media (max-width: 640px) {
   .poster-lightbox { --poster-gutter: 12px; --poster-inset: max(64px, env(safe-area-inset-top), env(safe-area-inset-bottom)); }
@@ -377,7 +401,7 @@ html.poster-lightbox-open body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .poster-lightbox :is(.poster-lightbox-stage img, .poster-lightbox-tools, .poster-lightbox-caption),
+  .poster-lightbox :is(.poster-lightbox-stage img, .poster-lightbox-tools, .poster-lightbox-caption, .writing-view-title),
   .poster-lightbox-scrim { transition: none; }
 }
 

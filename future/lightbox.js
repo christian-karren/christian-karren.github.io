@@ -16,11 +16,12 @@
   const close = dialog.querySelector('[data-poster-close]');
   const maxZoom = 4;
   const panGutter = 32;
+  const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sheetTiming = { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' };
+  const sheetTiming = { duration: 460, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
-  let activeRow, opening = [], closing = false;
+  let activeRow, opening = [], preparing = false, closing = false;
   let documentLoad;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -80,24 +81,39 @@
     const sheet = {
       top: `${row.top - viewport.top}px`, left: `${row.left - viewport.left}px`,
       width: `${row.width}px`, height: `${row.height}px`,
-      boxShadow: 'inset 0 1px #f3f4f6, inset 0 -1px #f3f4f6',
+      boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .12), 0 4px 16px rgb(0 0 0 / .09)',
     };
     const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
-      height: `${viewport.height}px`, boxShadow: 'inset 0 0 transparent' };
+      height: `${viewport.height}px`, boxShadow: 'inset 0 0 0 1px transparent, 0 4px 16px transparent' };
     const rowTitle = { transform: `translate(${title.left - destination.left}px, ${title.top - destination.top}px)` };
-    const timing = reverse ? { ...sheetTiming, duration: 320, direction: 'reverse', easing: 'ease-in-out' } : sheetTiming;
+    const headerTitle = { transform: 'none' };
+    if (reverse) {
+      const duration = 420;
+      return [
+        surface.animate([fullscreen, sheet], { ...sheetTiming, duration }),
+        heading.animate([headerTitle, rowTitle], { ...sheetTiming, duration }),
+        heading.animate([{ opacity: zoom > 1 ? 0 : 1 }, { opacity: 1 }],
+          { duration: 140, fill: 'both' }),
+        date.animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: duration * .3, delay: duration * .7, fill: 'both' }),
+      ];
+    }
+    const rowClip = `inset(${row.top - viewport.top}px ${viewport.right - row.right}px ${viewport.bottom - row.bottom}px ${row.left - viewport.left}px)`;
     return [
-      surface.animate([sheet, fullscreen], timing),
-      heading.animate([rowTitle, { transform: 'none' }], timing),
-      date.animate([{ opacity: 1 }, { opacity: 0 }], timing),
+      surface.animate([sheet, fullscreen], sheetTiming),
+      heading.animate([rowTitle, headerTitle], sheetTiming),
+      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }),
+      content.animate([{ clipPath: rowClip }, { clipPath: 'inset(0px)' }], sheetTiming),
+      content.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 200, delay: 250, easing: 'ease-out', fill: 'both' }),
     ];
   }
 
   async function dismiss() {
     if (closing || !dialog.open) return;
     closing = true;
-    if (reducedMotion.matches) {
-      dialog.close();
+    if (preparing || reducedMotion.matches) {
+      finishDismiss();
       return;
     }
 
@@ -109,26 +125,29 @@
     await fade.finished;
     const collapse = animateSheet(true);
     await Promise.all(collapse.map(motion => motion.finished));
-    dialog.close();
+    finishDismiss();
     [fade, ...collapse].forEach(motion => motion.cancel());
   }
 
   function loadPoster(url) {
     status.textContent = 'Loading poster…';
+    status.setAttribute('data-loading', '');
     const poster = new Image(1739, 2610);
     image = poster;
     poster.alt = heading.textContent;
     poster.draggable = false;
-    poster.onload = () => {
+    poster.src = url;
+    return poster.decode().then(() => {
       if (!dialog.open || closing || image !== poster) return;
       stage.append(poster);
       status.textContent = '';
+      status.removeAttribute('data-loading');
       render();
-    };
-    poster.onerror = () => {
-      if (dialog.open && !closing && image === poster) status.textContent = 'The poster could not be loaded.';
-    };
-    poster.src = url;
+    }).catch(() => {
+      if (!dialog.open || closing || image !== poster) return;
+      status.removeAttribute('data-loading');
+      status.textContent = 'The poster could not be loaded.';
+    });
   }
 
   function loadDocument(view, url, label) {
@@ -146,7 +165,8 @@
       const controller = new AbortController();
       documentLoad = () => controller.abort();
       status.textContent = 'Loading article…';
-      fetch(url, { signal: controller.signal }).then(async response => {
+      status.setAttribute('data-loading', '');
+      return fetch(url, { signal: controller.signal }).then(async response => {
         if (!response.ok) throw new Error('Could not load the article');
         const article = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (controller.signal.aborted) return;
@@ -155,12 +175,19 @@
         article.head.prepend(base);
         article.querySelectorAll('script').forEach(script => script.remove());
         frame.srcdoc = '<!doctype html>' + article.documentElement.outerHTML;
-        reader.append(frame);
+        await new Promise(resolve => {
+          frame.addEventListener('load', resolve, { once: true });
+          controller.signal.addEventListener('abort', resolve, { once: true });
+          reader.append(frame);
+        });
+        if (controller.signal.aborted) return;
         status.textContent = '';
+        status.removeAttribute('data-loading');
       }).catch(() => {
-        if (!controller.signal.aborted) status.textContent = 'The article could not be loaded. Open the original in a new tab.';
+        if (controller.signal.aborted) return;
+        status.removeAttribute('data-loading');
+        status.textContent = 'The article could not be loaded. Open the original in a new tab.';
       });
-      return;
     }
 
     let cancelled = false, job, rendering;
@@ -170,8 +197,8 @@
       job?.destroy();
     };
     status.textContent = 'Loading slides…';
-    const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
-    import(pdfBase + 'pdf.mjs').then(async pdfjs => {
+    status.setAttribute('data-loading', '');
+    return import(pdfBase + 'pdf.mjs').then(async pdfjs => {
       if (cancelled) return;
       pdfjs.GlobalWorkerOptions.workerSrc = pdfBase + 'pdf.worker.mjs';
       job = pdfjs.getDocument({ url, isEvalSupported: false });
@@ -220,8 +247,11 @@
           if (focused === previous && previous.disabled) next.focus();
           if (focused === next && next.disabled) previous.focus();
           status.textContent = '';
+          status.removeAttribute('data-loading');
         } catch {
-          if (!cancelled) status.textContent = 'The slide could not be loaded. Open the original PDF in a new tab.';
+          if (cancelled) return;
+          status.removeAttribute('data-loading');
+          status.textContent = 'The slide could not be loaded. Open the original PDF in a new tab.';
         } finally {
           busy = false;
         }
@@ -231,7 +261,9 @@
       reader.append(deck);
       await showSlide(1);
     }).catch(() => {
-      if (!cancelled) status.textContent = 'The slides could not be loaded. Open the original PDF in a new tab.';
+      if (cancelled) return;
+      status.removeAttribute('data-loading');
+      status.textContent = 'The slides could not be loaded. Open the original PDF in a new tab.';
     });
   }
 
@@ -251,15 +283,27 @@
     document.documentElement.classList.add('poster-lightbox-open');
     activeRow.setAttribute('data-view-active', '');
     status.textContent = '';
-    if (view === 'poster') loadPoster(activeRow.href);
-    else loadDocument(view, activeRow.href, label.textContent);
+    status.removeAttribute('data-loading');
+    const ready = view === 'poster' ? loadPoster(activeRow.href) : loadDocument(view, activeRow.href, label.textContent);
     if (reducedMotion.matches) return;
     dialog.setAttribute('data-transitioning', '');
-    const motions = [...animateSheet(false), content.animate(
-      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 180, delay: 220, easing: 'ease-out', fill: 'both' },
-    )];
+    dialog.setAttribute('data-preparing', '');
+    preparing = true;
+    const motions = animateSheet(false);
     opening = motions;
+    motions.forEach(motion => {
+      motion.pause();
+      motion.currentTime = 0;
+    });
+    ready.then(() => {
+      if (opening !== motions) return;
+      preparing = false;
+      dialog.removeAttribute('data-preparing');
+      motions.forEach(motion => {
+        motion.currentTime = 0;
+        motion.play();
+      });
+    });
     Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
       if (opening !== motions) return;
       opening = [];
@@ -273,13 +317,15 @@
     trigger.addEventListener('click', openViewer);
   });
 
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
+  function finishDismiss() {
+    activeRow.removeAttribute('data-view-active');
+    dialog.close();
     document.documentElement.classList.remove('poster-lightbox-open');
     image?.remove();
     image = undefined;
     opening.forEach(motion => motion.cancel());
     opening = [];
+    preparing = false;
     documentLoad?.();
     documentLoad = undefined;
     reader.replaceChildren();
@@ -288,13 +334,13 @@
     dialog.removeAttribute('data-gesturing');
     dialog.removeAttribute('data-closing');
     dialog.removeAttribute('data-transitioning');
+    dialog.removeAttribute('data-preparing');
     zoom = 1;
     x = y = pull = 0;
     render();
-    activeRow.removeAttribute('data-view-active');
     activeRow.focus({ preventScroll: true });
     activeRow = undefined;
-  });
+  }
   close.addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
