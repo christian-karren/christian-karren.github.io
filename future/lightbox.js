@@ -1,5 +1,5 @@
 (() => {
-  const triggers = document.querySelectorAll('[data-writing-view]');
+  const triggers = document.querySelectorAll('[data-viewer-type][data-src]');
   const dialog = document.querySelector('.poster-lightbox');
   if (!triggers.length || !dialog?.showModal) return;
 
@@ -90,10 +90,9 @@
     const sheet = {
       top: `${row.top - viewport.top}px`, left: `${row.left - viewport.left}px`,
       width: `${row.width}px`, height: `${row.height}px`,
-      boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / .12), 0 4px 16px rgb(0 0 0 / .09)',
     };
     const fullscreen = { top: '0px', left: '0px', width: `${viewport.width}px`,
-      height: `${viewport.height}px`, boxShadow: 'inset 0 0 0 1px transparent, 0 4px 16px transparent' };
+      height: `${viewport.height}px` };
     const dx = destination.left - title.left;
     const dy = destination.top - title.top;
     const rowStart = { transform: 'none' };
@@ -299,11 +298,9 @@
   }
 
   function openViewer(event) {
-    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    if (dialog.open) return;
+    if (event.defaultPrevented || dialog.open) return;
     activeRow = event.currentTarget;
-    const view = activeRow.dataset.writingView;
+    const { viewerType: view, src } = activeRow.dataset;
     dialog.dataset.view = view;
     const label = document.createElement('span');
     label.textContent = activeRow.querySelector('span').textContent;
@@ -315,7 +312,7 @@
     activeRow.setAttribute('data-view-active', '');
     status.textContent = '';
     status.removeAttribute('data-loading');
-    const ready = view === 'poster' ? loadPoster(activeRow.href) : loadDocument(view, activeRow.href);
+    const ready = view === 'poster' ? loadPoster(src) : loadDocument(view, src);
     if (reducedMotion.matches) {
       dialog.setAttribute('data-screen-white', '');
       return;

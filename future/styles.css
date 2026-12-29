@@ -253,17 +253,26 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
 .writing { margin-top: 64px; padding-top: 28px; border-top: 1px solid #ececee; }
 .writing ul { padding: 18px 0 0; list-style: none; }
 .writing li { border-bottom: 1px solid #f3f4f6; }
-.writing a {
+.writing button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
   min-height: 49px;
   padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -.15px;
 }
+.writing button:hover { color: #111; text-decoration: underline; }
+.writing button:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
 .writing time { color: var(--secondary); font-size: 13px; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
 
 html.poster-lightbox-open,
@@ -359,7 +368,7 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
   font-size: 13px;
   pointer-events: none;
 }
-.writing a[data-view-active] { visibility: hidden; }
+.writing button[data-view-active] { visibility: hidden; }
 .poster-lightbox:not([data-view="poster"]) :is(.poster-lightbox-stage, .poster-lightbox-caption, [data-zoom-in], [data-zoom-out]),
 .poster-lightbox[data-view="poster"] .writing-view-document { display: none; }
 .poster-lightbox:not([data-view="poster"]) .writing-view-title { width: calc(100% - 64px); }
