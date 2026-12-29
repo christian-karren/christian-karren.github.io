@@ -127,7 +127,6 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
 .ambassador--editorial {
   min-height: 87px;
   justify-content: flex-end;
-  color: #525866;
   font-size: 13.5px;
   letter-spacing: .01em;
 }
