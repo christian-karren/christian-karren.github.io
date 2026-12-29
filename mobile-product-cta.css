@@ -23,12 +23,16 @@
   margin: 0;
 }
 
-.scene > .copy > .subtitle { white-space: nowrap; }
 .apple-carousel .talkbot-copy .talkbot-tagline {
   max-width: 200px;
+}
+
+:is(.scene:target > .copy > .subtitle, .apple-carousel .talkbot-copy .talkbot-tagline) {
   line-height: 20.85px;
   translate: 0 11.25px;
 }
+
+.scene:target > .copy > .subtitle > .mobile-subtitle-break { display: inline; }
 
 :is(.scene > .copy > .pill, .apple-carousel .talkbot-download) {
   display: inline-flex;
