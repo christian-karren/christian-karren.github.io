@@ -2,12 +2,18 @@ html, body { background-color: #fff; }
 body { isolation: isolate; }
 
 @media (width < 769px) {
-  html.homepage { min-height: 100lvh; }
-  html, body { background-color: transparent; }
+  html.homepage {
+    min-height: 100lvh;
+    background-color: #a1b8f8;
+  }
+  body { background-color: transparent; }
 
   .backdrop {
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     width: auto;
+    height: 100lvh;
   }
 
   .homepage body {
