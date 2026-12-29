@@ -4,13 +4,17 @@
   if (!trigger || !dialog?.showModal) return;
 
   const stage = dialog.querySelector('.poster-lightbox-stage');
+  const title = trigger.querySelector('span');
   const status = dialog.querySelector('.poster-lightbox-status');
   const zoomIn = dialog.querySelector('[data-zoom-in]');
   const zoomOut = dialog.querySelector('[data-zoom-out]');
   const close = dialog.querySelector('[data-poster-close]');
   const maxZoom = 4;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const morphTiming = { duration: 220, easing: 'cubic-bezier(.2, .65, .3, 1)' };
   const pointers = new Map();
-  let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false, lastTap;
+  let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
+  let opening, closing = false;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -38,9 +42,13 @@
   }
 
   function setZoom(value, from, to = from) {
-    if (image?.parentNode !== stage) return;
+    if (closing || image?.parentNode !== stage) return;
     const next = clamp(value, 1, maxZoom);
-    if (from) {
+    if (next !== zoom) opening?.cancel();
+    if (!from && zoom === 1 && next > 1) {
+      x = 0;
+      y = (image.offsetHeight * next - stage.clientHeight) / 2;
+    } else if (from) {
       const box = stage.getBoundingClientRect();
       const ratio = next / zoom;
       x = to.x - box.left - box.width / 2 - (from.x - box.left - box.width / 2 - x) * ratio;
@@ -54,8 +62,38 @@
     render();
   }
 
-  function toggleZoom(at) {
-    setZoom(zoom === 1 ? 2 : 1, at);
+  function titleTransform() {
+    const target = title.getBoundingClientRect();
+    const viewport = stage.getBoundingClientRect();
+    const dx = target.left + target.width / 2 - viewport.left - viewport.width / 2;
+    const dy = target.top + target.height / 2 - viewport.top - viewport.height / 2;
+    const scale = Math.min(1, target.width / image.offsetWidth, target.height / image.offsetHeight);
+    return `translate(${dx}px, ${dy}px) scale(${scale})`;
+  }
+
+  function dismiss() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    if (reducedMotion.matches) {
+      dialog.close();
+      return;
+    }
+
+    dialog.setAttribute('data-closing', '');
+    if (image?.parentNode === stage) {
+      const { transform, opacity } = getComputedStyle(image);
+      opening?.cancel();
+      image.animate([
+        { transform, opacity },
+        { transform: titleTransform(), opacity: 0 },
+      ], { ...morphTiming, fill: 'forwards' });
+    }
+    const fade = dialog.animate([{ opacity: getComputedStyle(dialog).opacity }, { opacity: 0 }],
+      { ...morphTiming, fill: 'forwards' });
+    fade.finished.then(() => {
+      dialog.close();
+      fade.cancel();
+    });
   }
 
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -71,13 +109,19 @@
     poster.alt = dialog.querySelector('#poster-caption').textContent;
     poster.draggable = false;
     poster.onload = () => {
-      if (!dialog.open || image !== poster) return;
+      if (!dialog.open || closing || image !== poster) return;
       stage.append(poster);
       status.textContent = '';
       render();
+      if (!reducedMotion.matches) {
+        opening = poster.animate([
+          { transform: titleTransform(), opacity: 0 },
+          { transform: getComputedStyle(poster).transform, opacity: 1 },
+        ], morphTiming);
+      }
     };
     poster.onerror = () => {
-      if (dialog.open && image === poster) status.textContent = 'The poster could not be loaded.';
+      if (dialog.open && !closing && image === poster) status.textContent = 'The poster could not be loaded.';
     };
     poster.src = trigger.href;
   });
@@ -86,15 +130,21 @@
     if (dialog.open) return;
     document.documentElement.classList.remove('poster-lightbox-open');
     image?.remove();
-    image = lastTap = undefined;
+    image = opening = undefined;
+    closing = false;
     pointers.clear();
     dialog.removeAttribute('data-gesturing');
+    dialog.removeAttribute('data-closing');
     zoom = 1;
     x = y = pull = 0;
     render();
     trigger.focus({ preventScroll: true });
   });
-  close.addEventListener('click', () => dialog.close());
+  close.addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    dismiss();
+  });
   zoomIn.addEventListener('click', () => setZoom(zoom * 2));
   zoomOut.addEventListener('click', () => setZoom(zoom / 2));
   window.addEventListener('resize', () => { if (dialog.open) render(); });
@@ -111,7 +161,7 @@
       }
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (closing || event.altKey || event.ctrlKey || event.metaKey) return;
     switch (event.key) {
       case '+': case '=': setZoom(zoom * 2); break;
       case '-': setZoom(zoom / 2); break;
@@ -125,21 +175,28 @@
     event.preventDefault();
   });
 
-  stage.addEventListener('wheel', event => {
+  dialog.addEventListener('wheel', event => {
     event.preventDefault();
-    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
-    setZoom(zoom * Math.exp(-event.deltaY * units * .005), point(event));
+    if (closing) return;
+    const dx = event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1);
+    const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+    if (event.ctrlKey || event.metaKey) {
+      setZoom(zoom * Math.exp(-dy * .005), point(event));
+    } else if (zoom > 1) {
+      x -= dx;
+      y -= dy;
+      render();
+    }
   }, { passive: false });
 
   stage.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || pointers.size >= 2) return;
+    if (closing || event.button !== 0 || pointers.size >= 2) return;
     const at = point(event);
     if (!pointers.size) moved = false;
     else moved = true;
     pointers.set(event.pointerId, { at, start: at, onImage: event.target === image });
     stage.setPointerCapture(event.pointerId);
     if (pointers.size === 2) {
-      lastTap = undefined;
       pull = 0;
       dialog.setAttribute('data-gesturing', '');
       render();
@@ -148,12 +205,11 @@
 
   stage.addEventListener('pointermove', event => {
     const pointer = pointers.get(event.pointerId);
-    if (!pointer) return;
+    if (closing || !pointer) return;
     const at = point(event);
     const previous = pointer.at;
     if (!moved && distance(at, pointer.start) < 6) return;
     moved = true;
-    lastTap = undefined;
     pointer.at = at;
     dialog.setAttribute('data-gesturing', '');
 
@@ -174,7 +230,7 @@
 
   function endGesture(event) {
     const pointer = pointers.get(event.pointerId);
-    if (!pointer) return;
+    if (closing || !pointer) return;
     pointers.delete(event.pointerId);
     if (pointers.size) {
       const remaining = pointers.values().next().value;
@@ -184,18 +240,10 @@
     dialog.removeAttribute('data-gesturing');
     if (event.type === 'pointerup') {
       if (Math.abs(pull) >= 110 || (!moved && !pointer.onImage && zoom === 1)) {
-        dialog.close();
+        dismiss();
         return;
       }
-      if (!moved && (pointer.onImage || zoom > 1)) {
-        const at = point(event);
-        if (lastTap?.type === event.pointerType && event.timeStamp - lastTap.time < 300 && distance(lastTap.at, at) < 30) {
-          toggleZoom(at);
-          lastTap = undefined;
-        } else {
-          lastTap = { at, time: event.timeStamp, type: event.pointerType };
-        }
-      }
+      if (!moved && pointer.onImage && distance(point(event), pointer.start) < 6) setZoom(zoom === 1 ? 2 : 1);
     }
     pull = 0;
     render();
