@@ -273,7 +273,7 @@ path.wordmark-wall-edge {
     --apple-carousel-item-width: calc(max(87.5cqw, 256px) - var(--apple-carousel-gap));
     scroll-padding-inline-start: var(--apple-carousel-padding);
   }
-  .apple-carousel-item { height: 384px; scroll-snap-align: start; }
+  .apple-carousel-item { height: 448px; scroll-snap-align: start; }
   .apple-carousel-tab[data-current] { width: 32px; }
   .apple-carousel-arrow { width: 44px; height: 44px; }
   .apple-carousel-arrow svg { width: 20px; height: 20px; }
