@@ -258,7 +258,7 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
 html.poster-lightbox-open,
 html.poster-lightbox-open body { overflow: hidden; }
 html.poster-lightbox-open { background-color: #fff; }
-body:has(> .poster-lightbox[open]:not([data-transitioning], [data-pulling])) > :not(.poster-lightbox) {
+body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not(.poster-lightbox) {
   visibility: hidden;
 }
 

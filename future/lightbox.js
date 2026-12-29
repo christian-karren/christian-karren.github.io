@@ -19,7 +19,7 @@
   const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sheetTiming = { duration: 280, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
-  const titleDuration = 220;
+  const titleTiming = { ...sheetTiming, duration: 220 };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
   let activeRow, opening = [], preparing = false, closing = false;
@@ -29,6 +29,14 @@
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const point = event => ({ x: event.clientX, y: event.clientY });
+
+  function hold(motions) {
+    motions.forEach(motion => {
+      motion.pause();
+      motion.currentTime = 0;
+    });
+    return motions;
+  }
   const verticalLimit = scale => Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2 + panGutter);
 
   function render() {
@@ -97,28 +105,31 @@
     rowHeading.style.width = `${title.width}px`;
     if (reverse) {
       const fadeDuration = 160;
-      const titleTiming = { ...sheetTiming, duration: titleDuration, delay: fadeDuration };
-      const collapseStart = fadeDuration + titleDuration;
-      return [
-        surface.animate([fullscreen, sheet], { ...sheetTiming, delay: collapseStart }),
-        heading.animate([{ ...headerEnd, opacity: zoom > 1 ? 0 : 1 }, { ...headerStart, opacity: 0 }],
-          titleTiming),
-        rowHeading.animate([{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }], titleTiming),
-        date.animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: 84, delay: collapseStart + sheetTiming.duration - 84, fill: 'both' }),
+      const returnTiming = { ...titleTiming, delay: fadeDuration };
+      const first = [
+        heading.animate([{ ...headerEnd, opacity: zoom > 1 ? 0 : 1 }, { ...headerStart, opacity: 0 }], returnTiming),
+        rowHeading.animate([{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }], returnTiming),
         content.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }],
           { duration: fadeDuration, easing: 'ease-in', fill: 'both' }),
       ];
+      const second = hold([
+        surface.animate([fullscreen, sheet], sheetTiming),
+        date.animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: 84, delay: sheetTiming.duration - 84, fill: 'both' }),
+      ]);
+      return [first, second];
     }
-    const titleTiming = { ...sheetTiming, duration: titleDuration, delay: sheetTiming.duration };
-    return [
+    const first = hold([
       surface.animate([sheet, fullscreen], sheetTiming),
+      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
+    ]);
+    const second = hold([
       heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], titleTiming),
       rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], titleTiming),
-      date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
       content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-        { ...titleTiming, delay: titleTiming.delay + titleDuration }),
-    ];
+        { ...titleTiming, delay: titleTiming.duration }),
+    ]);
+    return [first, second];
   }
 
   async function dismiss() {
@@ -132,10 +143,13 @@
     dialog.setAttribute('data-closing', '');
     await Promise.allSettled(opening.map(motion => motion.finished));
     dialog.setAttribute('data-transitioning', '');
-    const collapse = animateSheet(true);
+    const [returnTitle, collapse] = animateSheet(true);
+    await Promise.all(returnTitle.map(motion => motion.finished));
+    dialog.removeAttribute('data-screen-white');
+    collapse.forEach(motion => motion.play());
     await Promise.all(collapse.map(motion => motion.finished));
     finishDismiss();
-    collapse.forEach(motion => motion.cancel());
+    [...returnTitle, ...collapse].forEach(motion => motion.cancel());
   }
 
   function loadPoster(url) {
@@ -302,24 +316,28 @@
     status.textContent = '';
     status.removeAttribute('data-loading');
     const ready = view === 'poster' ? loadPoster(activeRow.href) : loadDocument(view, activeRow.href);
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches) {
+      dialog.setAttribute('data-screen-white', '');
+      return;
+    }
     dialog.setAttribute('data-transitioning', '');
     dialog.setAttribute('data-preparing', '');
     preparing = true;
-    const motions = animateSheet(false);
+    const [fill, reveal] = animateSheet(false);
+    const motions = [...fill, ...reveal];
     opening = motions;
-    motions.forEach(motion => {
-      motion.pause();
-      motion.currentTime = 0;
-    });
-    ready.then(() => {
+    ready.then(async () => {
+      if (view === 'poster' && opening === motions) {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
       if (opening !== motions) return;
       preparing = false;
       dialog.removeAttribute('data-preparing');
-      motions.forEach(motion => {
-        motion.currentTime = 0;
-        motion.play();
-      });
+      fill.forEach(motion => motion.play());
+      await Promise.allSettled(fill.map(motion => motion.finished));
+      if (opening !== motions) return;
+      dialog.setAttribute('data-screen-white', '');
+      reveal.forEach(motion => motion.play());
     });
     Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
       if (opening !== motions) return;
@@ -352,6 +370,7 @@
     dialog.removeAttribute('data-closing');
     dialog.removeAttribute('data-transitioning');
     dialog.removeAttribute('data-preparing');
+    dialog.removeAttribute('data-screen-white');
     zoom = 1;
     x = y = pull = 0;
     render();
