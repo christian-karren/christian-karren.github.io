@@ -43,7 +43,10 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
+.future-wordmark:active { background: transparent; }
+.future-wordmark:focus:not(:focus-visible) { outline: none; }
 .future-wordmark:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
 .future-wordmark svg { display: block; width: 100%; height: auto; }
 .future-wordmark .wordmark-edge {
@@ -86,6 +89,9 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
 
 .intro h1 {
   max-width: 700px;
+}
+
+.intro h1, .intro .ambassador--editorial > span {
   font-size: 22px;
   font-weight: 400;
   line-height: 1.48;
@@ -567,7 +573,7 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
   .social-icons--wordmark { gap: 5px; }
   .social-icons--wordmark img { width: 20px; height: 20px; }
   .intro { align-items: flex-start; flex-direction: column; gap: 24px; }
-  .intro h1 { font-size: 21px; }
+  .intro h1, .intro .ambassador--editorial > span { font-size: 21px; }
   .ambassador { align-items: flex-start; }
   .stickers { gap: 12px; }
   .sticker { width: 52px; height: 52px; border-radius: 14px; }
