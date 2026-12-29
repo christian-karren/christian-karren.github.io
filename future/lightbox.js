@@ -11,6 +11,7 @@
   const content = dialog.querySelector('.writing-view-content');
   const reader = dialog.querySelector('.writing-view-document');
   const status = dialog.querySelector('.poster-lightbox-status');
+  const loader = dialog.querySelector('.writing-view-loader');
   const zoomIn = dialog.querySelector('[data-zoom-in]');
   const zoomOut = dialog.querySelector('[data-zoom-out]');
   const close = dialog.querySelector('[data-poster-close]');
@@ -24,6 +25,7 @@
   let widthFitted = false;
   let activeRow, opening, closing = false;
   let documentLoad;
+  let stopLoader;
   let warmPoster, warmDeck;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -152,6 +154,7 @@
   async function dismiss() {
     if (closing || !dialog.open) return;
     closing = true;
+    stopLoader?.();
     if (reducedMotion.matches && !opening) {
       finishDismiss();
       return;
@@ -166,6 +169,24 @@
     await animateSheet(true);
     finishDismiss();
     fade.cancel();
+  }
+
+  function loadViewerMedia(view, src, filled = Promise.resolve()) {
+    const loading = view === 'poster' ? loadPoster(src, filled) : loadDocument(view, src);
+    if (view === 'article') return;
+    let timer;
+    const stop = () => {
+      if (stopLoader !== stop) return;
+      clearTimeout(timer);
+      loader.setAttribute('hidden', '');
+      stopLoader = undefined;
+    };
+    stopLoader = stop;
+    filled.then(() => {
+      if (stopLoader !== stop) return;
+      timer = setTimeout(() => loader.removeAttribute('hidden'), 150);
+    });
+    loading.then(stop, stop);
   }
 
   function loadPoster(url, filled) {
@@ -391,8 +412,7 @@
     if (reducedMotion.matches) {
       heading.style.left = `${activeRow.querySelector('span').getBoundingClientRect().left - dialog.getBoundingClientRect().left}px`;
       dialog.setAttribute('data-screen-white', '');
-      if (view === 'poster') loadPoster(src, Promise.resolve());
-      else loadDocument(view, src);
+      loadViewerMedia(view, src);
       return;
     }
     dialog.setAttribute('data-transitioning', '');
@@ -408,8 +428,7 @@
       dialog.removeAttribute('data-transitioning');
       opening = undefined;
     });
-    if (view === 'poster') loadPoster(src, filled);
-    else loadDocument(view, src);
+    loadViewerMedia(view, src, filled);
   }
 
   triggers.forEach(trigger => {
