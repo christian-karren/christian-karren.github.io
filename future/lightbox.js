@@ -19,6 +19,7 @@
   const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sheetTiming = { duration: 280, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'both' };
+  const titleDuration = 220;
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
   let activeRow, opening = [], preparing = false, closing = false;
@@ -95,28 +96,28 @@
     rowHeading.style.top = `${title.top - viewport.top}px`;
     rowHeading.style.width = `${title.width}px`;
     if (reverse) {
-      const duration = 160;
+      const fadeDuration = 160;
+      const titleTiming = { ...sheetTiming, duration: titleDuration, delay: fadeDuration };
+      const collapseStart = fadeDuration + titleDuration;
       return [
-        surface.animate([fullscreen, sheet], { ...sheetTiming, delay: duration }),
+        surface.animate([fullscreen, sheet], { ...sheetTiming, delay: collapseStart }),
         heading.animate([{ ...headerEnd, opacity: zoom > 1 ? 0 : 1 }, { ...headerStart, opacity: 0 }],
-          { ...sheetTiming, duration }),
-        rowHeading.animate(zoom > 1
-          ? [{ ...rowStart, opacity: 0 }, { ...rowStart, opacity: 1 }]
-          : [{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }],
-          { ...sheetTiming, duration: zoom > 1 ? 80 : duration, delay: zoom > 1 ? duration : 0 }),
+          titleTiming),
+        rowHeading.animate([{ ...rowEnd, opacity: 0 }, { ...rowStart, opacity: 1 }], titleTiming),
         date.animate([{ opacity: 0 }, { opacity: 1 }],
-          { duration: 84, delay: duration + 196, fill: 'both' }),
+          { duration: 84, delay: collapseStart + sheetTiming.duration - 84, fill: 'both' }),
         content.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }],
-          { duration, easing: 'ease-in', fill: 'both' }),
+          { duration: fadeDuration, easing: 'ease-in', fill: 'both' }),
       ];
     }
-    const reveal = { ...sheetTiming, duration: 220, delay: sheetTiming.duration };
+    const titleTiming = { ...sheetTiming, duration: titleDuration, delay: sheetTiming.duration };
     return [
       surface.animate([sheet, fullscreen], sheetTiming),
-      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], reveal),
-      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], reveal),
+      heading.animate([{ ...headerStart, opacity: 0 }, { ...headerEnd, opacity: 1 }], titleTiming),
+      rowHeading.animate([{ ...rowStart, opacity: 1 }, { ...rowEnd, opacity: 0 }], titleTiming),
       date.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' }),
-      content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], reveal),
+      content.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+        { ...titleTiming, delay: titleTiming.delay + titleDuration }),
     ];
   }
 
@@ -170,16 +171,32 @@
         if (!response.ok) throw new Error('Could not load the article');
         const page = document.createElement('template');
         page.innerHTML = await response.text();
-        const article = page.content.querySelector('article.article-card');
-        if (!article?.textContent.trim()) throw new Error('Article not found');
+        const main = page.content.querySelector('.article-shell');
+        if (!main?.querySelector('article.article-card')?.textContent.trim()) throw new Error('Article not found');
         if (controller.signal.aborted) return;
-        article.querySelectorAll('script').forEach(script => script.remove());
-        article.querySelectorAll('img[src], a[href]').forEach(node => {
-          const attr = node.matches('img') ? 'src' : 'href';
-          node.setAttribute(attr, new URL(node.getAttribute(attr), response.url).href);
+        const frame = document.createElement('iframe');
+        frame.title = heading.textContent;
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        const base = document.createElement('base');
+        base.href = response.url;
+        const stylesheet = document.createElement('link');
+        stylesheet.rel = 'stylesheet';
+        stylesheet.href = new URL('/styles.css', response.url).href;
+        frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          ${base.outerHTML}${stylesheet.outerHTML}
+          <style>html, body.article-page { background: #ffffff; }</style>
+          </head><body class="article-page">${main.outerHTML}</body></html>`;
+        await new Promise(resolve => {
+          frame.addEventListener('load', resolve, { once: true });
+          controller.signal.addEventListener('abort', resolve, { once: true });
+          reader.append(frame);
         });
-        reader.append(article);
-        await Promise.allSettled([...article.querySelectorAll('img')].map(img => img.decode()));
+        if (controller.signal.aborted) return;
+        frame.contentDocument.addEventListener('keydown', event => {
+          if (event.key === 'Escape') dismiss();
+        });
+        await frame.contentDocument.fonts.ready;
         if (controller.signal.aborted) return;
         status.textContent = '';
         status.removeAttribute('data-loading');
@@ -352,7 +369,7 @@
 
   dialog.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
-      const buttons = [...dialog.querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.getClientRects().length);
+      const buttons = [...dialog.querySelectorAll('button:not(:disabled), iframe')].filter(el => el.getClientRects().length);
       const first = buttons[0];
       const last = buttons.at(-1);
       if (!buttons.includes(document.activeElement) ||
