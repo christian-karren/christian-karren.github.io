@@ -24,7 +24,7 @@ body { max-width: none; padding: 0; }
 
 .spotlight-wordmark {
   display: block;
-  width: min(420px, 100%);
+  width: min(676px, 100%);
   min-height: 44px;
   margin: 10px 0 0;
   padding: 0;
@@ -34,25 +34,14 @@ body { max-width: none; padding: 0; }
   touch-action: manipulation;
 }
 .spotlight-wordmark:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
-.spotlight-wordmark svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.spotlight-wordmark svg { display: block; width: 100%; height: auto; }
+.wordmark-edge {
+  stroke: url(#wordmark-edge-light);
+  stroke-width: .56;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .wordmark-face-light { animation: wordmark-face-pulse 3s ease-in-out infinite; }
-  .wordmark-edge-light { animation: wordmark-edge-pulse 3s ease-in-out infinite; }
-  @keyframes wordmark-face-pulse {
-    0%, 100% { stop-color: #d3d3da; }
-    50% { stop-color: #fff; }
-  }
-  @keyframes wordmark-edge-pulse {
-    0%, 100% { stop-color: #73737e; }
-    50% { stop-color: #27272e; }
-  }
-}
+.wordmark-light-core { stop-color: var(--wordmark-spot, #a1a1aa); }
 
 .site-shell {
   max-width: 1440px;

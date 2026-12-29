@@ -1,84 +1,150 @@
 const glyphs = {
-  c: [17, '0,16 5,11 17,11 17,17 7,17 6,18 6,32 7,33 17,33 17,39 5,39 0,34'],
-  h: [18, '0,4 6,4 6,13 9,11 14,11 18,15 18,39 12,39 12,19 10,17 6,19 6,39 0,39'],
-  r: [13, '0,11 6,11 6,14 9,11 13,11 13,17 10,17 6,21 6,39 0,39'],
-  i: [6, '0,4 6,4 6,9 0,9', '0,12 6,12 6,39 0,39'],
-  s: [17, '0,15 4,11 17,11 17,17 7,17 6,18 6,21 7,22 13,22 17,26 17,35 13,39 0,39 0,33 10,33 11,32 11,29 10,28 4,28 0,24'],
-  t: [13, '2,5 8,5 8,11 13,11 13,17 8,17 8,31 10,33 13,33 13,39 7,39 2,34 2,17 0,17 0,11 2,11'],
-  a: [18, '1,11 13,11 18,16 18,39 4,39 0,35 0,26 4,22 12,22 12,19 10,17 1,17', '7,28 6,29 6,32 7,33 12,33 12,28'],
-  n: [18, '0,11 6,11 6,13 9,11 14,11 18,15 18,39 12,39 12,19 10,17 6,19 6,39 0,39'],
-  k: [19, '0,4 6,4 6,22 12,11 19,11 11,24 19,39 12,39 6,27 6,39 0,39'],
-  e: [18, '0,16 5,11 13,11 18,16 18,28 6,28 6,31 8,33 17,33 17,39 5,39 0,34', '8,17 6,19 6,22 12,22 12,19 10,17'],
-  '.': [6, '0,33 6,33 6,39 0,39'],
-  o: [18, '0,16 5,11 13,11 18,16 18,34 13,39 5,39 0,34', '8,17 6,19 6,31 8,33 10,33 12,31 12,19 10,17'],
-  m: [26, '0,11 6,11 6,13 9,11 13,11 16,14 20,11 22,11 26,15 26,39 20,39 20,19 18,17 16,19 16,39 10,39 10,19 8,17 6,19 6,39 0,39'],
+  c: [19, '0,15 4,11 19,11 19,15.5 6,15.5 4.5,17 4.5,32 6,33.5 19,33.5 19,38 4,38 0,34'],
+  h: [19, '0,4 4.5,4 4.5,13 7.5,11 15,11 19,15 19,38 14.5,38 14.5,17.5 12.5,15.5 7.5,15.5 4.5,17.5 4.5,38 0,38'],
+  r: [14, '0,11 4.5,11 4.5,14 8.5,11 14,11 14,15.5 10,15.5 4.5,20 4.5,38 0,38'],
+  i: [6, '0,4 4.5,4 4.5,8 0,8', '0,14 4.5,14 4.5,38 0,38'],
+  s: [18, '0,15 4,11 18,11 18,15.5 6,15.5 4.5,17 4.5,20 6,21.5 14,21.5 18,25.5 18,34 14,38 0,38 0,33.5 12,33.5 13.5,32 13.5,27.5 12,26 4,26 0,22'],
+  t: [15, '2.5,5 7,5 7,11 15,11 15,15.5 7,15.5 7,31.5 9,33.5 15,33.5 15,38 7,38 2.5,33.5 2.5,15.5 0,15.5 0,11 2.5,11'],
+  a: [20, '1,11 16,11 20,15 20,38 4,38 0,34 0,25 4,21 15.5,21 15.5,17 14,15.5 1,15.5', '6,25.5 4.5,27 4.5,32 6,33.5 15.5,33.5 15.5,25.5'],
+  n: [19, '0,11 4.5,11 4.5,13 7.5,11 15,11 19,15 19,38 14.5,38 14.5,17.5 12.5,15.5 7.5,15.5 4.5,17.5 4.5,38 0,38'],
+  k: [20, '0,4 4.5,4 4.5,22 14,11 20,11 9,23.5 20,38 14.5,38 6,27 4.5,29 4.5,38 0,38'],
+  e: [20, '0,14 4,10 16,10 20,14 20,27 4.5,27 4.5,32 6,33.5 19,33.5 19,38 4,38 0,34', '6,14.5 4.5,16 4.5,22.5 15.5,22.5 15.5,16 14,14.5'],
+  '.': [5, '0,33 5,33 5,38 0,38'],
+  o: [20, '0,15 4,11 16,11 20,15 20,34 16,38 4,38 0,34', '6,15.5 4.5,17 4.5,32 6,33.5 14,33.5 15.5,32 15.5,17 14,15.5'],
+  m: [29, '0,11 4.5,11 4.5,13 7.5,11 12,11 14.5,13.5 18,11 25,11 29,15 29,38 24.5,38 24.5,17 23,15.5 19,15.5 16.5,17.5 16.5,38 12,38 12,17 10.5,15.5 7.5,15.5 4.5,17.5 4.5,38 0,38'],
 };
 
 const wordmark = document.querySelector('.spotlight-wordmark');
 const svg = wordmark.querySelector('svg');
 const face = svg.querySelector('.wordmark-face');
-const underside = svg.querySelector('.wordmark-wall-under');
-const side = svg.querySelector('.wordmark-wall-side');
+const walls = svg.querySelector('.wordmark-walls');
 const wallEdge = svg.querySelector('.wordmark-wall-edge');
-const lights = svg.querySelectorAll('radialGradient');
+const light = svg.querySelector('#wordmark-edge-light');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const hover = matchMedia('(hover: hover)');
 const { width, height } = svg.viewBox.baseVal;
-const extrusion = [2, 7];
+const extrusion = [1.6, 4.8];
 const pressDepth = .5;
-const outline = [];
-const edges = [];
+const subtract = ([ax, ay], [bx, by]) => [ax - bx, ay - by];
+const cross = ([ax, ay], [bx, by]) => ax * by - ay * bx;
+const ringEdges = ring => ring.map((a, i) => [a, ring[(i + 1) % ring.length]]);
+const format = point => point.map(value => Math.round(value * 1000) / 1000).join(',');
+const closedPath = ring => `M${ring.map(format).join('L')}Z`;
 let left = 4;
 
-for (const letter of 'christiankarren.com') {
-  const [advance, ...contours] = glyphs[letter];
+function shift([x, y], depth) {
+  return [x + extrusion[0] * depth, y + extrusion[1] * depth];
+}
+
+const letters = Array.from('christiankarren.com', letter => {
+  const [advance, ...paths] = glyphs[letter];
+  const contours = paths.map(path => path.split(' ').map(pair => {
+    const [x, y] = pair.split(',').map(Number);
+    return [x + left, y];
+  }));
+  left += advance + 6;
+  const wallEdges = [];
   for (const contour of contours) {
-    const points = contour.split(' ').map(pair => {
-      const [x, y] = pair.split(',').map(Number);
-      return [x + left, y];
-    });
-    outline.push(`M${points.join('L')}Z`);
-    const visible = points.map(([x, y], index) => {
-      const [nextX, nextY] = points[(index + 1) % points.length];
-      return (nextX - x) * extrusion[1] - (nextY - y) * extrusion[0] < 0;
-    });
-    points.forEach((a, index) => {
-      if (!visible[index]) return;
-      const next = (index + 1) % points.length;
-      const b = points[next];
-      const previous = (index + points.length - 1) % points.length;
-      edges.push({
-        a,
-        b,
-        groundA: [a[0] + extrusion[0], a[1] + extrusion[1]],
-        groundB: [b[0] + extrusion[0], b[1] + extrusion[1]],
-        isSide: Math.abs(a[1] - b[1]) > Math.abs(a[0] - b[0]),
-        startsWall: !visible[previous],
-        endsWall: !visible[next],
+    const edges = ringEdges(contour);
+    const exposed = edges.map(([a, b]) => cross(subtract(b, a), extrusion) < 0);
+    edges.forEach(([a, b], i) => {
+      if (!exposed[i]) return;
+      wallEdges.push({
+        a, b,
+        groundA: shift(a, 1),
+        groundB: shift(b, 1),
+        start: !exposed[(i + edges.length - 1) % edges.length],
+        end: !exposed[(i + 1) % edges.length],
       });
     });
   }
-  left += advance + 3;
+  return { contours, wallEdges };
+});
+
+function contains(ring, x, y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[j];
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;
+  }
+  return inside;
 }
 
-face.setAttribute('d', outline.join(''));
+// Intersections split a projected edge wherever it can pass behind another face.
+function silhouette(segments, top, sides) {
+  const boundary = [...top, ...sides].flatMap(ringEdges);
+  const covered = (x, y) => top.reduce((inside, ring) => inside !== contains(ring, x, y), false) ||
+    sides.some(ring => contains(ring, x, y));
+  let path = '';
+  for (const [a, b] of segments) {
+    const ray = subtract(b, a);
+    const [dx, dy] = ray;
+    const length = Math.hypot(dx, dy);
+    const cuts = [0, 1];
+    for (const [c, d] of boundary) {
+      const edge = subtract(d, c);
+      const offset = subtract(c, a);
+      const denominator = cross(ray, edge);
+      if (Math.abs(denominator) < 1e-8) {
+        if (Math.abs(cross(ray, offset)) < 1e-8) {
+          for (const point of [c, d]) {
+            const [px, py] = subtract(point, a);
+            const t = (dx * px + dy * py) / (length * length);
+            if (t > 0 && t < 1) cuts.push(t);
+          }
+        }
+      } else {
+        const t = cross(offset, edge) / denominator;
+        const u = cross(offset, ray) / denominator;
+        if (t > 0 && t < 1 && u >= 0 && u <= 1) cuts.push(t);
+      }
+    }
+    cuts.sort((m, n) => m - n);
+    const at = t => [a[0] + dx * t, a[1] + dy * t];
+    const ox = -dy / length * .001;
+    const oy = dx / length * .001;
+    let start = null;
+    for (let i = 1; i < cuts.length; i++) {
+      const from = cuts[i - 1];
+      const to = cuts[i];
+      if (to - from < 1e-8) continue;
+      const [x, y] = at((from + to) / 2);
+      if (covered(x + ox, y + oy) !== covered(x - ox, y - oy)) {
+        start ??= from;
+      } else if (start !== null) {
+        path += `M${format(at(start))}L${format(at(from))}`;
+        start = null;
+      }
+    }
+    if (start !== null) path += `M${format(at(start))}L${format(b)}`;
+  }
+  return path;
+}
 
 function renderDepth(depth) {
-  const dx = (extrusion[0] * depth).toFixed(3);
-  const dy = (extrusion[1] * depth).toFixed(3);
-  const underFaces = [];
-  const sideFaces = [];
-  const wallLines = [];
-  for (const { a, b, groundA, groundB, isSide, startsWall, endsWall } of edges) {
-    const topA = [a[0] + Number(dx), a[1] + Number(dy)];
-    const topB = [b[0] + Number(dx), b[1] + Number(dy)];
-    (isSide ? sideFaces : underFaces).push(`M${topA}L${topB}L${groundB}L${groundA}Z`);
-    wallLines.push(`M${startsWall ? `${topA}L` : ''}${groundA}L${groundB}${endsWall ? `L${topB}` : ''}`);
+  const tops = [];
+  const wallsByLetter = [];
+  const outlines = [];
+  for (const { contours, wallEdges } of letters) {
+    const top = contours.map(ring => ring.map(point => shift(point, depth)));
+    const sides = [];
+    const segments = [];
+    for (const { a, b, groundA, groundB, start, end } of wallEdges) {
+      const topA = shift(a, depth);
+      const topB = shift(b, depth);
+      sides.push([topA, topB, groundB, groundA]);
+      segments.push([groundA, groundB]);
+      if (start) segments.push([topA, groundA]);
+      if (end) segments.push([topB, groundB]);
+    }
+    tops.push(top.map(closedPath).join(''));
+    wallsByLetter.push(sides.map(closedPath).join(''));
+    outlines.push(silhouette(segments, top, sides));
   }
-  underside.setAttribute('d', underFaces.join(''));
-  side.setAttribute('d', sideFaces.join(''));
-  wallEdge.setAttribute('d', wallLines.join(''));
-  face.setAttribute('transform', `translate(${dx} ${dy})`);
+  face.setAttribute('d', tops.join(''));
+  walls.setAttribute('d', wallsByLetter.join(''));
+  wallEdge.setAttribute('d', outlines.join(''));
 }
 
 const depth = { value: 0, target: 0, velocity: 0 };
@@ -87,6 +153,8 @@ const y = { value: height / 2, target: height / 2, velocity: 0 };
 let frame = 0;
 let lastFrame = 0;
 let visible = false;
+let pointer = null;
+let pulseStart;
 
 function stepSpring(spring, seconds, mass, damping, stiffness) {
   const steps = Math.ceil(seconds * 600);
@@ -102,24 +170,34 @@ function stepSpring(spring, seconds, mass, damping, stiffness) {
 }
 
 function renderLight() {
-  for (const light of lights) {
-    light.setAttribute('cx', x.value);
-    light.setAttribute('cy', y.value);
-  }
+  light.setAttribute('cx', x.value.toFixed(2));
+  light.setAttribute('cy', y.value.toFixed(2));
+}
+
+function setPulse(now) {
+  pulseStart ??= now;
+  const cycle = (now - pulseStart) / 3100;
+  const sweep = 1 - Math.abs(cycle % 2 - 1);
+  const intensity = ((1 - Math.cos(cycle * 2 * Math.PI)) / 2) ** .65;
+  const neutral = Math.round(202 - 178 * intensity);
+  light.style.setProperty('--wordmark-spot', `rgb(${neutral} ${neutral} ${neutral + 4})`);
+  x.target = pointer?.x ?? width * (.16 + .68 * sweep);
+  y.target = pointer?.y ?? height / 2;
 }
 
 function animate(now) {
   const seconds = lastFrame ? Math.min((now - lastFrame) / 1000, .064) : 1 / 60;
   lastFrame = now;
   const previousDepth = depth.value;
-  const previousX = x.value;
-  const previousY = y.value;
   const movingDepth = stepSpring(depth, seconds, .5, 18, 200);
-  const movingX = stepSpring(x, seconds, .1, 30, 300);
-  const movingY = stepSpring(y, seconds, .1, 30, 300);
-  if (previousDepth !== depth.value) renderDepth(depth.value);
-  if (previousX !== x.value || previousY !== y.value) renderLight();
-  if (movingDepth || movingX || movingY) frame = requestAnimationFrame(animate);
+  if (previousDepth.toFixed(3) !== depth.value.toFixed(3)) renderDepth(Math.round(depth.value * 1000) / 1000);
+  if (visible && !reducedMotion.matches) {
+    setPulse(now);
+    stepSpring(x, seconds, .1, 30, 300);
+    stepSpring(y, seconds, .1, 30, 300);
+    renderLight();
+  }
+  if (movingDepth || (visible && !reducedMotion.matches)) frame = requestAnimationFrame(animate);
   else frame = lastFrame = 0;
 }
 
@@ -130,19 +208,29 @@ function queueAnimation() {
 renderDepth(0);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
+  if (visible && !reducedMotion.matches) queueAnimation();
 }, { rootMargin: '80px' }).observe(wordmark);
 
-window.addEventListener('pointermove', event => {
-  if (reducedMotion.matches || !visible || !hover.matches || event.pointerType !== 'mouse') return;
-  x.target = event.clientX / innerWidth * width;
-  y.target = event.clientY / innerHeight * height;
-  queueAnimation();
+wordmark.addEventListener('pointermove', event => {
+  if (reducedMotion.matches || !hover.matches || event.pointerType !== 'mouse') return;
+  const bounds = svg.getBoundingClientRect();
+  pointer = {
+    x: Math.max(0, Math.min(width, (event.clientX - bounds.left) / bounds.width * width)),
+    y: Math.max(0, Math.min(height, (event.clientY - bounds.top) / bounds.height * height)),
+  };
 });
+wordmark.addEventListener('pointerleave', () => { pointer = null; });
 
 reducedMotion.addEventListener('change', () => {
-  if (!reducedMotion.matches) return;
+  if (!reducedMotion.matches) {
+    pulseStart = undefined;
+    if (visible) queueAnimation();
+    return;
+  }
   cancelAnimationFrame(frame);
   frame = lastFrame = 0;
+  pointer = null;
+  light.style.removeProperty('--wordmark-spot');
   x.value = x.target = width / 2;
   y.value = y.target = height / 2;
   depth.value = depth.target;
