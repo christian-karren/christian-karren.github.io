@@ -216,12 +216,13 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -.025em;
+  white-space: nowrap;
   box-shadow: inset 0 -2px 4px #0235941c, 0 2px 5px #04085224, 0 8px 24px #02094836, 0 0 32px #a5caff36;
   transition: transform .24s, box-shadow .3s;
   -webkit-tap-highlight-color: transparent;
 }
 
-.talkbot-download svg { width: 1.075em; height: 1.3em; transform: translateY(-.08em); }
+.talkbot-download svg { flex-shrink: 0; width: 1.075em; height: 1.3em; transform: translateY(-.08em); }
 .talkbot-download:hover { color: #0c1023; text-decoration: none; }
 .talkbot-download:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 100px; }
 @media (hover: hover) {
