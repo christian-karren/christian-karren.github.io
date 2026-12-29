@@ -1,0 +1,38 @@
+:is(.intro:has(> .download), .scene:target > .copy, .apple-carousel .talkbot-copy) {
+  display: grid;
+  grid-template-rows: 49px 43px 44px auto;
+  row-gap: 6px;
+  justify-items: center;
+  align-items: center;
+}
+
+:is(.intro:has(> .download), .scene:target > .copy) {
+  top: 16px;
+  left: 50%;
+  width: calc(100% - 32px);
+  transform: translateX(-50%);
+}
+
+.apple-carousel-item > .talkbot-scene { justify-content: flex-start; }
+
+:is(.intro > .copy, .scene > .copy > .subtitle, .apple-carousel .talkbot-copy .talkbot-tagline) {
+  margin: 0;
+}
+
+:is(.intro > .download, .scene > .copy > .pill, .apple-carousel .talkbot-download) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 180px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+:is(.intro > .compat, .scene > .copy > .meta, .apple-carousel .talkbot-copy #talkbot-requirements,
+  .apple-carousel .talkbot-copy [id^="talkbot-requirements-"]) {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}

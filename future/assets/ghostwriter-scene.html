@@ -165,6 +165,15 @@
       .meta { margin-top: .62em; }
     }
   </style>
+  <script>
+    if (new URLSearchParams(location.search).get('layout') === 'homepage') {
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = '/mobile-product-cta.css?v=1';
+      stylesheet.media = '(max-width: 652px) and (height: 448px)';
+      document.head.append(stylesheet);
+    }
+  </script>
 </head>
 <body>
   <main class="scene" id="centered-duck">
