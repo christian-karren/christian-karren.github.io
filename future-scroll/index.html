@@ -7,11 +7,11 @@
     <meta name="description" content="Christian Karren — design, software development, community building, and product management." />
     <title>Christian Karren — Scroll Preview</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=14" />
     <script src="brand.js?v=8" defer></script>
-    <script src="wordmark.js?v=3" type="module"></script>
+    <script src="wordmark.js?v=4" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
   </head>
   <body>
@@ -38,20 +38,43 @@
                 </nav>
               </header>
 
-              <button class="spotlight-wordmark" type="button" aria-label="Press christiankarren.com wordmark">
+              <div class="wordmark-column">
+                <button class="spotlight-wordmark" data-variant="hatched" type="button" aria-label="Press christiankarren.com, hatched prism">
+                  <span class="wordmark-label">Hatched prism</span>
+                </button>
+                <button class="spotlight-wordmark" data-variant="solid" type="button" aria-label="Press christiankarren.com, black prism">
+                  <span class="wordmark-label">Black prism</span>
+                </button>
+                <button class="spotlight-wordmark" data-font="inter" type="button" aria-label="Press christiankarren.com, Inter">
+                  <span class="wordmark-label">Inter</span>
+                </button>
+                <button class="spotlight-wordmark" data-font="instrument-serif" type="button" aria-label="Press christiankarren.com, Instrument Serif">
+                  <span class="wordmark-label">Instrument Serif</span>
+                </button>
+                <button class="spotlight-wordmark" data-font="space-grotesk" type="button" aria-label="Press christiankarren.com, Space Grotesk">
+                  <span class="wordmark-label">Space Grotesk</span>
+                </button>
+              </div>
+
+              <template id="wordmark-template">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 50" width="434" height="50" fill="none" aria-hidden="true">
                   <defs>
-                    <radialGradient id="wordmark-edge-light" cx="217" cy="25" r="144" gradientUnits="userSpaceOnUse">
+                    <radialGradient cx="217" cy="25" r="144" gradientUnits="userSpaceOnUse">
                       <stop class="wordmark-light-core" />
                       <stop class="wordmark-light-core" offset=".24" />
                       <stop offset="1" stop-color="#71717a" />
                     </radialGradient>
                   </defs>
-                  <path class="wordmark-walls" fill="#fff" />
-                  <path class="wordmark-wall-edge wordmark-edge" />
-                  <path class="wordmark-face wordmark-edge" fill="#111" fill-rule="evenodd" />
                 </svg>
-              </button>
+              </template>
+              <template id="wordmark-hatch-template">
+                <svg xmlns="http://www.w3.org/2000/svg">
+                  <pattern width="5.6" height="5.6" patternUnits="userSpaceOnUse">
+                    <rect width="5.6" height="5.6" fill="#fff" />
+                    <path d="M-1 1 1-1M0 5.6 5.6 0M4.6 6.6 6.6 4.6" stroke="#e4e4e7" stroke-width=".56" />
+                  </pattern>
+                </svg>
+              </template>
 
               <div class="intro">
                 <h1>Hi, I'm Christian Karren. I do design, software development, community building, and product management.</h1>

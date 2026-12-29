@@ -14,15 +14,9 @@ const glyphs = {
   m: [29, '0,11 4.5,11 4.5,13 7.5,11 12,11 14.5,13.5 18,11 25,11 29,15 29,38 24.5,38 24.5,17 23,15.5 19,15.5 16.5,17.5 16.5,38 12,38 12,17 10.5,15.5 7.5,15.5 4.5,17.5 4.5,38 0,38'],
 };
 
-const wordmark = document.querySelector('.spotlight-wordmark');
-const svg = wordmark.querySelector('svg');
-const face = svg.querySelector('.wordmark-face');
-const walls = svg.querySelector('.wordmark-walls');
-const wallEdge = svg.querySelector('.wordmark-wall-edge');
-const light = svg.querySelector('#wordmark-edge-light');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const hover = matchMedia('(hover: hover)');
-const { width, height } = svg.viewBox.baseVal;
+const hostname = 'christiankarren.com';
 const extrusion = [1.6, 4.8];
 const pressDepth = .5;
 const subtract = ([ax, ay], [bx, by]) => [ax - bx, ay - by];
@@ -36,7 +30,7 @@ function shift([x, y], depth) {
   return [x + extrusion[0] * depth, y + extrusion[1] * depth];
 }
 
-const letters = Array.from('christiankarren.com', letter => {
+const letters = Array.from(hostname, letter => {
   const [advance, ...paths] = glyphs[letter];
   const contours = paths.map(path => path.split(' ').map(pair => {
     const [x, y] = pair.split(',').map(Number);
@@ -122,7 +116,7 @@ function silhouette(segments, top, sides) {
   return path;
 }
 
-function renderDepth(depth) {
+function renderPrisms(depth, face, walls, wallEdge) {
   const tops = [];
   const wallsByLetter = [];
   const outlines = [];
@@ -147,14 +141,73 @@ function renderDepth(depth) {
   wallEdge.setAttribute('d', outlines.join(''));
 }
 
-const depth = { value: 0, target: 0, velocity: 0 };
-const x = { value: width / 2, target: width / 2, velocity: 0 };
-const y = { value: height / 2, target: height / 2, velocity: 0 };
-let frame = 0;
-let lastFrame = 0;
-let visible = false;
-let pointer = null;
-let pulseStart;
+function svgElement(tag, attributes) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  return element;
+}
+
+function createPrismRenderer(svg, id, hatched) {
+  if (hatched) {
+    const hatch = document.querySelector('#wordmark-hatch-template').content.querySelector('pattern').cloneNode(true);
+    hatch.id = `${id}-hatch`;
+    svg.querySelector('defs').append(hatch);
+  }
+  const walls = svgElement('path', { class: 'wordmark-walls', fill: '#fff' });
+  const wallEdge = svgElement('path', { class: 'wordmark-wall-edge wordmark-edge' });
+  const face = svgElement('path', {
+    class: 'wordmark-face wordmark-edge', fill: hatched ? `url(#${id}-hatch)` : '#111', 'fill-rule': 'evenodd',
+  });
+  svg.append(walls, wallEdge, face);
+  return depth => renderPrisms(depth, face, walls, wallEdge);
+}
+
+function createTypeRenderer(svg, id) {
+  const { width, height } = svg.viewBox.baseVal;
+  const defs = svg.querySelector('defs');
+  const shape = svgElement('g', { id: `${id}-type` });
+  const text = svgElement('text', {});
+  text.textContent = hostname;
+  shape.append(text);
+
+  const volume = svgElement('g', { id: `${id}-volume` });
+  // Fill the projected volume continuously; only its outer silhouette gets an outline.
+  const slices = Array.from({ length: 17 }, () => svgElement('use', { href: `#${shape.id}` }));
+  volume.append(...slices);
+  const mask = svgElement('mask', {
+    id: `${id}-outline`, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width, height,
+  });
+  mask.append(svgElement('use', {
+    href: `#${volume.id}`, fill: '#fff', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linejoin': 'round',
+  }));
+  defs.append(volume, mask);
+  const edge = svgElement('rect', {
+    class: 'wordmark-wall-edge wordmark-type-edge', width, height, mask: `url(#${mask.id})`,
+  });
+  const walls = svgElement('use', { class: 'wordmark-walls', href: `#${volume.id}`, fill: '#fff' });
+  const face = svgElement('g', { class: 'wordmark-face', fill: '#111' });
+  face.append(shape);
+  svg.append(edge, walls, face);
+
+  function fitText() {
+    shape.removeAttribute('transform');
+    const { x, y, width: textWidth, height: textHeight } = text.getBBox();
+    if (!textWidth || !textHeight) return;
+    const scale = Math.min((width - 10) / textWidth, (height - 14) / textHeight);
+    shape.setAttribute('transform', `translate(${4 - x * scale} ${(height - extrusion[1] - textHeight * scale) / 2 - y * scale}) scale(${scale})`);
+  }
+  requestAnimationFrame(() => {
+    fitText();
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(text);
+    document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, hostname).then(fitText, fitText);
+  });
+
+  return depth => {
+    const translate = position => `translate(${format(shift([0, 0], position))})`;
+    face.setAttribute('transform', translate(depth));
+    slices.forEach((slice, index) => slice.setAttribute('transform', translate(depth + (1 - depth) * index / (slices.length - 1))));
+  };
+}
 
 function stepSpring(spring, seconds, mass, damping, stiffness) {
   const steps = Math.ceil(seconds * 600);
@@ -169,124 +222,150 @@ function stepSpring(spring, seconds, mass, damping, stiffness) {
   return false;
 }
 
-function renderLight() {
-  light.setAttribute('cx', x.value.toFixed(2));
-  light.setAttribute('cy', y.value.toFixed(2));
-}
+function bindWordmark(wordmark, svg, light, renderDepth) {
+  const { width, height } = svg.viewBox.baseVal;
+  const depth = { value: 0, target: 0, velocity: 0 };
+  const x = { value: width / 2, target: width / 2, velocity: 0 };
+  const y = { value: height / 2, target: height / 2, velocity: 0 };
+  let frame = 0;
+  let lastFrame = 0;
+  let visible = false;
+  let pointer = null;
+  let pulseStart;
 
-function setPulse(now) {
-  pulseStart ??= now;
-  const cycle = (now - pulseStart) / 3100;
-  const sweep = 1 - Math.abs(cycle % 2 - 1);
-  const intensity = ((1 - Math.cos(cycle * 2 * Math.PI)) / 2) ** .65;
-  const neutral = Math.round(202 - 178 * intensity);
-  light.style.setProperty('--wordmark-spot', `rgb(${neutral} ${neutral} ${neutral + 4})`);
-  x.target = pointer?.x ?? width * (.16 + .68 * sweep);
-  y.target = pointer?.y ?? height / 2;
-}
-
-function animate(now) {
-  const seconds = lastFrame ? Math.min((now - lastFrame) / 1000, .064) : 1 / 60;
-  lastFrame = now;
-  const previousDepth = depth.value;
-  const movingDepth = stepSpring(depth, seconds, .5, 18, 200);
-  if (previousDepth.toFixed(3) !== depth.value.toFixed(3)) renderDepth(Math.round(depth.value * 1000) / 1000);
-  if (visible && !reducedMotion.matches) {
-    setPulse(now);
-    stepSpring(x, seconds, .1, 30, 300);
-    stepSpring(y, seconds, .1, 30, 300);
-    renderLight();
+  function renderLight() {
+    light.setAttribute('cx', x.value.toFixed(2));
+    light.setAttribute('cy', y.value.toFixed(2));
   }
-  if (movingDepth || (visible && !reducedMotion.matches)) frame = requestAnimationFrame(animate);
-  else frame = lastFrame = 0;
-}
 
-function queueAnimation() {
-  if (!frame) frame = requestAnimationFrame(animate);
-}
-
-renderDepth(0);
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-  if (visible && !reducedMotion.matches) queueAnimation();
-}, { rootMargin: '80px' }).observe(wordmark);
-
-wordmark.addEventListener('pointermove', event => {
-  if (reducedMotion.matches || !hover.matches || event.pointerType !== 'mouse') return;
-  const bounds = svg.getBoundingClientRect();
-  pointer = {
-    x: Math.max(0, Math.min(width, (event.clientX - bounds.left) / bounds.width * width)),
-    y: Math.max(0, Math.min(height, (event.clientY - bounds.top) / bounds.height * height)),
-  };
-});
-wordmark.addEventListener('pointerleave', () => { pointer = null; });
-
-reducedMotion.addEventListener('change', () => {
-  if (!reducedMotion.matches) {
-    pulseStart = undefined;
-    if (visible) queueAnimation();
-    return;
+  function setPulse(now) {
+    pulseStart ??= now;
+    const cycle = (now - pulseStart) / 3100;
+    const sweep = 1 - Math.abs(cycle % 2 - 1);
+    const intensity = ((1 - Math.cos(cycle * 2 * Math.PI)) / 2) ** .65;
+    const neutral = Math.round(202 - 178 * intensity);
+    light.style.setProperty('--wordmark-spot', `rgb(${neutral} ${neutral} ${neutral + 4})`);
+    x.target = pointer?.x ?? width * (.16 + .68 * sweep);
+    y.target = pointer?.y ?? height / 2;
   }
-  cancelAnimationFrame(frame);
-  frame = lastFrame = 0;
-  pointer = null;
-  light.style.removeProperty('--wordmark-spot');
-  x.value = x.target = width / 2;
-  y.value = y.target = height / 2;
-  depth.value = depth.target;
-  x.velocity = y.velocity = depth.velocity = 0;
-  renderLight();
-  renderDepth(depth.value);
-});
 
-const held = new Set();
-let releaseTimer;
+  function animate(now) {
+    const seconds = lastFrame ? Math.min((now - lastFrame) / 1000, .064) : 1 / 60;
+    lastFrame = now;
+    const previousDepth = depth.value;
+    const movingDepth = stepSpring(depth, seconds, .5, 18, 200);
+    if (previousDepth.toFixed(3) !== depth.value.toFixed(3)) renderDepth(Math.round(depth.value * 1000) / 1000);
+    if (visible && !reducedMotion.matches) {
+      setPulse(now);
+      stepSpring(x, seconds, .1, 30, 300);
+      stepSpring(y, seconds, .1, 30, 300);
+      renderLight();
+    }
+    if (movingDepth || (visible && !reducedMotion.matches)) frame = requestAnimationFrame(animate);
+    else frame = lastFrame = 0;
+  }
 
-function showPress() {
-  depth.target = held.size > 0 || releaseTimer !== undefined ? pressDepth : 0;
-  if (reducedMotion.matches) {
+  function queueAnimation() {
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
+
+  renderDepth(0);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !reducedMotion.matches) queueAnimation();
+  }, { rootMargin: '80px' }).observe(wordmark);
+
+  wordmark.addEventListener('pointermove', event => {
+    if (reducedMotion.matches || !hover.matches || event.pointerType !== 'mouse') return;
+    const bounds = svg.getBoundingClientRect();
+    pointer = {
+      x: Math.max(0, Math.min(width, (event.clientX - bounds.left) / bounds.width * width)),
+      y: Math.max(0, Math.min(height, (event.clientY - bounds.top) / bounds.height * height)),
+    };
+  });
+  wordmark.addEventListener('pointerleave', () => { pointer = null; });
+
+  reducedMotion.addEventListener('change', () => {
+    if (!reducedMotion.matches) {
+      pulseStart = undefined;
+      if (visible) queueAnimation();
+      return;
+    }
+    cancelAnimationFrame(frame);
+    frame = lastFrame = 0;
+    pointer = null;
+    light.style.removeProperty('--wordmark-spot');
+    x.value = x.target = width / 2;
+    y.value = y.target = height / 2;
     depth.value = depth.target;
+    x.velocity = y.velocity = depth.velocity = 0;
+    renderLight();
     renderDepth(depth.value);
-  } else {
-    queueAnimation();
+  });
+
+  const held = new Set();
+  let releaseTimer;
+
+  function showPress() {
+    depth.target = held.size > 0 || releaseTimer !== undefined ? pressDepth : 0;
+    if (reducedMotion.matches) {
+      depth.value = depth.target;
+      renderDepth(depth.value);
+    } else {
+      queueAnimation();
+    }
   }
-}
 
-wordmark.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  held.add(event.pointerId);
-  showPress();
-});
-function releasePointer(event) {
-  if (held.delete(event.pointerId)) showPress();
-}
-wordmark.addEventListener('pointerleave', releasePointer);
-wordmark.addEventListener('lostpointercapture', releasePointer);
-window.addEventListener('pointerup', releasePointer);
-window.addEventListener('pointercancel', releasePointer);
-
-wordmark.addEventListener('keydown', event => {
-  if (event.key !== ' ' && event.key !== 'Enter') return;
-  held.add(event.key);
-  showPress();
-});
-wordmark.addEventListener('keyup', event => {
-  if (held.delete(event.key)) showPress();
-});
-wordmark.addEventListener('blur', () => {
-  held.delete(' ');
-  held.delete('Enter');
-  showPress();
-});
-window.addEventListener('blur', () => {
-  held.clear();
-  showPress();
-});
-wordmark.addEventListener('click', () => {
-  clearTimeout(releaseTimer);
-  releaseTimer = setTimeout(() => {
-    releaseTimer = undefined;
+  wordmark.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    held.add(event.pointerId);
     showPress();
-  }, 150);
-  showPress();
+  });
+  function releasePointer(event) {
+    if (held.delete(event.pointerId)) showPress();
+  }
+  wordmark.addEventListener('pointerleave', releasePointer);
+  wordmark.addEventListener('lostpointercapture', releasePointer);
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
+
+  wordmark.addEventListener('keydown', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    held.add(event.key);
+    showPress();
+  });
+  wordmark.addEventListener('keyup', event => {
+    if (held.delete(event.key)) showPress();
+  });
+  wordmark.addEventListener('blur', () => {
+    held.delete(' ');
+    held.delete('Enter');
+    showPress();
+  });
+  window.addEventListener('blur', () => {
+    held.clear();
+    showPress();
+  });
+  wordmark.addEventListener('click', () => {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => {
+      releaseTimer = undefined;
+      showPress();
+    }, 150);
+    showPress();
+  });
+}
+
+const template = document.querySelector('#wordmark-template');
+document.querySelectorAll('.spotlight-wordmark').forEach((wordmark, index) => {
+  const svg = template.content.querySelector('svg').cloneNode(true);
+  const id = `wordmark-${index}`;
+  const light = svg.querySelector('radialGradient');
+  light.id = `${id}-light`;
+  svg.style.setProperty('--wordmark-light', `url(#${light.id})`);
+  wordmark.append(svg);
+  const renderDepth = wordmark.dataset.font
+    ? createTypeRenderer(svg, id)
+    : createPrismRenderer(svg, id, wordmark.dataset.variant === 'hatched');
+  bindWordmark(wordmark, svg, light, renderDepth);
 });
