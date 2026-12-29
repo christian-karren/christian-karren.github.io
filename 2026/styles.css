@@ -1,0 +1,19 @@
+html, body { background-color: #fff; }
+body { isolation: isolate; }
+
+@media (width < 769px) {
+  html.homepage { min-height: 100lvh; }
+  html, body { background-color: transparent; }
+
+  .backdrop {
+    inset: 0;
+    width: auto;
+  }
+
+  .homepage body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .glass-bar { top: env(safe-area-inset-top, 0px); }
+}
