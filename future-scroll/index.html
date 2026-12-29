@@ -9,10 +9,11 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=15" />
+    <link rel="stylesheet" href="styles.css?v=16" />
     <script src="brand.js?v=8" defer></script>
     <script src="wordmark.js?v=4" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
+    <script src="carousel.js?v=1" type="module"></script>
   </head>
   <body>
     <main>
@@ -103,6 +104,56 @@
                   </div>
                   <div class="event">
                     <img src="../future/assets/san-francisco-meetup.png" width="2160" height="2160" alt="Devin Community Meetup in San Francisco, Thursday, December 10, 2026 at 6:30 PM PST" />
+                  </div>
+                </div>
+              </section>
+              <section class="showcase products-carousel-section" aria-labelledby="products-carousel-title">
+                <h2 id="products-carousel-title">[Products]</h2>
+                <div class="apple-carousel" data-slot="apple-carousel">
+                  <div class="apple-carousel-content" data-slot="apple-carousel-content">
+                    <ul class="apple-carousel-list" data-slot="apple-carousel-list" role="list">
+                      <li class="apple-carousel-item" data-slot="apple-carousel-item" id="product-starlee">
+                        <iframe class="starlee-scene" src="../future/assets/starlee-scene.html?v=8" title="Starlee"></iframe>
+                      </li>
+                      <li class="apple-carousel-item" data-slot="apple-carousel-item" id="product-ghostwriter">
+                        <iframe class="ghostwriter-scene" src="../future/assets/ghostwriter-scene.html?v=9#centered-duck" title="Ghostwriter" sandbox="allow-scripts"></iframe>
+                      </li>
+                      <li class="apple-carousel-item" data-slot="apple-carousel-item" id="product-talkbot">
+                        <article class="talkbot-scene" aria-labelledby="talkbot-title">
+                          <div class="talkbot-copy">
+                            <h3 id="talkbot-title">Talkbot</h3>
+                            <p class="talkbot-tagline">Speech to text with the click of a button.</p>
+                            <a class="talkbot-download" href="https://github.com/christian-karren/splashaudio/releases/download/v1.0.0/Talkbot-1.0.0.dmg" aria-label="Download Now — Talkbot for Mac" aria-describedby="talkbot-requirements">
+                              <svg viewBox="0 0 24 28" fill="currentColor" aria-hidden="true">
+                                <path d="M19.4 14.68c.03 3.95 3.47 5.28 3.51 5.3-.03.09-.55 1.88-1.81 3.74-1.09 1.6-2.24 3.2-4.03 3.24-1.77.04-2.34-1.04-4.36-1.04s-2.65 1.01-4.32 1.08c-1.73.07-3.04-1.74-4.14-3.33C2 20.4.28 14.45 2.6 10.41a6.44 6.44 0 0 1 5.48-3.32c1.71-.03 3.32 1.15 4.36 1.15 1.04 0 2.99-1.42 5.05-1.21.86.03 3.28.35 4.84 2.64-.13.08-2.96 1.73-2.93 5.01ZM16.05 4.89C16.97 3.77 17.59 2.2 17.42.62c-1.33.05-2.94.89-3.89 2.01-.85.98-1.6 2.57-1.4 4.1 1.48.12 2.99-.75 3.92-1.84Z"/>
+                              </svg>
+                              Download Now
+                            </a>
+                            <p id="talkbot-requirements">macOS 14+ <span>·</span> Apple silicon</p>
+                          </div>
+                          <img src="../future/assets/talkbot-robot.svg" width="928" height="1083" alt="Talkbot robot" />
+                        </article>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="apple-carousel-controls" data-slot="apple-carousel-controls" hidden>
+                    <div class="apple-carousel-tab-list" data-slot="apple-carousel-tab-list" role="tablist" aria-label="Products">
+                      <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-starlee-tab" role="tab" aria-controls="product-starlee" aria-label="Starlee" aria-selected="true">
+                        <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
+                      </button>
+                      <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-ghostwriter-tab" role="tab" aria-controls="product-ghostwriter" aria-label="Ghostwriter" aria-selected="false" tabindex="-1">
+                        <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
+                      </button>
+                      <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-talkbot-tab" role="tab" aria-controls="product-talkbot" aria-label="Talkbot" aria-selected="false" tabindex="-1">
+                        <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
+                      </button>
+                    </div>
+                    <button type="button" class="apple-carousel-play-button" data-slot="apple-carousel-play-button" aria-label="Play gallery">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                        <path d="M7.5 5.87L13 9.08L13 14.92L7.5 18.13Z" />
+                        <path d="M13 9.08L18.01 12L18.01 12L13 14.92Z" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               </section>
