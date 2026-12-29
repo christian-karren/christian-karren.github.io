@@ -172,34 +172,67 @@ h2 { color: var(--secondary); font-size: 12px; font-weight: 400; letter-spacing:
   text-align: center;
 }
 
-.talkbot-scene :is(h3, p) {
+.talkbot-copy {
   position: absolute;
-  left: calc(385 / 1328 * 100%);
-  transform: translateX(-50%);
-  margin: 0;
-  line-height: 1.2;
-  white-space: nowrap;
+  inset: 0 auto 0 0;
+  width: calc(770 / 1328 * 100%);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #b1ddf6;
+  text-wrap: balance;
 }
 
+.talkbot-copy :is(h3, p) { margin: 0; }
+
 .talkbot-scene h3 {
-  top: calc(227 / 560 * 100%);
-  color: #b1ddf6;
   font-size: calc(64 / 1328 * 100cqw);
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -.05em;
 }
 
-.talkbot-scene p {
-  top: calc(316 / 560 * 100%);
-  color: #b1ddf6;
-  font-size: calc(17 / 1328 * 100cqw);
-  font-weight: 400;
+.talkbot-copy .talkbot-tagline {
+  margin-top: 8px;
+  font-size: clamp(14px, calc(17 / 1328 * 100cqw), 17px);
   letter-spacing: calc(-.39 / 1328 * 100cqw);
 }
 
+.talkbot-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  margin-top: clamp(16px, 2cqw, 24px);
+  padding: 0 1.64em;
+  min-height: 3.18em;
+  color: #0c1023;
+  background: linear-gradient(177deg, #fff 18%, #f2f6ff 90%);
+  border: 1px solid #fff;
+  border-radius: 100px;
+  font-size: clamp(15px, 1.5cqw, 20px);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  box-shadow: inset 0 -2px 4px #0235941c, 0 2px 5px #04085224, 0 8px 24px #02094836, 0 0 32px #a5caff36;
+  transition: transform .24s, box-shadow .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.talkbot-download svg { width: 1.075em; height: 1.3em; transform: translateY(-.08em); }
+.talkbot-download:hover { color: #0c1023; text-decoration: none; }
+.talkbot-download:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 100px; }
+@media (hover: hover) {
+  .talkbot-download:hover { box-shadow: 0 10px 32px #071b8440, 0 0 38px #b1e3ff85; transform: translateY(-2px); }
+}
+.talkbot-download:active { transform: scale(.97); }
+.talkbot-copy #talkbot-requirements { margin-top: 10px; font-size: 12px; line-height: 1.45; color: #e2eaff; }
+
 .talkbot-scene img {
   position: absolute;
-  top: calc(13 / 560 * 100%);
+  top: 50%;
+  transform: translateY(-50%);
   left: calc(726 / 1328 * 100%);
   width: calc(436.16 / 1328 * 100%);
   height: calc(509.01 / 1328 * 100cqw);
@@ -417,6 +450,7 @@ body:has(> .poster-lightbox[open]:not([data-transitioning], [data-pulling])) > :
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .talkbot-download { transition: none; }
   .poster-lightbox :is(.poster-lightbox-stage img, .poster-lightbox-tools, .poster-lightbox-caption, .writing-view-title),
   .poster-lightbox-scrim { transition: none; }
 }
@@ -440,11 +474,10 @@ body:has(> .poster-lightbox[open]:not([data-transitioning], [data-pulling])) > :
     gap: 16px;
     padding: 24px;
   }
-  .talkbot-scene :is(h3, p, img) { position: static; }
-  .talkbot-scene :is(h3, p) { transform: none; white-space: normal; }
+  .talkbot-copy { position: static; width: 100%; padding: 0; }
   .talkbot-scene h3 { font-size: 48px; }
-  .talkbot-scene p { font-size: 15px; letter-spacing: -.39px; text-wrap: balance; }
-  .talkbot-scene img { width: min(100%, 268px); height: auto; min-height: 0; }
+  .talkbot-copy .talkbot-tagline { font-size: 15px; letter-spacing: -.39px; }
+  .talkbot-scene img { position: static; transform: none; width: min(100%, 268px); height: auto; min-height: 0; }
   .writing { margin-top: 48px; }
 }
 
