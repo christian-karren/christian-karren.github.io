@@ -10,6 +10,18 @@
 
 body { max-width: none; padding: 0; }
 
+.brand-signature {
+  display: block;
+  width: min(246px, 64%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+}
+.brand-signature svg { display: block; width: 100%; height: auto; }
+.brand-signature:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+
 .site-shell {
   max-width: 1440px;
   margin: 0 auto;
