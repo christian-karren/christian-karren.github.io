@@ -9,8 +9,9 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
     <script src="brand.js?v=8" defer></script>
+    <script src="wordmark.js?v=1" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
   </head>
   <body>
@@ -36,6 +37,28 @@
                   <a href="https://www.linkedin.com/in/christian-karren" aria-label="LinkedIn"><img src="../future/assets/linkedin.svg" width="15" height="15" alt="" /></a>
                 </nav>
               </header>
+
+              <button class="spotlight-wordmark" type="button" aria-label="Press christiankarren.com wordmark">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 64" width="420" height="64" fill="none" aria-hidden="true">
+                  <defs>
+                    <text id="wordmark-letters" x="2" y="45" textLength="413" lengthAdjust="spacingAndGlyphs">christiankarren.com</text>
+                    <pattern id="wordmark-hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+                      <path d="M-1 1 1-1M0 5 5 0M4 6 6 4" stroke="#e4e4e7" stroke-width=".75" />
+                    </pattern>
+                    <radialGradient id="wordmark-spotlight" cx="210" cy="32" r="152" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#3f3f46" />
+                      <stop offset="1" stop-color="#a1a1aa" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <use href="#wordmark-letters" transform="translate(0 4)" fill="#f4f4f5" stroke="#bcbcc3" />
+                  <use href="#wordmark-letters" transform="translate(0 2)" fill="#f4f4f5" stroke="#c5c5cc" />
+                  <g class="spotlight-wordmark-face">
+                    <use href="#wordmark-letters" fill="#fff" />
+                    <use href="#wordmark-letters" fill="url(#wordmark-hatch)" stroke="#a1a1aa" />
+                    <use class="spotlight-wordmark-glint" href="#wordmark-letters" stroke="url(#wordmark-spotlight)" />
+                  </g>
+                </svg>
+              </button>
 
               <div class="intro">
                 <h1>Hi, I'm Christian Karren. I do design, software development, community building, and product management.</h1>
