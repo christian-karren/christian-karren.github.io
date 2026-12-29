@@ -14,7 +14,7 @@
   const panGutter = 32;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const openingTiming = { duration: 360, easing: 'cubic-bezier(.16, 1, .3, 1)' };
-  const closingTiming = { duration: 280, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'forwards' };
+  const closingTiming = { duration: 400, easing: 'ease-in-out', fill: 'forwards' };
   const pointers = new Map();
   let image, zoom = 1, x = 0, y = 0, pull = 0, moved = false;
   let opening, closing = false;
@@ -88,12 +88,17 @@
     const fade = scrim.animate([{ opacity: scrimOpacity }, { opacity: 0 }], closingTiming);
     const motions = [fade];
     if (image?.parentNode === stage) {
-      const { transform, opacity } = getComputedStyle(image);
+      const { transform } = getComputedStyle(image);
       opening?.cancel();
       motions.push(image.animate([
-        { transform, opacity },
-        { transform: titleTransform(), opacity: 0 },
+        { transform },
+        { transform: titleTransform() },
       ], closingTiming));
+      motions.push(image.animate([
+        { opacity: 1 },
+        { opacity: 1, offset: .75 },
+        { opacity: 0 },
+      ], { ...closingTiming, easing: 'linear' }));
     }
     Promise.all(motions.map(motion => motion.finished)).then(() => {
       dialog.close();
