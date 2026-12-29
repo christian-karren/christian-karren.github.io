@@ -343,11 +343,7 @@ void main() {
     const ctx = canvas.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const tau = Math.PI * 2;
-    const rippleDelay = .8;
-    const rippleDuration = 3.05;
-    const ripplePeriod = rippleDuration + 5.05;
     let width = 0, height = 0, x = 0, y = 0, duckWidth = 0;
-    let contactX = 0, contactY = 0;
     let frame = 0, time = 0, start = 0;
 
     function mist(x, y, w, h, alpha) {
@@ -361,31 +357,6 @@ void main() {
       ctx.fillStyle = gradient;
       ctx.fillRect(-1, -1, 2, 2);
       ctx.restore();
-    }
-
-    function ripple(age, radius) {
-      const progress = age / rippleDuration;
-      if (progress <= 0 || progress >= 1) return;
-      const rise = Math.min(progress / .21, 1);
-      const fade = Math.max((progress - .31) / .69, 0);
-      const opacity = rise ** 2 * (3 - 2 * rise) * (1 - fade) ** 2 * (1 + 2 * fade);
-      const rx = radius * (1 - (1 - progress) ** 2.5);
-      const ry = rx * .145;
-
-      ctx.beginPath();
-      ctx.ellipse(contactX, contactY, rx, ry, 0, 0, tau);
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = `rgba(110, 134, 162, ${opacity * .045})`;
-      ctx.stroke();
-      ctx.lineWidth = 1.65;
-      ctx.strokeStyle = `rgba(110, 134, 162, ${opacity * .145})`;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(contactX, contactY, rx, Math.max(.04, ry - .95), 0, 0, tau);
-      ctx.lineWidth = 1.25;
-      ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * .68})`;
-      ctx.stroke();
     }
 
     function render(t) {
@@ -412,11 +383,6 @@ void main() {
         mist(tx + duckWidth * .032, ty - duckWidth * .013,
           duckWidth * (.036 + phase * .05), duckWidth * .012, a * .62);
       }
-      if (t >= rippleDelay) {
-        const age = (t - rippleDelay) % ripplePeriod;
-        const radius = Math.min(duckWidth * .47, contactX - 16, width - contactX - 16);
-        if (radius > 0) ripple(age, radius);
-      }
     }
 
     function tick(now) {
@@ -432,8 +398,6 @@ void main() {
       x = anchor.offsetLeft - canvas.offsetLeft;
       y = anchor.offsetTop - canvas.offsetTop;
       duckWidth = duck.offsetWidth;
-      contactX = x - duckWidth * .08;
-      contactY = y - duck.offsetHeight * .009;
       if (ctx && width && height) {
         const dpr = Math.min(devicePixelRatio, 2);
         canvas.width = Math.round(width * dpr);
