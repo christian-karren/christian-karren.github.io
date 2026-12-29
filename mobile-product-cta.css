@@ -13,6 +13,9 @@
   transform: translateX(-50%);
 }
 
+.scene:target > .copy > h1 { align-self: end; translate: 0 25px; }
+.apple-carousel .talkbot-copy > h3 { align-self: end; translate: 0 17px; }
+
 .apple-carousel-item > .talkbot-scene { justify-content: flex-start; }
 .apple-carousel-item > .talkbot-scene img { flex: 1 1 auto; min-height: 0; }
 
