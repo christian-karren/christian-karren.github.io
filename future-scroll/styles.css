@@ -39,7 +39,7 @@ body { max-width: none; padding: 0; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.spotlight-wordmark[data-variant="hatched"] { width: min(246px, 64%); }
+.spotlight-wordmark[data-variant="hatched"]:not([data-size="wide"]) { width: min(246px, 64%); }
 .wordmark-label {
   display: block;
   color: var(--muted);
