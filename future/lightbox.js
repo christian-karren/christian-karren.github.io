@@ -26,7 +26,7 @@
   let activeRow, opening, closing = false;
   let documentLoad;
   let stopLoader;
-  let warmPoster, warmDeck;
+  let warmPoster, warmDeck, warmArticle;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -173,7 +173,6 @@
 
   function loadViewerMedia(view, src, filled = Promise.resolve()) {
     const loading = view === 'poster' ? loadPoster(src, filled) : loadDocument(view, src);
-    if (view === 'article') return;
     let timer;
     const stop = () => {
       if (stopLoader !== stop) return;
@@ -237,6 +236,12 @@
     };
   }
 
+  async function fetchArticle(url, signal) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error('Could not load the article');
+    return { html: await response.text(), url: response.url };
+  }
+
   function warmWritingMedia() {
     const writing = document.querySelector('#writing');
     if (!writing || !('IntersectionObserver' in window)) return;
@@ -244,6 +249,8 @@
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       if (dialog.open) return;
+      warmArticle = fetchArticle(writing.querySelector('[data-viewer-type="article"]').dataset.src)
+        .catch(() => undefined);
       const poster = warmPoster = createPoster(writing.querySelector('[data-viewer-type="poster"]').dataset.src);
       poster.decode().catch(() => {
         if (warmPoster === poster) warmPoster = undefined;
@@ -271,23 +278,24 @@
     if (view === 'article') {
       const controller = new AbortController();
       documentLoad = () => controller.abort();
-      status.textContent = 'Loading article…';
-      status.setAttribute('data-loading', '');
-      return fetch(url, { signal: controller.signal }).then(async response => {
-        if (!response.ok) throw new Error('Could not load the article');
+      const prepared = warmArticle;
+      warmArticle = undefined;
+      return Promise.resolve(prepared).then(async article => {
+        if (controller.signal.aborted) return;
+        const { html, url: articleUrl } = article || await fetchArticle(url, controller.signal);
+        if (controller.signal.aborted) return;
         const page = document.createElement('template');
-        page.innerHTML = await response.text();
+        page.innerHTML = html;
         const main = page.content.querySelector('.article-shell');
         if (!main?.querySelector('article.article-card')?.textContent.trim()) throw new Error('Article not found');
-        if (controller.signal.aborted) return;
         const frame = document.createElement('iframe');
         frame.title = heading.textContent;
         frame.setAttribute('sandbox', 'allow-same-origin');
         const base = document.createElement('base');
-        base.href = response.url;
+        base.href = articleUrl;
         const stylesheet = document.createElement('link');
         stylesheet.rel = 'stylesheet';
-        stylesheet.href = new URL('/styles.css', response.url).href;
+        stylesheet.href = new URL('/styles.css', articleUrl).href;
         frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
           ${base.outerHTML}${stylesheet.outerHTML}
@@ -305,10 +313,8 @@
         await frame.contentDocument.fonts.ready;
         if (controller.signal.aborted) return;
         status.textContent = '';
-        status.removeAttribute('data-loading');
       }).catch(() => {
         if (controller.signal.aborted) return;
-        status.removeAttribute('data-loading');
         status.textContent = 'The article could not be loaded.';
       });
     }
