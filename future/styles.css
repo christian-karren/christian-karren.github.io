@@ -339,6 +339,7 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
 .poster-lightbox {
   --poster-inset: max(72px, env(safe-area-inset-top), env(safe-area-inset-bottom));
   --poster-gutter: 32px;
+  --poster-width: min(calc(100vw - 2 * var(--poster-gutter)), calc((100dvh - 2 * var(--poster-inset)) * 1739 / 2610));
   position: fixed;
   z-index: 9999;
   inset: 0;
@@ -429,7 +430,7 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
 .poster-lightbox-stage img {
   position: relative;
   display: block;
-  width: min(calc(100vw - 2 * var(--poster-gutter)), calc((100dvh - 2 * var(--poster-inset)) * 1739 / 2610));
+  width: var(--poster-width);
   height: auto;
   border-radius: 12px;
   outline: 1px solid rgb(0 0 0 / .10);
@@ -486,6 +487,13 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
   transition: opacity 200ms ease-out;
 }
 .poster-lightbox-caption time { color: var(--secondary); font-size: 12px; font-weight: 400; }
+@media (width > 640px) {
+  .poster-lightbox-caption {
+    top: calc(50% + var(--poster-width) * 2610 / 1739 / 2);
+    bottom: 0;
+    align-content: center;
+  }
+}
 .poster-lightbox:is([data-zoomed], [data-pulling]) .poster-lightbox-caption,
 .poster-lightbox[data-pulling] .poster-lightbox-tools { opacity: 0; }
 .poster-lightbox-status {
