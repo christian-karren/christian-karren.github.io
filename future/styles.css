@@ -30,6 +30,8 @@ a:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2
 .social-icons a { display: grid; place-items: center; min-height: 24px; }
 .social-icons a:hover { filter: brightness(.45); }
 .social-icons img { display: block; }
+.social-icons--wordmark { gap: 14px; }
+.social-icons--wordmark img { width: 28px; height: 28px; }
 
 .future-wordmark {
   display: block;
@@ -534,6 +536,8 @@ body:has(> .poster-lightbox[open][data-screen-white]:not([data-pulling])) > :not
 @media (max-width: 540px) {
   .social-icons { gap: 8px; }
   .social-icons a { min-width: 18px; }
+  .social-icons--wordmark { gap: 5px; }
+  .social-icons--wordmark img { width: 20px; height: 20px; }
   .intro { align-items: flex-start; flex-direction: column; gap: 24px; }
   .intro h1 { font-size: 21px; }
   .ambassador { align-items: flex-start; }
