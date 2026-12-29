@@ -38,21 +38,19 @@ body { max-width: none; padding: 0; }
   display: block;
   width: 100%;
   height: auto;
-  font: 700 46px Inter, system-ui, sans-serif;
   stroke-linejoin: round;
 }
-.spotlight-wordmark-glint { opacity: .65; }
-.spotlight-wordmark:is(:active, .is-pressed) .spotlight-wordmark-face { transform: translateY(4px); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .spotlight-wordmark-face { transition: transform .28s cubic-bezier(.2, .8, .35, 1.25); }
-  .spotlight-wordmark:is(:active, .is-pressed) .spotlight-wordmark-face {
-    transition: transform .11s ease-out;
+  .wordmark-face-light { animation: wordmark-face-pulse 3s ease-in-out infinite; }
+  .wordmark-edge-light { animation: wordmark-edge-pulse 3s ease-in-out infinite; }
+  @keyframes wordmark-face-pulse {
+    0%, 100% { stop-color: #d3d3da; }
+    50% { stop-color: #fff; }
   }
-  .spotlight-wordmark-glint { animation: wordmark-pulse 3.2s ease-in-out infinite; }
-  @keyframes wordmark-pulse {
-    0%, 100% { opacity: .24; }
-    50% { opacity: 1; }
+  @keyframes wordmark-edge-pulse {
+    0%, 100% { stop-color: #73737e; }
+    50% { stop-color: #27272e; }
   }
 }
 
