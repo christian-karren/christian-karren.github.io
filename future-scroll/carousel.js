@@ -81,6 +81,7 @@ function mountCarousel(root) {
   const playButton = root.querySelector('.apple-carousel-play-button');
   const paths = playButton?.querySelectorAll('path');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileManual = root.hasAttribute('data-mobile-manual') ? matchMedia('(max-width: 768px)') : null;
   if (slides.length < 2 || (autoplay && (!playButton || slides.length !== tabs.length))) return;
 
   root.hidden = false;
@@ -105,6 +106,7 @@ function mountCarousel(root) {
   let scrollFrame = 0;
   let settleTimer;
   let writtenScrollLeft = NaN;
+  let width = viewport.clientWidth;
 
   function getSnapLeft(slide) {
     const start = getComputedStyle(slide).scrollSnapAlign === 'start';
@@ -158,7 +160,8 @@ function mountCarousel(root) {
 
   function syncPlayback() {
     if (!autoplay) return;
-    const playing = inView && (playback === 'playing' || (playback === 'auto' && !reducedMotion.matches));
+    const playing = inView && !mobileManual?.matches &&
+      (playback === 'playing' || (playback === 'auto' && !reducedMotion.matches));
     if (playing !== isPlaying) {
       isPlaying = playing;
       root.toggleAttribute('data-playing', playing);
@@ -204,7 +207,8 @@ function mountCarousel(root) {
   }
 
   function isOwnScroll() {
-    return scrollAnimation || Math.abs(viewport.scrollLeft - writtenScrollLeft) <= 1;
+    return (mobileManual && viewport.clientWidth !== width) ||
+      scrollAnimation || Math.abs(viewport.scrollLeft - writtenScrollLeft) <= 1;
   }
 
   function stopScrollAnimation() {
@@ -263,6 +267,7 @@ function mountCarousel(root) {
   }
 
   function pause() {
+    if (mobileManual?.matches) return;
     playback = 'paused';
     syncPlayback();
   }
@@ -353,13 +358,13 @@ function mountCarousel(root) {
     root.querySelector('[data-slot="apple-carousel-prev"]')?.addEventListener('click', () => move(-1));
     root.querySelector('[data-slot="apple-carousel-next"]')?.addEventListener('click', () => move(1));
   }
-  let width = viewport.clientWidth;
   new ResizeObserver(() => {
     if (width === viewport.clientWidth) return;
     width = viewport.clientWidth;
     stopScrollAnimation();
     writeScrollLeft(getSnapLeft(slides[index]));
   }).observe(viewport);
+  mobileManual?.addEventListener('change', syncPlayback);
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
       if (scrollAnimation) scrollToSlide(slides[index]);
