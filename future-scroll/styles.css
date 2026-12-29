@@ -10,9 +10,10 @@
 
 body { max-width: none; padding: 0; }
 
+:is(.brand-signature, .spotlight-wordmark) { width: min(246px, 64%); }
+
 .brand-signature {
   display: block;
-  width: min(246px, 64%);
   padding: 0;
   border: 0;
   background: transparent;
@@ -24,7 +25,6 @@ body { max-width: none; padding: 0; }
 
 .spotlight-wordmark {
   display: block;
-  width: min(676px, 100%);
   min-height: 44px;
   margin: 10px 0 0;
   padding: 0;
@@ -36,12 +36,30 @@ body { max-width: none; padding: 0; }
 .spotlight-wordmark:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
 .spotlight-wordmark svg { display: block; width: 100%; height: auto; }
 .wordmark-edge {
-  stroke: url(#wordmark-edge-light);
-  stroke-width: .56;
+  stroke: #111;
+  stroke-width: .72;
   stroke-linejoin: round;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
-.wordmark-light-core { stop-color: var(--wordmark-spot, #a1a1aa); }
+.wordmark-wall-edge { stroke-width: .66; }
+.wordmark-light-core {
+  stop-color: #111;
+  stop-color: color-mix(in srgb, var(--wordmark-spot, #111) 50%, #111);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-wall-edge { animation: wordmark-wall-pulse 3.1s ease-in-out infinite; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spotlight-wordmark:hover .wordmark-edge { stroke: url(#wordmark-edge-light); }
+  .spotlight-wordmark:hover .wordmark-wall-edge { animation: none; }
+}
+
+@keyframes wordmark-wall-pulse {
+  50% { stroke: #8a8a93; }
+}
 
 .site-shell {
   max-width: 1440px;
