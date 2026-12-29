@@ -8,17 +8,33 @@ body { isolation: isolate; }
   }
   body { background-color: transparent; }
 
+  .homepage body {
+    position: relative;
+    min-height: 100lvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   .backdrop {
+    position: absolute;
     top: 0;
     left: 0;
     right: 0;
+    bottom: -96px;
     width: auto;
-    height: 100lvh;
+    height: auto;
   }
 
-  .homepage body {
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  .backdrop::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: linear-gradient(to bottom, #a1b8f8 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
   }
 
   .glass-bar { top: env(safe-area-inset-top, 0px); }
