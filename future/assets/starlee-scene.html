@@ -20,20 +20,30 @@
         }
       </style>
     </template>
+    <template id="carousel-style">
+      <style>
+        @media (max-aspect-ratio: 3/4) and (max-height: 500px) {
+          .forest img { object-position: 50% 60%; }
+        }
+      </style>
+    </template>
   </head>
   <body>
     <iframe src="/starlee/" title="Starlee night sky"></iframe>
     <script>
       const scene = document.querySelector('iframe');
       const meteorStyle = document.querySelector('#meteor-style');
-      function slowMeteor() {
+      const carouselStyle = new URLSearchParams(location.search).get('layout') === 'carousel'
+        ? document.querySelector('#carousel-style') : null;
+      function applySceneStyles() {
         const doc = scene.contentDocument;
         if (doc?.querySelector('.streak') && !doc.getElementById('future-meteor')) {
           doc.head.append(doc.importNode(meteorStyle.content, true));
+          if (carouselStyle) doc.head.append(doc.importNode(carouselStyle.content, true));
         }
       }
-      scene.addEventListener('load', slowMeteor);
-      slowMeteor();
+      scene.addEventListener('load', applySceneStyles);
+      applySceneStyles();
     </script>
   </body>
 </html>
