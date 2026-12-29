@@ -3,6 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      if (!location.hash) {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        const root = document.documentElement;
+        const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+        if (reloading) root.style.cssText = 'position: fixed; inset: 0; overflow: hidden';
+        window.scrollTo(0, 0);
+        window.addEventListener('pageshow', event => {
+          if (reloading) root.removeAttribute('style');
+          if (!event.persisted && !location.hash) window.scrollTo(0, 0);
+        }, { once: true });
+      }
+    </script>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Christian Karren — design, software development, community building, and product management." />
     <title>Christian Karren</title>
