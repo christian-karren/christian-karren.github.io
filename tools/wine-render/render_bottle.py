@@ -15,16 +15,16 @@ parser.add_argument('--out', default='/tmp/lop/blender_out')
 parser.add_argument('--frames', type=int, default=60)
 parser.add_argument('--start-frame', type=int, default=0)
 parser.add_argument('--end-frame', type=int, default=-1)
-parser.add_argument('--samples', type=int, default=48)
-parser.add_argument('--res-x', type=int, default=540)
-parser.add_argument('--res-y', type=int, default=854)
+parser.add_argument('--samples', type=int, default=96)
+parser.add_argument('--res-x', type=int, default=960)
+parser.add_argument('--res-y', type=int, default=1520)
 parser.add_argument('--front-label', default='/tmp/lop/front_label.png')
 parser.add_argument('--front-metallic', default='/tmp/lop/front_metallic.png')
 parser.add_argument('--front-deboss', default='/tmp/lop/front_deboss.png')
 parser.add_argument('--back-label', default='/tmp/lop/back_label.png')
 parser.add_argument('--paper-normal', default='/tmp/lop/paper_normal.png')
 parser.add_argument('--room-env', default='/tmp/lop/room_env.png')
-parser.add_argument('--profile', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bottle_profile.json'))
+parser.add_argument('--store-photo', default='/tmp/lop/23-deo-bottle.jpg')
 parser.add_argument('--capsule-hex', default='70242c')
 args = parser.parse_args(argv)
 
@@ -37,13 +37,13 @@ scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
 scene.cycles.samples = args.samples
 scene.cycles.use_adaptive_sampling = True
-scene.cycles.adaptive_threshold = 0.005
+scene.cycles.adaptive_threshold = 0.006
 scene.cycles.use_denoising = False
-scene.cycles.max_bounces = 6
-scene.cycles.diffuse_bounces = 1
-scene.cycles.glossy_bounces = 3
-scene.cycles.transmission_bounces = 4
-scene.cycles.transparent_max_bounces = 4
+scene.cycles.max_bounces = 2
+scene.cycles.diffuse_bounces = 0
+scene.cycles.glossy_bounces = 2
+scene.cycles.transmission_bounces = 0
+scene.cycles.transparent_max_bounces = 2
 scene.cycles.sample_clamp_direct = 6.0
 scene.cycles.sample_clamp_indirect = 2.0
 scene.cycles.caustics_reflective = False
@@ -63,10 +63,14 @@ try:
     scene.view_settings.look = 'Medium Contrast'
 except Exception:
     pass
-scene.view_settings.exposure = -0.18
+scene.view_settings.exposure = 0.06
 
-# --- 2. Load pre-measured exact bottle silhouette ---
-with open(args.profile) as f:
+# --- 2. Load pre-measured exact bottle silhouette from bottle_profile.json ---
+_script_dir = os.path.dirname(os.path.abspath(__file__))
+_profile_path = os.path.join(_script_dir, 'bottle_profile.json')
+if not os.path.exists(_profile_path):
+    _profile_path = '/tmp/lop/bottle_profile.json'
+with open(_profile_path) as f:
     prof_data = json.load(f)
 
 y_top = prof_data['y_top']
@@ -303,28 +307,28 @@ def hex_to_linear_rgb(h):
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     return (s2l(r), s2l(g), s2l(b), 1.0)
 
-# A. Real Dark Antique-Olive Burgundy Glass (pure dark dielectric Fresnel + crisp organic room depth)
+# A. Near-Black Glossy Burgundy Glass (matches IMG_0130 & IMG_0131: near-black deep gloss, small crisp highlights)
 mat_glass = bpy.data.materials.new('BurgundyGlass')
 mat_glass.use_nodes = True
 nt = mat_glass.node_tree
 nt.nodes.clear()
 out = nt.nodes.new('ShaderNodeOutputMaterial')
 bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled')
-bsdf.inputs['Base Color'].default_value = (0.0025, 0.0045, 0.0018, 1.0)  # deep near-black antique olive Burgundy glass
+bsdf.inputs['Base Color'].default_value = (0.0020, 0.0032, 0.0014, 1.0)  # near-black deep Burgundy bottle glass
 bsdf.inputs['Metallic'].default_value = 0.0
-bsdf.inputs['Roughness'].default_value = 0.032  # crisp natural bottle glass reflecting the organic room
+bsdf.inputs['Roughness'].default_value = 0.022  # crisp glossy glass surface
 bsdf.inputs['IOR'].default_value = 1.52
-bsdf.inputs['Specular'].default_value = 0.62
-bsdf.inputs['Transmission'].default_value = 0.18  # subtle thin-neck antique olive glow
-bsdf.inputs['Coat Weight' if 'Coat Weight' in bsdf.inputs else 'Clearcoat'].default_value = 0.35
-bsdf.inputs['Coat Roughness' if 'Coat Roughness' in bsdf.inputs else 'Clearcoat Roughness'].default_value = 0.04
-# Subtle real glass surface micro-waviness (tiny hand-blown irregularity so reflections feel organic, not CAD)
+bsdf.inputs['Specular'].default_value = 0.65
+bsdf.inputs['Transmission'].default_value = 0.0  # opaque filled Pinot bottle -> crisp near-black gloss, zero transmission noise
+bsdf.inputs['Coat Weight' if 'Coat Weight' in bsdf.inputs else 'Clearcoat'].default_value = 0.65
+bsdf.inputs['Coat Roughness' if 'Coat Roughness' in bsdf.inputs else 'Clearcoat Roughness'].default_value = 0.012
+# Ultra-subtle glass surface waviness (almost mirror-smooth, zero smoky haze)
 noise_g = nt.nodes.new('ShaderNodeTexNoise')
-noise_g.inputs['Scale'].default_value = 18.0
-noise_g.inputs['Detail'].default_value = 2.0
+noise_g.inputs['Scale'].default_value = 10.0
+noise_g.inputs['Detail'].default_value = 1.5
 bump_g = nt.nodes.new('ShaderNodeBump')
-bump_g.inputs['Strength'].default_value = 0.015
-bump_g.inputs['Distance'].default_value = 0.0004
+bump_g.inputs['Strength'].default_value = 0.004
+bump_g.inputs['Distance'].default_value = 0.0002
 nt.links.new(noise_g.outputs['Fac'], bump_g.inputs['Height'])
 nt.links.new(bump_g.outputs['Normal'], bsdf.inputs['Normal'])
 nt.links.new(bsdf.outputs['BSDF'], out.inputs['Surface'])
@@ -338,7 +342,7 @@ bsdf_l.inputs['Base Color'].default_value = (0.012, 0.001, 0.002, 1.0)
 bsdf_l.inputs['Roughness'].default_value = 0.08
 liquid_obj.data.materials.append(mat_liq)
 
-# C. Duller Matte-Satin Burgundy Foil Capsule (matching Christian's real-life photo)
+# C. Smooth Satin Burgundy Foil Capsule (zero speckle, rich directional light & shadow around the curve)
 mat_cap = bpy.data.materials.new('BurgundyFoil')
 mat_cap.use_nodes = True
 ntc = mat_cap.node_tree
@@ -346,26 +350,9 @@ ntc.nodes.clear()
 out_c = ntc.nodes.new('ShaderNodeOutputMaterial')
 bsdf_c = ntc.nodes.new('ShaderNodeBsdfPrincipled')
 bsdf_c.inputs['Base Color'].default_value = hex_to_linear_rgb(args.capsule_hex)
-bsdf_c.inputs['Metallic'].default_value = 0.24
-bsdf_c.inputs['Specular'].default_value = 0.42
-# Subtle organic foil micro-roughness & micro-bump (satin tin/polylam foil)
-tex_coord_c = ntc.nodes.new('ShaderNodeTexCoord')
-noise_c = ntc.nodes.new('ShaderNodeTexNoise')
-noise_c.inputs['Scale'].default_value = 180.0
-noise_c.inputs['Detail'].default_value = 6.0
-ramp_c = ntc.nodes.new('ShaderNodeMapRange')
-ramp_c.inputs['From Min'].default_value = 0.3
-ramp_c.inputs['From Max'].default_value = 0.7
-ramp_c.inputs['To Min'].default_value = 0.30
-ramp_c.inputs['To Max'].default_value = 0.42
-bump_c = ntc.nodes.new('ShaderNodeBump')
-bump_c.inputs['Strength'].default_value = 0.004
-bump_c.inputs['Distance'].default_value = 0.0001
-ntc.links.new(tex_coord_c.outputs['Object'], noise_c.inputs['Vector'])
-ntc.links.new(noise_c.outputs['Fac'], ramp_c.inputs['Value'])
-ntc.links.new(ramp_c.outputs['Result'], bsdf_c.inputs['Roughness'])
-ntc.links.new(noise_c.outputs['Fac'], bump_c.inputs['Height'])
-ntc.links.new(bump_c.outputs['Normal'], bsdf_c.inputs['Normal'])
+bsdf_c.inputs['Metallic'].default_value = 0.28
+bsdf_c.inputs['Roughness'].default_value = 0.34
+bsdf_c.inputs['Specular'].default_value = 0.45
 ntc.links.new(bsdf_c.outputs['BSDF'], out_c.inputs['Surface'])
 capsule_obj.data.materials.append(mat_cap)
 
@@ -395,16 +382,16 @@ def make_label_material(name, color_path, metal_path=None, deboss_path=None):
     tex_col.extension = 'EXTEND'
     ntl.links.new(tex_col.outputs['Color'], bsdf_l.inputs['Base Color'])
 
-    # Fine horizontal-ribbed cotton paper normal map
+    # Wide, soft, irregular organic laid cotton paper normal map (1:1 full 1024px map — zero speckle, zero mechanical lines!)
     tc = ntl.nodes.new('ShaderNodeTexCoord')
     mp = ntl.nodes.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (4.5, 4.5, 1.0)
+    mp.inputs['Scale'].default_value = (1.0, 1.0, 1.0)
     tex_nrm = ntl.nodes.new('ShaderNodeTexImage')
     img_nrm = bpy.data.images.load(args.paper_normal)
     set_linear_cs(img_nrm)
     tex_nrm.image = img_nrm
     nrm_node = ntl.nodes.new('ShaderNodeNormalMap')
-    nrm_node.inputs['Strength'].default_value = 0.14
+    nrm_node.inputs['Strength'].default_value = 0.13
     ntl.links.new(tc.outputs['UV'], mp.inputs['Vector'])
     ntl.links.new(mp.outputs['Vector'], tex_nrm.inputs['Vector'])
     ntl.links.new(tex_nrm.outputs['Color'], nrm_node.inputs['Color'])
@@ -415,16 +402,15 @@ def make_label_material(name, color_path, metal_path=None, deboss_path=None):
         set_linear_cs(img_m)
         tex_m.image = img_m
         tex_m.extension = 'EXTEND'
-        # Metallic 0 on matte cotton paper -> 0.72 on pressed silver flag & letter outline
+        # Soft satin-metallic sheen on flag & outline (flat even soft silver-gray — no mirror dark-to-light gradient!)
         mr_metal = ntl.nodes.new('ShaderNodeMapRange')
         mr_metal.inputs['To Min'].default_value = 0.0
-        mr_metal.inputs['To Max'].default_value = 0.52
+        mr_metal.inputs['To Max'].default_value = 0.24
         ntl.links.new(tex_m.outputs['Color'], mr_metal.inputs['Value'])
         ntl.links.new(mr_metal.outputs['Result'], bsdf_l.inputs['Metallic'])
-        # Roughness 0.90 on matte cotton paper -> 0.36 on metallic silver foil
         mr_rough = ntl.nodes.new('ShaderNodeMapRange')
-        mr_rough.inputs['To Min'].default_value = 0.90
-        mr_rough.inputs['To Max'].default_value = 0.36
+        mr_rough.inputs['To Min'].default_value = 0.88
+        mr_rough.inputs['To Max'].default_value = 0.56
         ntl.links.new(tex_m.outputs['Color'], mr_rough.inputs['Value'])
         ntl.links.new(mr_rough.outputs['Result'], bsdf_l.inputs['Roughness'])
 
@@ -435,8 +421,8 @@ def make_label_material(name, color_path, metal_path=None, deboss_path=None):
         tex_d.image = img_d
         tex_d.extension = 'EXTEND'
         bump_d = ntl.nodes.new('ShaderNodeBump')
-        bump_d.inputs['Strength'].default_value = 0.38
-        bump_d.inputs['Distance'].default_value = 0.0006
+        bump_d.inputs['Strength'].default_value = 0.14
+        bump_d.inputs['Distance'].default_value = 0.0004
         ntl.links.new(tex_d.outputs['Color'], bump_d.inputs['Height'])
         ntl.links.new(nrm_node.outputs['Normal'], bump_d.inputs['Normal'])
         ntl.links.new(bump_d.outputs['Normal'], bsdf_l.inputs['Normal'])
@@ -471,7 +457,7 @@ wn = world.node_tree
 wn.nodes.clear()
 w_out = wn.nodes.new('ShaderNodeOutputWorld')
 w_bg = wn.nodes.new('ShaderNodeBackground')
-w_bg.inputs['Strength'].default_value = 0.78
+w_bg.inputs['Strength'].default_value = 1.65
 w_env = wn.nodes.new('ShaderNodeTexEnvironment')
 w_env.image = bpy.data.images.load(args.room_env)
 w_tc = wn.nodes.new('ShaderNodeTexCoord')
@@ -480,18 +466,17 @@ w_mp.inputs['Rotation'].default_value = (0.0, 0.0, math.radians(-10.0))
 wn.links.new(w_tc.outputs['Generated'], w_mp.inputs['Vector'])
 wn.links.new(w_mp.outputs['Vector'], w_env.inputs['Vector'])
 
-# True HDR dynamic-range expansion in World shader:
-# Keeps dark room walls/furniture rich & dark while boosting daylight window panes to realistic HDR luminance (~3.6x)
+# HDR catchlight expansion: dark room stays near-black (~0.02), small crisp highlights punch cleanly
 w_bw = wn.nodes.new('ShaderNodeRGBToBW')
 w_pow = wn.nodes.new('ShaderNodeMath')
 w_pow.operation = 'POWER'
-w_pow.inputs[1].default_value = 4.5
+w_pow.inputs[1].default_value = 3.2
 w_mul_hdr = wn.nodes.new('ShaderNodeMath')
 w_mul_hdr.operation = 'MULTIPLY'
-w_mul_hdr.inputs[1].default_value = 3.2
+w_mul_hdr.inputs[1].default_value = 3.5
 w_add_hdr = wn.nodes.new('ShaderNodeMath')
 w_add_hdr.operation = 'ADD'
-w_add_hdr.inputs[1].default_value = 0.85
+w_add_hdr.inputs[1].default_value = 0.90
 w_scale = wn.nodes.new('ShaderNodeVectorMath')
 w_scale.operation = 'SCALE'
 
@@ -503,13 +488,13 @@ wn.links.new(w_env.outputs['Color'], w_scale.inputs[0])
 wn.links.new(w_add_hdr.outputs['Value'], w_scale.inputs['Scale'])
 wn.links.new(w_scale.outputs['Vector'], w_bg.inputs['Color'])
 
-# Split World lighting via Light Path: full HDR room for Glossy reflections (glass, metallic flag, foil),
-# soft balanced ambient (0.42x) for Diffuse rays so the warm ivory paper & back label text NEVER blow out on the lit edge!
+# Split World via Light Path: near-black glossy room with crisp highlights for Glossy rays,
+# very low dark-room ambient (0.14) for Diffuse rays so directional side lighting sculpts real bright/shadow sides!
 w_lp = wn.nodes.new('ShaderNodeLightPath')
 w_bg_diff = wn.nodes.new('ShaderNodeBackground')
-w_bg_diff.inputs['Strength'].default_value = 0.42
+w_bg_diff.inputs['Color'].default_value = (0.14, 0.13, 0.115, 1.0)
+w_bg_diff.inputs['Strength'].default_value = 0.35
 w_mix = wn.nodes.new('ShaderNodeMixShader')
-wn.links.new(w_env.outputs['Color'], w_bg_diff.inputs['Color'])
 wn.links.new(w_lp.outputs['Is Glossy Ray'], w_mix.inputs['Fac'])
 wn.links.new(w_bg_diff.outputs['Background'], w_mix.inputs[1])
 wn.links.new(w_bg.outputs['Background'], w_mix.inputs[2])
@@ -534,12 +519,11 @@ def add_area_light(name, loc, target, energy, size_x, size_y, color=(1.0, 0.98, 
     lo.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
     return lo
 
-# Broad diffused right-front warm daylight window (sculpts light & shadow on curved ivory paper & burgundy foil without clipping)
-add_area_light('WindowKey', (1.15, -1.25, 0.35), (0, 0, -0.02), energy=8.5, size_x=1.4, size_y=2.0, color=(1.0, 0.96, 0.89), spread_deg=115, glossy=False)
-# Soft left room fill (keeps left side of warm ivory label & foil naturally modeled without flattening)
-add_area_light('RoomFill', (-1.45, -1.05, 0.15), (0, 0, -0.02), energy=4.5, size_x=1.8, size_y=2.0, color=(0.98, 0.95, 0.90), spread_deg=135, glossy=False)
-# Subtle edge-catching back-left rim bounce
-add_area_light('EdgeRim', (-0.95, 1.35, 0.25), (0, 0, 0.0), energy=5.0, size_x=1.1, size_y=1.9, color=(0.99, 0.96, 0.91), spread_deg=105, glossy=False)
+# #2 (First Blender)'s exact lighting direction: bright warm daylight key on RIGHT-FRONT,
+# softer shadowed fill on LEFT-FRONT, tuned so warm ivory paper never clips to pure white!
+add_area_light('WindowKey', (1.15, -1.25, 0.35), (0, 0, -0.02), energy=15.5, size_x=1.25, size_y=1.9, color=(1.0, 0.96, 0.89), spread_deg=105, glossy=False)
+add_area_light('RoomFill', (-1.45, -1.05, 0.15), (0, 0, -0.02), energy=3.8, size_x=1.7, size_y=2.0, color=(0.98, 0.95, 0.90), spread_deg=135, glossy=False)
+add_area_light('EdgeRim', (-0.95, 1.35, 0.25), (0, 0, 0.0), energy=3.5, size_x=1.1, size_y=1.9, color=(0.99, 0.96, 0.91), spread_deg=105, glossy=False)
 
 # --- 8. Telephoto Product Camera (85mm, zero wide-angle distortion) ---
 cam_data = bpy.data.cameras.new('BottleCam')
