@@ -9,11 +9,20 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" />
     <link rel="stylesheet" href="../future/styles.css?v=6" />
-    <link rel="stylesheet" href="styles.css?v=19" />
+    <link rel="stylesheet" href="styles.css?v=24" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
     <script src="brand.js?v=8" defer></script>
     <script src="wordmark.js?v=4" type="module"></script>
     <script src="scroll.js?v=3" defer></script>
     <script src="carousel.js?v=3" type="module"></script>
+    <script src="wine-bottle.js?v=4" type="module"></script>
   </head>
   <body>
     <main>
@@ -170,6 +179,31 @@
                       <path d="m9 5 7 7-7 7" />
                     </svg>
                   </button>
+                </div>
+              </section>
+              <section class="showcase wine-showcase" id="wine" aria-labelledby="wine-title">
+                <h2 id="wine-title">[Land of Promise]</h2>
+                <div class="wine-stage" data-wine-stage>
+                  <div class="wine-canvas-wrap" tabindex="0" role="application" aria-label="Interactive 3D bottle of Land of Promise 2023 Deo Favente Pinot Noir. Drag left or right, or use arrow keys, to spin.">
+                    <svg class="wine-loader" width="32" height="32" fill="#111111" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="status" aria-label="Loading">
+                      <rect class="spinner_9y7u" x="1" y="1" rx="2" width="10" height="10" />
+                      <rect class="spinner_9y7u spinner_DF2s" x="1" y="1" rx="2" width="10" height="10" />
+                      <rect class="spinner_9y7u spinner_q27e" x="1" y="1" rx="2" width="10" height="10" />
+                    </svg>
+                    <span class="wine-hint" aria-hidden="true">Drag to spin</span>
+                  </div>
+                  <div class="wine-bar">
+                    <div class="wine-meta">
+                      <p class="wine-eyebrow">Land of Promise · 2023</p>
+                      <h3 class="wine-name">Deo Favente</h3>
+                      <p class="wine-details">Sonoma Coast Pinot Noir · Terra de Promissio</p>
+                    </div>
+                    <div class="wine-views" role="group" aria-label="Bottle angle">
+                      <button type="button" class="wine-view-btn" data-wine-view="front" aria-pressed="true">Front</button>
+                      <button type="button" class="wine-view-btn" data-wine-view="side" aria-pressed="false">Side</button>
+                      <button type="button" class="wine-view-btn" data-wine-view="back" aria-pressed="false">Back</button>
+                    </div>
+                  </div>
                 </div>
               </section>
             </div>
