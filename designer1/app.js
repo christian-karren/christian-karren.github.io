@@ -52,3 +52,35 @@ tabs.forEach((tab, i) => {
 desktop.addEventListener('change', () => showProduct(selected));
 showProduct(selected);
 gallery.setAttribute('data-enhanced', '');
+
+const sectionLinks = Array.from(document.querySelectorAll('.section-nav a'));
+const sections = sectionLinks.map(link => document.getElementById(link.hash.slice(1)));
+let sectionObserver;
+let writingObserver;
+
+function observeSections() {
+  sectionObserver?.disconnect();
+  writingObserver?.disconnect();
+  const readingLine = Math.min(120, Math.round(innerHeight * .25));
+  const writing = sections.at(-1);
+  function updateSection() {
+    const writingInView = scrollY > 0 && writing.getBoundingClientRect().bottom <= innerHeight;
+    const atReadingLine = sections.findLast(section => section.getBoundingClientRect().top <= readingLine);
+    const active = writingInView ? writing : atReadingLine ?? sections[0];
+    sectionLinks.forEach((link, index) => {
+      if (sections[index] === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  sectionObserver = new IntersectionObserver(updateSection, {
+    rootMargin: `-${readingLine}px 0px -${innerHeight - readingLine - 1}px`,
+  });
+  sections.forEach(section => sectionObserver.observe(section));
+  writingObserver = new IntersectionObserver(updateSection, { threshold: 1 });
+  writingObserver.observe(writing);
+  updateSection();
+}
+
+observeSections();
+window.addEventListener('resize', observeSections);
