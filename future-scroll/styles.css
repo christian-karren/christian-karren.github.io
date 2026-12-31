@@ -427,6 +427,7 @@ path.wordmark-wall-edge {
   backdrop-filter: blur(10px);
   pointer-events: auto;
 }
+.wine-views[hidden], .wine-hint[hidden] { display: none; }
 
 .wine-view-btn {
   padding: 8px 14px;
