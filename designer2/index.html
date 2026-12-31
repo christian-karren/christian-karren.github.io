@@ -120,6 +120,34 @@
         <div class="product-stage-shell" data-product-stage data-active-product="starlee">
           <div class="stage-atmosphere" aria-hidden="true"></div>
 
+          <div class="studio-dock" data-studio-dock aria-label="Product switcher">
+            <div class="studio-dock-tabs" role="tablist" aria-label="Products" data-dock-tablist>
+              <span class="studio-dock-indicator" aria-hidden="true" data-dock-indicator></span>
+              <button type="button" class="studio-dock-tab" id="dock-tab-starlee" role="tab" aria-controls="product-starlee" aria-selected="true" data-target-index="0">
+                <span class="dock-num" aria-hidden="true">01</span>Starlee
+              </button>
+              <button type="button" class="studio-dock-tab" id="dock-tab-ghostwriter" role="tab" aria-controls="product-ghostwriter" aria-selected="false" tabindex="-1" data-target-index="1">
+                <span class="dock-num" aria-hidden="true">02</span>Ghostwriter
+              </button>
+              <button type="button" class="studio-dock-tab" id="dock-tab-talkbot" role="tab" aria-controls="product-talkbot" aria-selected="false" tabindex="-1" data-target-index="2">
+                <span class="dock-num" aria-hidden="true">03</span>Talkbot
+              </button>
+            </div>
+            <span class="studio-dock-divider" aria-hidden="true"></span>
+            <div class="studio-dock-arrows" role="group" aria-label="Previous and next product">
+              <button type="button" class="studio-dock-arrow" data-stage-prev aria-label="Previous product">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12.5 5 7.5 10l5 5" />
+                </svg>
+              </button>
+              <button type="button" class="studio-dock-arrow" data-stage-next aria-label="Next product">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.5 5 12.5 10l-5 5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
           <div class="stage-viewport" data-stage-viewport>
             <ul class="stage-track" data-stage-track role="list">
               <li class="stage-slide" data-slide-index="0" data-product-key="starlee" id="product-starlee" role="tabpanel" aria-labelledby="dock-tab-starlee" data-active>
@@ -153,34 +181,6 @@
                 </div>
               </li>
             </ul>
-          </div>
-
-          <div class="studio-dock" data-studio-dock aria-label="Product switcher">
-            <div class="studio-dock-tabs" role="tablist" aria-label="Products" data-dock-tablist>
-              <span class="studio-dock-indicator" aria-hidden="true" data-dock-indicator></span>
-              <button type="button" class="studio-dock-tab" id="dock-tab-starlee" role="tab" aria-controls="product-starlee" aria-selected="true" data-target-index="0">
-                <span class="dock-num" aria-hidden="true">01</span>Starlee
-              </button>
-              <button type="button" class="studio-dock-tab" id="dock-tab-ghostwriter" role="tab" aria-controls="product-ghostwriter" aria-selected="false" tabindex="-1" data-target-index="1">
-                <span class="dock-num" aria-hidden="true">02</span>Ghostwriter
-              </button>
-              <button type="button" class="studio-dock-tab" id="dock-tab-talkbot" role="tab" aria-controls="product-talkbot" aria-selected="false" tabindex="-1" data-target-index="2">
-                <span class="dock-num" aria-hidden="true">03</span>Talkbot
-              </button>
-            </div>
-            <span class="studio-dock-divider" aria-hidden="true"></span>
-            <div class="studio-dock-arrows" role="group" aria-label="Previous and next product">
-              <button type="button" class="studio-dock-arrow" data-stage-prev aria-label="Previous product">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12.5 5 7.5 10l5 5" />
-                </svg>
-              </button>
-              <button type="button" class="studio-dock-arrow" data-stage-next aria-label="Next product">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7.5 5 12.5 10l-5 5" />
-                </svg>
-              </button>
-            </div>
           </div>
         </div>
       </section>

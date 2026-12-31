@@ -400,6 +400,8 @@ button:focus-visible {
 .product-stage-shell {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
 }
 
 .stage-atmosphere {
@@ -426,6 +428,7 @@ button:focus-visible {
 
 .stage-viewport {
   position: relative;
+  order: 1;
   padding: 10px;
   border-radius: 34px;
   background: rgba(255, 255, 255, 0.86);
@@ -622,6 +625,7 @@ button:focus-visible {
 /* ── Desktop Tactile Studio Dock (Rauno #700 + Steve Schoger #760) ──────── */
 
 .studio-dock {
+  order: 2;
   margin: 18px auto 0;
   width: fit-content;
   display: flex;
