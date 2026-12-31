@@ -57,7 +57,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .talkbot-shimmer > span > span {
-    animation: talkbot-shimmer 1350ms cubic-bezier(.42, 0, .58, 1) infinite;
+    animation: talkbot-shimmer 10000ms cubic-bezier(.42, 0, .58, 1) infinite;
   }
 
   .talkbot-shimmer > span > span:nth-child(2) { animation-delay: 143ms; }
@@ -68,8 +68,8 @@
   .talkbot-shimmer > span > span:nth-child(7) { animation-delay: 857ms; }
 
   @keyframes talkbot-shimmer {
-    0%, 74.074%, 100% { color: inherit; }
-    37.037% { color: #fff; }
+    0%, 10%, 100% { color: inherit; }
+    5% { color: #fff; }
   }
 }
 
