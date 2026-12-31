@@ -55,6 +55,24 @@
 
 .apple-carousel-item > .ghostwriter-scene { pointer-events: none; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .talkbot-shimmer > span > span {
+    animation: talkbot-shimmer 1350ms cubic-bezier(.42, 0, .58, 1) infinite;
+  }
+
+  .talkbot-shimmer > span > span:nth-child(2) { animation-delay: 143ms; }
+  .talkbot-shimmer > span > span:nth-child(3) { animation-delay: 286ms; }
+  .talkbot-shimmer > span > span:nth-child(4) { animation-delay: 429ms; }
+  .talkbot-shimmer > span > span:nth-child(5) { animation-delay: 571ms; }
+  .talkbot-shimmer > span > span:nth-child(6) { animation-delay: 714ms; }
+  .talkbot-shimmer > span > span:nth-child(7) { animation-delay: 857ms; }
+
+  @keyframes talkbot-shimmer {
+    0%, 74.074%, 100% { color: inherit; }
+    37.037% { color: #fff; }
+  }
+}
+
 .apple-carousel .talkbot-copy [id^="talkbot-requirements-"] {
   margin-top: .85em;
   color: #e2eaff;
