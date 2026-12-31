@@ -137,7 +137,6 @@ a { color: inherit; text-decoration: none; }
 .product-track { display: grid; gap: 12px; }
 .product-panel {
   min-width: 0;
-  min-height: 330px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
 }
@@ -285,6 +284,8 @@ a { color: inherit; text-decoration: none; }
     transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
   }
   .product-index button[aria-selected="true"] { border-bottom-color: #111; color: #111; }
+  .product-track { grid-template-columns: minmax(0, 1fr); }
+  .product-panel { width: 100%; }
   .product-gallery[data-enhanced] .product-panel {
     grid-area: 1 / 1;
     opacity: 0;
@@ -329,7 +330,7 @@ a { color: inherit; text-decoration: none; }
   .product-track { display: flex; }
   .product-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .swipe-note { display: block; color: var(--secondary); font-size: 12px; }
-  .product-panel { flex: 0 0 calc(100% - 30px); min-height: 0; height: 448px; aspect-ratio: auto; }
+  .product-panel { flex: 0 0 calc(100% - 30px); height: 448px; aspect-ratio: auto; }
   .event, .product-panel { scroll-snap-align: start; scroll-snap-stop: always; }
   .product-panel > .talkbot-scene {
     display: flex;
