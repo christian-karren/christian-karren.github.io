@@ -564,7 +564,7 @@ function initSheetReader() {
 
   // Poster keyboard pan & zoom when zoomed in
   dialog.addEventListener('keydown', (e) => {
-    if (!dialog.open || !posterImg || posterStage.hidden) return;
+    if (!dialog.open || !posterImg || posterStage.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '+' || e.key === '=') {
       e.preventDefault();
       stepPosterZoom(true);
