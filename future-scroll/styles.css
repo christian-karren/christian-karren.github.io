@@ -348,6 +348,15 @@ path.wordmark-wall-edge {
   pointer-events: none;
 }
 .wine-loader[hidden] { display: none; }
+.wine-error {
+  position: absolute;
+  inset: 50% 24px auto;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(17, 17, 17, 0.58);
+}
 .wine-loader .spinner_9y7u { animation: spinner_fUkk 2.4s linear infinite; animation-delay: -2.4s; }
 .wine-loader .spinner_DF2s { animation-delay: -1.6s; }
 .wine-loader .spinner_q27e { animation-delay: -.8s; }

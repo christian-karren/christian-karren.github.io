@@ -91,13 +91,35 @@ function initWineBottle(container) {
   const loaderEl = container.querySelector('.wine-loader');
   const hintEl = container.querySelector('.wine-hint');
   const viewButtons = [...container.querySelectorAll('[data-wine-view]')];
+  const viewsEl = container.querySelector('.wine-views');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-  });
+  function showUnavailable(message) {
+    if (loaderEl) loaderEl.setAttribute('hidden', '');
+    if (hintEl) hintEl.setAttribute('hidden', '');
+    if (viewsEl) viewsEl.setAttribute('hidden', '');
+    for (const btn of viewButtons) btn.disabled = true;
+    if (!canvasWrap.querySelector('.wine-error')) {
+      const msg = document.createElement('p');
+      msg.className = 'wine-error';
+      msg.setAttribute('role', 'status');
+      msg.textContent = message;
+      canvasWrap.appendChild(msg);
+    }
+  }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+  } catch (err) {
+    console.error('WebGL unavailable for 3D bottle:', err);
+    showUnavailable('3D preview unavailable in this browser.');
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -239,6 +261,7 @@ function initWineBottle(container) {
     undefined,
     (err) => {
       console.error('Failed to load 3D bottle:', err);
+      showUnavailable('Unable to load 3D bottle.');
     }
   );
 
