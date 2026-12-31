@@ -16,6 +16,7 @@ function initWineBottle(stageEl) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const canvas = document.createElement('canvas');
+  canvas.className = 'wine-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   canvasWrap.prepend(canvas);
   const ctx = canvas.getContext('2d');
@@ -155,12 +156,12 @@ function initWineBottle(stageEl) {
   }
 
   function closestLoadedFrame(idx) {
-    if (frames[idx]) return frames[idx];
+    if (frames[idx]) return { img: frames[idx], actualIdx: idx };
     for (let offset = 1; offset < frameCount; offset++) {
       const fwd = (idx + offset) % frameCount;
-      if (frames[fwd]) return frames[fwd];
+      if (frames[fwd]) return { img: frames[fwd], actualIdx: fwd };
       const bwd = (idx - offset + frameCount) % frameCount;
-      if (frames[bwd]) return frames[bwd];
+      if (frames[bwd]) return { img: frames[bwd], actualIdx: bwd };
     }
     return null;
   }
@@ -183,12 +184,13 @@ function initWineBottle(stageEl) {
     if (!frontReady) return;
     const norm = normAngle(rotY);
     const idx = Math.round((norm / TWO_PI) * frameCount) % frameCount;
-    const img = closestLoadedFrame(idx);
-    if (!img) return;
+    const match = closestLoadedFrame(idx);
+    if (!match) return;
+    const { img, actualIdx } = match;
 
     const compact = viewW < 640;
     const floatPx = reducedMotion ? 0 : Math.sin(floatPhase) * (compact ? 4.5 : 6.0);
-    const key = `${idx}:${Math.round(floatPx * 2)}:${viewW}x${viewH}`;
+    const key = `${actualIdx}:${Math.round(floatPx * 2)}:${viewW}x${viewH}`;
     if (!force && key === lastDrawnKey) return;
     lastDrawnKey = key;
 
