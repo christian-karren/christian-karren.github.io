@@ -4,67 +4,96 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const stage = document.querySelector('[data-wine-stage]');
 if (stage) initWineBottle(stage);
 
+function createSoftboxTexture(peak = 1.0, tint = '#f7f3eb') {
+  const w = 128;
+  const h = 256;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const col = new THREE.Color(tint);
+  for (let y = 0; y < h; y++) {
+    const ny = (y / (h - 1)) * 2 - 1;
+    const fy = Math.pow(Math.max(0, Math.cos(ny * Math.PI * 0.5)), 1.35);
+    for (let x = 0; x < w; x++) {
+      const nx = (x / (w - 1)) * 2 - 1;
+      const fx = Math.exp(-nx * nx * 3.4) * Math.max(0, 1 - Math.abs(nx));
+      const a = Math.min(1, fx * fy * peak);
+      const idx = (y * w + x) * 4;
+      img.data[idx] = Math.round(col.r * 255 * a);
+      img.data[idx + 1] = Math.round(col.g * 255 * a);
+      img.data[idx + 2] = Math.round(col.b * 255 * a);
+      img.data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createStudioEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b0c0e);
+  envScene.background = new THREE.Color(0x161513);
 
-  // Dark commercial wine-studio surround so Burgundy glass stays deep liquid-black
+  // Muted dark-room surround so Burgundy glass reads like a real bottle in soft daylight
   const domeGeo = new THREE.SphereGeometry(12, 32, 16);
-  const domeMat = new THREE.MeshBasicMaterial({ color: 0x0d0e11, side: THREE.BackSide });
+  const domeMat = new THREE.MeshBasicMaterial({ color: 0x181715, side: THREE.BackSide });
   envScene.add(new THREE.Mesh(domeGeo, domeMat));
 
-  // Primary left vertical studio softbox (creates the signature wine-photo specular streak)
-  const keyBox = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.35, 10.5),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 4.15, 4.05) })
-  );
-  keyBox.position.set(-4.3, 0.5, 3.8);
+  // One broad, soft-feathered daylight window reflection on the left (no hard white stripes)
+  const keyTex = createSoftboxTexture(1.0, '#f4efe6');
+  const keyGeo = new THREE.PlaneGeometry(3.8, 12.0);
+  const keyMat = new THREE.MeshBasicMaterial({
+    map: keyTex,
+    color: new THREE.Color(1.65, 1.62, 1.56),
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const keyBox = new THREE.Mesh(keyGeo, keyMat);
+  keyBox.position.set(-4.4, 0.3, 3.8);
   keyBox.lookAt(0, 0, 0);
   envScene.add(keyBox);
 
-  // Secondary narrow right rim strip-light (sculpts the right obsidian glass edge)
-  const rimBox = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.65, 9.5),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.0, 3.1) })
-  );
-  rimBox.position.set(4.8, 0.3, 1.5);
-  rimBox.lookAt(0, 0, 0);
-  envScene.add(rimBox);
+  // Very subtle warm ambient bounce on the right so the glass contour stays grounded
+  const fillTex = createSoftboxTexture(0.9, '#e8e2d6');
+  const fillGeo = new THREE.PlaneGeometry(3.8, 9.0);
+  const fillMat = new THREE.MeshBasicMaterial({
+    map: fillTex,
+    color: new THREE.Color(0.38, 0.37, 0.35),
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const fillBox = new THREE.Mesh(fillGeo, fillMat);
+  fillBox.position.set(5.2, 0.2, 1.8);
+  fillBox.lookAt(0, 0, 0);
+  envScene.add(fillBox);
 
-  // Back-left kicker strip so the glass stays sculpted through a full 360 deg spin
-  const backBox = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.1, 9.0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 2.75, 2.7) })
-  );
-  backBox.position.set(-3.4, 0.5, -4.4);
-  backBox.lookAt(0, 0, 0);
-  envScene.add(backBox);
-
-  // Subtle warm top bounce for the crimson capsule crown
-  const topCard = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.0, 4.0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 1.0, 0.96) })
-  );
-  topCard.position.set(-1.2, 6.4, 1.6);
+  // Soft warm ceiling & table bounce for natural depth around the capsule and heel
+  const topGeo = new THREE.PlaneGeometry(5.5, 5.5);
+  const topMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.42, 0.40, 0.37) });
+  const topCard = new THREE.Mesh(topGeo, topMat);
+  topCard.position.set(-1.0, 6.5, 1.5);
   topCard.lookAt(0, 0, 0);
   envScene.add(topCard);
 
-  // Warm floor bounce so the glass heel catches a subtle studio glow
-  const floorCard = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.0, 8.0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 0.30, 0.28) })
-  );
+  const floorGeo = new THREE.PlaneGeometry(8.0, 8.0);
+  const floorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.20, 0.18) });
+  const floorCard = new THREE.Mesh(floorGeo, floorMat);
   floorCard.position.set(0, -5.5, 0);
   floorCard.lookAt(0, 0, 0);
   envScene.add(floorCard);
 
-  const envRT = pmrem.fromScene(envScene, 0.028);
+  const envRT = pmrem.fromScene(envScene, 0.055);
   pmrem.dispose();
-  domeGeo.dispose();
-  domeMat.dispose();
+  for (const d of [domeGeo, domeMat, keyTex, keyGeo, keyMat, fillTex, fillGeo, fillMat, topGeo, topMat, floorGeo, floorMat]) {
+    d.dispose();
+  }
   return envRT.texture;
 }
 
@@ -122,8 +151,8 @@ function initWineBottle(container) {
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.domElement.className = 'wine-canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
   canvasWrap.appendChild(renderer.domElement);
@@ -135,20 +164,20 @@ function initWineBottle(container) {
   camera.position.set(0, 0.005, 0.74);
   camera.lookAt(0, 0, 0);
 
-  // Balanced studio lights so matte cotton labels stay crisp and legible
-  const hemi = new THREE.HemisphereLight(0xfffdf8, 0xd8d3c8, 0.62);
+  // Soft natural daylight so warm textured cotton labels read bright & true without glossy glass glare
+  const hemi = new THREE.HemisphereLight(0xfffdf7, 0xe8e0d4, 1.85);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfffbf2, 0.88);
-  keyLight.position.set(-1.1, 1.4, 2.0);
+  const keyLight = new THREE.DirectionalLight(0xfff9f0, 0.36);
+  keyLight.position.set(-1.6, 1.5, 2.4);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xf3f5fa, 0.36);
-  fillLight.position.set(1.4, 0.6, 1.4);
+  const fillLight = new THREE.DirectionalLight(0xf6f3ec, 0.14);
+  fillLight.position.set(1.8, 0.6, 1.6);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xfff5e8, 0.45);
-  rimLight.position.set(0.5, 1.1, -1.6);
+  const rimLight = new THREE.DirectionalLight(0xfff6ea, 0.14);
+  rimLight.position.set(0.4, 1.0, -1.8);
   scene.add(rimLight);
 
   // Floating bottle hierarchy
@@ -205,7 +234,7 @@ function initWineBottle(container) {
   // Load 2023 Deo Favente GLB
   const gltfLoader = new GLTFLoader();
   gltfLoader.load(
-    'assets/deo-favente-2023.glb?v=3',
+    'assets/deo-favente-2023.glb?v=4',
     (gltf) => {
       const root = gltf.scene;
       const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -216,23 +245,23 @@ function initWineBottle(container) {
 
         if (name === 'BurgundyGlass' || obj.name === 'BottleGlass') {
           obj.material = new THREE.MeshPhysicalMaterial({
-            color: new THREE.Color(0x030604),
-            roughness: 0.05,
+            color: new THREE.Color(0x090d07),
+            roughness: 0.15,
             metalness: 0.0,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.03,
-            ior: 1.52,
-            reflectivity: 0.96,
-            envMapIntensity: 1.55,
+            clearcoat: 0.26,
+            clearcoatRoughness: 0.22,
+            ior: 1.5,
+            reflectivity: 0.42,
+            envMapIntensity: 0.78,
           });
         } else if (name === 'CrimsonCapsule' || obj.name === 'FoilCapsule') {
           obj.material = new THREE.MeshPhysicalMaterial({
-            color: new THREE.Color(0x841115),
-            metalness: 0.24,
-            roughness: 0.34,
-            clearcoat: 0.16,
-            clearcoatRoughness: 0.42,
-            envMapIntensity: 0.92,
+            color: new THREE.Color(0x882b33),
+            metalness: 0.14,
+            roughness: 0.48,
+            clearcoat: 0.05,
+            clearcoatRoughness: 0.5,
+            envMapIntensity: 0.65,
           });
         } else if (obj.material) {
           if (obj.material.map) {
@@ -244,11 +273,11 @@ function initWineBottle(container) {
             obj.material.normalMap.wrapT = THREE.RepeatWrapping;
             obj.material.normalMap.repeat.set(6, 5);
             obj.material.normalMap.anisotropy = maxAniso;
-            obj.material.normalScale.set(0.28, 0.28);
+            obj.material.normalScale.set(0.38, 0.38);
           }
-          obj.material.roughness = 0.92;
+          obj.material.roughness = 0.96;
           obj.material.metalness = 0.0;
-          obj.material.envMapIntensity = 0.18;
+          obj.material.envMapIntensity = 0.0;
         }
       });
 
