@@ -562,6 +562,46 @@ function initSheetReader() {
   posterStage.addEventListener('pointerup', endDrag);
   posterStage.addEventListener('pointercancel', endDrag);
 
+  // Poster keyboard pan & zoom when zoomed in
+  dialog.addEventListener('keydown', (e) => {
+    if (!dialog.open || !posterImg || posterStage.hidden) return;
+    if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      stepPosterZoom(true);
+      return;
+    }
+    if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      stepPosterZoom(false);
+      return;
+    }
+    if (zoom <= 1) return;
+    const step = e.shiftKey ? 120 : 48;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      panX += step;
+      updatePosterTransform();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      panX -= step;
+      updatePosterTransform();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      panY += step;
+      updatePosterTransform();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      panY -= step;
+      updatePosterTransform();
+    } else if (e.key === '0' || e.key === 'Home') {
+      e.preventDefault();
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      updatePosterTransform();
+    }
+  });
+
   triggers.forEach((btn) => {
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.addEventListener('click', () => openSheet(btn));
