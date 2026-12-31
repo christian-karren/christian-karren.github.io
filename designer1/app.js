@@ -55,32 +55,51 @@ gallery.setAttribute('data-enhanced', '');
 
 const sectionLinks = Array.from(document.querySelectorAll('.section-nav a'));
 const sections = sectionLinks.map(link => document.getElementById(link.hash.slice(1)));
+const writing = sections.at(-1);
 let sectionObserver;
-let writingObserver;
+let atPageEnd = false;
+let endAnchor;
+
+const getReadingLine = () => Math.min(120, Math.round(innerHeight * .25));
+const isAtPageEnd = () => scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+
+function updateSection() {
+  atPageEnd = isAtPageEnd();
+  if (!atPageEnd) endAnchor = null;
+  const readingLine = getReadingLine();
+  const atReadingLine = sections.findLast(section => section.getBoundingClientRect().top <= readingLine) ?? sections[0];
+  const active = atPageEnd && atReadingLine !== writing ? (endAnchor ?? writing) : atReadingLine;
+  sectionLinks.forEach((link, index) => {
+    if (sections[index] === active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function updateFromAnchor() {
+  endAnchor = sections.find(section => `#${section.id}` === location.hash);
+  updateSection();
+}
 
 function observeSections() {
   sectionObserver?.disconnect();
-  writingObserver?.disconnect();
-  const readingLine = Math.min(120, Math.round(innerHeight * .25));
-  const writing = sections.at(-1);
-  function updateSection() {
-    const writingInView = scrollY > 0 && writing.getBoundingClientRect().bottom <= innerHeight;
-    const atReadingLine = sections.findLast(section => section.getBoundingClientRect().top <= readingLine);
-    const active = writingInView ? writing : atReadingLine ?? sections[0];
-    sectionLinks.forEach((link, index) => {
-      if (sections[index] === active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
-
+  const readingLine = getReadingLine();
   sectionObserver = new IntersectionObserver(updateSection, {
     rootMargin: `-${readingLine}px 0px -${innerHeight - readingLine - 1}px`,
   });
   sections.forEach(section => sectionObserver.observe(section));
-  writingObserver = new IntersectionObserver(updateSection, { threshold: 1 });
-  writingObserver.observe(writing);
   updateSection();
 }
 
 observeSections();
+window.addEventListener('scroll', () => {
+  if (isAtPageEnd() !== atPageEnd) updateSection();
+}, { passive: true });
+window.addEventListener('hashchange', updateFromAnchor);
+window.addEventListener('pageshow', updateFromAnchor);
+sectionLinks.forEach(link => link.addEventListener('click', event => {
+  if (link.hash === location.hash && !event.defaultPrevented && !event.button
+    && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    requestAnimationFrame(updateFromAnchor);
+  }
+}));
 window.addEventListener('resize', observeSections);
