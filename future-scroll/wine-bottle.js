@@ -358,7 +358,8 @@ function initWineBottle(container) {
     dragging = false;
     activePointerId = null;
     canvasWrap.classList.remove('is-dragging');
-    velY = THREE.MathUtils.clamp(velY, -14, 14);
+    const idleMs = performance.now() - lastMoveTime;
+    velY = idleMs > 80 ? 0 : THREE.MathUtils.clamp(velY, -14, 14);
     holdUntil = performance.now() + 900;
   }
 
