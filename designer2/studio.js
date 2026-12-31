@@ -272,6 +272,7 @@ function initSheetReader() {
         if (!shell) throw new Error('Missing article content');
 
         const frame = document.createElement('iframe');
+        frame.className = 'sheet-article-frame';
         frame.title = titleEl.textContent || 'Article';
         frame.setAttribute('sandbox', 'allow-same-origin');
 
@@ -286,24 +287,60 @@ function initSheetReader() {
           ${base.outerHTML}${link.outerHTML}
           <style>
             html, body.article-page {
-              background: #ffffff;
+              background: #0d0e11 !important;
+              color: #e4e6eb !important;
+              color-scheme: dark;
               font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
               -webkit-font-smoothing: antialiased;
             }
             .article-shell {
               min-height: 0;
               display: block;
-              padding: 28px clamp(20px, 4vw, 48px) 56px;
+              padding: 36px clamp(24px, 4.5vw, 56px) 64px;
+              background: transparent !important;
             }
             .article-card {
-              max-width: 720px;
+              max-width: 680px;
               max-height: none;
               overflow: visible;
               padding: 0;
+              background: transparent !important;
+              border: 0 !important;
+              box-shadow: none !important;
+              color: #d6dae2 !important;
             }
-            .article-header h1, .article-section h2 {
+            .article-header h1, .article-section h2, .article-card h3 {
               font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
               letter-spacing: -0.025em;
+              color: #f3f4f6 !important;
+            }
+            .article-card p, .article-card li {
+              color: #c8cdd6 !important;
+              line-height: 1.72;
+            }
+            .article-meta, .article-subtitle, .article-card figcaption {
+              color: #8a909b !important;
+            }
+            .article-card a {
+              color: #e8ecf4 !important;
+              text-decoration-color: rgba(255, 255, 255, 0.32);
+            }
+            .article-card hr, .article-header {
+              border-color: rgba(255, 255, 255, 0.09) !important;
+            }
+            .article-card img {
+              background: #f5f5f3;
+              padding: 16px;
+              border: 1px solid rgba(255, 255, 255, 0.14);
+            }
+            .article-card svg text, .article-card svg tspan {
+              fill: #d6dae2 !important;
+            }
+            .article-card .timeline-year, .article-card .timeline-title {
+              color: #f3f4f6 !important;
+            }
+            .article-card .timeline-desc, .article-card .timeline-note {
+              color: #9a9fa8 !important;
             }
           </style>
         </head><body class="article-page">${shell.outerHTML}</body></html>`;
