@@ -12,17 +12,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT_DIR="${1:?Usage: render.sh <out_dir> [front_label.png] [back_label.png] [capsule_hex] [frames] [samples]}"
 FRONT_LABEL="${2:-/tmp/lop/front_label.png}"
 BACK_LABEL="${3:-/tmp/lop/back_label.png}"
-CAPSULE_HEX="${4:-6a2830}"
+CAPSULE_HEX="${4:-70242c}"
 FRAMES="${5:-60}"
 SAMPLES="${6:-48}"
-PAPER_NORMAL="${PAPER_NORMAL:-/tmp/lop/paper_normal.png}"
+PAPER_NORMAL="${PAPER_NORMAL:-$SCRIPT_DIR/paper_normal.png}"
 ROOM_ENV="${ROOM_ENV:-/tmp/lop/room_env.png}"
 
 TMP_PNG="$(mktemp -d /tmp/wine-render-XXXXXX)"
 trap 'rm -rf "$TMP_PNG"' EXIT
 
 if [[ ! -f "$ROOM_ENV" ]]; then
-  /usr/bin/python3 "$SCRIPT_DIR/build_room_hdri.py"
+  /usr/bin/python3 "$SCRIPT_DIR/build_room_hdri.py" "$ROOM_ENV"
 fi
 
 # Split across 3 parallel Blender workers

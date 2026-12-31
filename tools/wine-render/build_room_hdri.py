@@ -1,3 +1,5 @@
+import os
+import sys
 import math
 import numpy as np
 from PIL import Image, ImageFilter
@@ -85,7 +87,9 @@ arr[:, :, 0] += table_band * 36.0
 arr[:, :, 1] += table_band * 30.0
 arr[:, :, 2] += table_band * 24.0
 
+out_path = sys.argv[1] if len(sys.argv) > 1 else '/tmp/lop/room_env.png'
+os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
 img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB')
 img = img.filter(ImageFilter.GaussianBlur(radius=6.0))
-img.save('/tmp/lop/room_env.png', optimize=True)
-print('Saved organic soft room panorama /tmp/lop/room_env.png (2048x1024)')
+img.save(out_path, optimize=True)
+print(f'Saved organic soft room panorama {out_path} (2048x1024)')
