@@ -328,6 +328,12 @@ function initSheetReader() {
             .article-card hr, .article-header {
               border-color: rgba(255, 255, 255, 0.09) !important;
             }
+            .article-sources li {
+              background: #121418 !important;
+              border: 1px solid rgba(255, 255, 255, 0.09) !important;
+              border-radius: 0 !important;
+              color: #d6dae2 !important;
+            }
             .article-card img {
               background: #f5f5f3;
               padding: 16px;
