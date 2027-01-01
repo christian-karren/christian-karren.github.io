@@ -36,9 +36,9 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="/future/styles.css?v=34" />
-    <link rel="stylesheet" href="/carousel.css?v=6" />
+    <link rel="stylesheet" href="/carousel.css?v=7" />
     <link rel="stylesheet" href="/mobile-product-cta.css?v=5" media="(max-width: 768px)" />
-    <script src="/future-scroll/carousel.js?v=4" type="module"></script>
+    <script src="/future/product-carousel.js?v=1" type="module"></script>
     <script src="/future/lightbox.js?v=33" defer></script>
     <script src="/future/wordmark.js?v=1" type="module"></script>
   </head>
@@ -117,9 +117,9 @@
 
       <section class="showcase" aria-labelledby="products-title">
         <h2 id="products-title">[Products]</h2>
-        <div class="apple-carousel" data-slot="apple-carousel" data-duration="10000" data-mobile-manual>
-          <div class="apple-carousel-content" data-slot="apple-carousel-content">
-            <ul class="apple-carousel-list" data-slot="apple-carousel-list" id="autoplay-product-slides" role="list">
+        <div class="apple-carousel" id="product-carousel" data-slot="apple-carousel" data-autoplay="false" data-mobile-manual>
+          <div class="apple-carousel-content" id="product-carousel-track" data-slot="apple-carousel-content">
+            <ul class="apple-carousel-list" data-slot="apple-carousel-list" role="list">
               <li class="apple-carousel-item" data-slot="apple-carousel-item" id="product-starlee">
                 <iframe class="starlee-scene" src="/future/assets/starlee-scene.html?v=11&amp;layout=carousel" title="Starlee"></iframe>
               </li>
@@ -144,22 +144,15 @@
               </li>
             </ul>
           </div>
-          <div class="apple-carousel-controls" data-slot="apple-carousel-controls" hidden>
-            <div class="apple-carousel-tab-list" data-slot="apple-carousel-tab-list" role="tablist" aria-label="Products">
-              <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-starlee-tab" role="tab" aria-controls="product-starlee" aria-label="Starlee" aria-selected="true">
-                <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
-              </button>
-              <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-ghostwriter-tab" role="tab" aria-controls="product-ghostwriter" aria-label="Ghostwriter" aria-selected="false" tabindex="-1">
-                <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
-              </button>
-              <button type="button" class="apple-carousel-tab" data-slot="apple-carousel-tab" id="product-talkbot-tab" role="tab" aria-controls="product-talkbot" aria-label="Talkbot" aria-selected="false" tabindex="-1">
-                <span aria-hidden="true" data-slot="apple-carousel-tab-progress"></span>
-              </button>
-            </div>
-            <button type="button" class="apple-carousel-play-button" data-slot="apple-carousel-play-button" aria-label="Play gallery">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
-                <path d="M7.5 5.87L13 9.08L13 14.92L7.5 18.13Z" />
-                <path d="M13 9.08L18.01 12L18.01 12L13 14.92Z" />
+          <div class="apple-carousel-arrows" role="group" aria-label="Product carousel controls">
+            <button type="button" class="apple-carousel-arrow" data-slot="apple-carousel-prev" aria-label="Previous product" aria-controls="product-carousel-track">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button type="button" class="apple-carousel-arrow" data-slot="apple-carousel-next" aria-label="Next product" aria-controls="product-carousel-track">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 6 6 6-6 6" />
               </svg>
             </button>
           </div>

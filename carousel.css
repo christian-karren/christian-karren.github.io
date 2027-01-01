@@ -2,7 +2,6 @@
 
 .apple-carousel {
   --carousel-ink: #09090b;
-  --carousel-dot: #71717b;
   position: relative;
   container-type: inline-size;
   width: 100cqw;
@@ -85,67 +84,32 @@
 
 .apple-carousel .talkbot-copy [id^="talkbot-requirements-"] span { padding-inline: .35em; }
 
-.apple-carousel-controls:not([hidden]) {
+.apple-carousel-arrows {
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: 12px;
-  padding-top: 24px;
+  gap: 8px;
+  padding-top: 20px;
 }
 
-.apple-carousel-tab-list {
-  display: flex;
-  align-items: center;
-  height: 56px;
-  padding-inline: 16px;
-  border-radius: 9999px;
-  background: #f4f4f5;
-}
-
-.apple-carousel-tab, .apple-carousel-play-button {
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  border-radius: 9999px;
-}
-
-.apple-carousel-tab {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  margin-inline: 8px;
-  overflow: hidden;
-  background: var(--carousel-dot);
-  transition: width 400ms cubic-bezier(.645, .045, .355, 1), background-color 150ms ease;
-}
-
-.apple-carousel-tab[data-current] { width: 48px; }
-.apple-carousel-tab:not([data-current]):hover { background: var(--carousel-ink); }
-
-.apple-carousel-tab [data-slot="apple-carousel-tab-progress"] {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--carousel-ink);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.apple-carousel-play-button {
+.apple-carousel-arrow {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: var(--carousel-ink);
   background: #f4f4f5;
-  transition: background-color 150ms ease-out, transform 150ms ease-out;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
 
-.apple-carousel-play-button:hover { background: #f4f4f5cc; }
-.apple-carousel-play-button:active { transform: scale(.97); }
-.apple-carousel-play-button svg { display: block; width: 24px; height: 24px; }
+.apple-carousel-arrow:hover:not(:disabled) { background: #e4e4e7; }
+.apple-carousel-arrow:disabled { opacity: .45; cursor: default; }
+.apple-carousel-arrow svg { width: 20px; height: 20px; }
 
-:is(.apple-carousel-tab, .apple-carousel-play-button, .apple-carousel-item):focus-visible {
+:is(.apple-carousel-arrow, .apple-carousel-item):focus-visible {
   outline: 2px solid #71717a;
   outline-offset: 3px;
 }
@@ -161,7 +125,6 @@
     --apple-carousel-item-width: calc(max(87.5cqw, 256px) - var(--apple-carousel-gap));
   }
   .apple-carousel-item { height: 448px; max-height: none; }
-  .apple-carousel-tab[data-current] { width: 32px; }
   .apple-carousel-item > .talkbot-scene {
     display: flex;
     flex-direction: column;
@@ -182,10 +145,5 @@
 }
 
 @media (max-width: 768px) {
-  .apple-carousel[data-mobile-manual] .apple-carousel-controls { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .apple-carousel-tab, .apple-carousel-play-button { transition: background-color 150ms ease; }
-  .apple-carousel-play-button:active { transform: none; }
+  .apple-carousel-arrows { display: none; }
 }
