@@ -86,30 +86,17 @@ button:hover, a:hover { color: var(--wine); }
 .postcard-stack {
   --postcard-inset: clamp(9px, 1.25vw, 19px);
   position: relative;
-  isolation: isolate;
   aspect-ratio: 1.48;
   border: 1px solid #e2d8ca;
   background: #fffcf5;
   box-shadow: 0 12px 30px #49352c20;
 }
-.postcard-stack::before, .postcard-stack::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 2px;
-  border: 1px solid #e2d8ca;
-  background: #faf5ea;
-}
-.postcard-stack::before { transform: translate(-4px, 2px) rotate(-2deg); }
-.postcard-stack::after { transform: translate(5px, 5px) rotate(1.5deg); }
 .postcard {
   position: absolute;
   inset: var(--postcard-inset);
   opacity: 0;
   transition: opacity .55s ease-in-out;
 }
-.postcard-stack::before, .postcard-stack::after { box-shadow: 0 2px 6px #49352c13; }
-.postcard-stack::after { z-index: -2; }
 .postcard.is-active { opacity: 1; }
 .postcard img {
   display: block;
@@ -151,14 +138,15 @@ button:hover, a:hover { color: var(--wine); }
 .story-hero .masthead { padding-block: clamp(22px, calc(2.6vh + 8px), 36px); }
 .masthead a { display: block; padding-block: 8px; }
 .masthead img { display: block; width: clamp(134px, 15vw, 215px); height: auto; }
-.masthead span, .eyebrow, .notes-drawer h3 {
+.masthead-nav { display: flex; gap: clamp(16px, 3vw, 32px); font-size: 14px; }
+.masthead-nav a { text-underline-offset: .25em; }
+.eyebrow, .notes-drawer h3 {
   color: var(--muted);
   font-size: 11px;
   font-weight: 550;
   letter-spacing: .15em;
   text-transform: uppercase;
 }
-.masthead span { text-align: right; }
 
 .scene-body {
   position: relative;
