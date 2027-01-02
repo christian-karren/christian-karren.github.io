@@ -1,0 +1,174 @@
+:root {
+  color-scheme: light;
+  background: #faf9f6;
+  color: #111;
+  font-family: Inter, system-ui, sans-serif;
+  --paper: #faf9f6;
+  --secondary: #575952;
+  --wine: #682b35;
+  --rule: 1px solid rgba(17, 17, 17, .12);
+  --lift: cubic-bezier(.22, 1, .36, 1);
+  --serif: "Instrument Serif", Georgia, serif;
+  --gutter: 22px;
+  --top: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { max-width: 1600px; margin: 0 auto; padding: var(--top) var(--gutter) 0; }
+h1, h2, p, ul, blockquote { margin: 0; }
+ul { list-style: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: var(--paper);
+  animation: curtain-out 650ms var(--lift) 2500ms both;
+}
+.curtain-content { width: min(82vw, 475px); }
+.curtain img, .lockup { display: block; width: 100%; height: auto; }
+.curtain-progress {
+  height: 1px;
+  margin: clamp(28px, 5vh, 48px) auto 0;
+  width: 30%;
+  background: rgba(17, 17, 17, .12);
+}
+.curtain-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--wine);
+  transform-origin: left;
+  animation: fill 2500ms ease-out both;
+}
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes curtain-out { to { transform: translateY(-100%); opacity: 0; visibility: hidden; } }
+
+.rail { display: grid; gap: 16px; }
+.lockup { width: min(170px, 100%); }
+.bio { max-width: 35ch; color: var(--secondary); font-size: .8125rem; line-height: 1.65; }
+.section-nav, .socials { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.section-nav { order: 1; font-size: .8125rem; }
+.section-nav a, .socials a { display: flex; align-items: center; min-height: 32px; color: var(--secondary); }
+.section-nav a { border-bottom: 1px solid transparent; }
+.section-nav a[aria-current] { border-color: var(--wine); color: #111; font-weight: 600; }
+.socials { gap: 4px 14px; font-size: .6875rem; }
+.socials a { min-height: 26px; }
+.socials a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.section-nav a:hover, .socials a:hover { color: var(--wine); }
+
+.broadsheet { margin-top: 12px; border-top: var(--rule); }
+.showcase { min-height: 235svh; }
+.scene { position: sticky; top: 0; display: grid; align-content: start; padding: 18px 0; }
+.wine-intro h1, .editorial h2 { font: 400 clamp(3.5rem, 7.4vw, 8rem)/.85 var(--serif); }
+.wine-intro h1 em { font-weight: inherit; }
+.wine-intro p { margin-top: 14px; color: var(--secondary); font-size: .8125rem; }
+.wine-stage {
+  --stage-height: clamp(320px, calc(100svh - 250px), 620px);
+  --hero-height: min(52svh, 460px);
+  --inspection-depth: min(82svh, 690px);
+  position: relative;
+  height: var(--stage-height);
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: clip;
+}
+.wine-canvas-wrap {
+  --canvas-height: calc(var(--hero-height) + var(--inspection, 0) * var(--inspection-depth));
+  position: absolute;
+  top: calc(var(--hero-height) / 2 + (50% - var(--hero-height) / 2) * var(--inspection, 0));
+  left: 50%;
+  width: max(100%, calc(var(--canvas-height) * .86));
+  height: var(--canvas-height);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.wine-canvas { display: block; width: 100%; height: 100%; }
+.wine-loader, .wine-error {
+  position: absolute;
+  inset: 48% 14px auto;
+  color: var(--secondary);
+  text-align: center;
+  font-size: .8125rem;
+}
+.tasting-notes { width: min(100%, 15rem); }
+.tasting-notes li {
+  border-top: var(--rule);
+  padding: 9px 0;
+  color: var(--secondary);
+  font-size: .8125rem;
+}
+.tasting-notes .is-current { color: var(--wine); font-weight: 600; }
+
+.editorial {
+  display: grid;
+  align-content: start;
+  gap: clamp(20px, 4vw, 52px);
+  border-top: var(--rule);
+  padding: clamp(34px, 7vw, 96px) 0;
+  scroll-margin-top: var(--top);
+}
+.editorial h2 { font-size: clamp(3rem, 5vw, 5rem); }
+.editorial blockquote { max-width: 29ch; font: 400 clamp(1.65rem, 3vw, 2.8rem)/1.22 var(--serif); }
+.editorial blockquote p + p { margin-top: .85em; }
+#acquire { min-height: 60svh; }
+.buy summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(10rem, 100%);
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid currentColor;
+  color: var(--wine);
+  font-size: .8125rem;
+  cursor: pointer;
+  list-style: none;
+}
+.buy summary::-webkit-details-marker { display: none; }
+.buy summary:hover { background: var(--wine); color: var(--paper); }
+.buy p { margin-top: 13px; color: var(--secondary); font-size: .8125rem; line-height: 1.5; }
+
+@media (min-width: 960px) {
+  :root { --gutter: clamp(34px, 4.45vw, 76px); --top: 48px; }
+  body { display: grid; grid-template-columns: minmax(210px, 19%) minmax(0, 1fr); gap: clamp(30px, 3.35vw, 58px); }
+  .rail { position: sticky; top: var(--top); align-self: start; justify-items: start; gap: 26px; }
+  .lockup { width: min(232px, 100%); }
+  .bio { max-width: 29ch; font-size: .875rem; }
+  .section-nav { order: 0; flex-direction: column; align-items: flex-start; gap: 0; }
+  .section-nav a { border-bottom: 0; border-left: 1px solid transparent; padding-left: 12px; min-height: 34px; }
+  .broadsheet { margin-top: 0; border-top: 0; border-left: var(--rule); padding-left: clamp(30px, 3.35vw, 58px); }
+  .scene {
+    top: var(--top);
+    grid-template-columns: minmax(190px, .65fr) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    padding: 0;
+  }
+  .wine-intro { grid-area: 1 / 1; align-self: end; z-index: 1; }
+  .wine-intro h1 { max-width: 4ch; }
+  .wine-intro p { margin-top: 24px; }
+  .wine-stage {
+    --stage-height: min(94svh, 950px);
+    --hero-height: min(106svh, 1070px);
+    --inspection-depth: min(31svh, 300px);
+    grid-area: 1 / 2 / 3;
+    margin-inline: -24px 0;
+  }
+  .wine-canvas-wrap { top: 50%; }
+  .tasting-notes { grid-area: 2 / 1; }
+  .editorial { grid-template-columns: minmax(190px, .65fr) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain { animation: curtain-fade 150ms ease-out 180ms both; }
+  .curtain-progress { display: none; }
+  .showcase { min-height: 0; }
+  .scene { position: static; }
+  .wine-stage { height: min(var(--stage-height), var(--hero-height)); }
+}
+@keyframes curtain-fade { to { opacity: 0; visibility: hidden; } }

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Deo Favente, Sonoma Coast Pinot Noir from Terra de Promissio Vineyard.">
+    <title>Deo Favente — Sonoma Coast Pinot Noir</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="curtain" aria-hidden="true">
+      <div class="curtain-content">
+        <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="">
+        <div class="curtain-progress"></div>
+      </div>
+    </div>
+    <header class="rail">
+      <img class="lockup" src="assets/lop-logo-lockup.webp" width="950" height="480" alt="Land of Promise — Sonoma Coast Pinot Noir">
+      <p class="bio">For over 25 years, our family has been pursuing the American Dream. Land of Promise produces premium estate-grown wines sourced from our award-winning Terra de Promissio vineyard.</p>
+      <nav class="section-nav" aria-label="On this page">
+        <a href="#deo-favente" aria-current="location">Deo Favente</a>
+        <a href="#tribute">Tribute</a>
+        <a href="#acquire">Buy</a>
+      </nav>
+      <ul class="socials" aria-label="Winery links">
+        <li><a href="https://instagram.com/land.of.promise.wine">Instagram</a></li>
+        <li><a href="https://www.facebook.com/landofpromisewine">Facebook</a></li>
+        <li><a href="https://www.linkedin.com/in/charles-and-diana-karren-48b39b75">LinkedIn</a></li>
+        <li><a href="mailto:hello@landofpromisewine.com">Email</a></li>
+      </ul>
+    </header>
+    <main class="broadsheet">
+      <section id="deo-favente" class="showcase" aria-labelledby="wine-title">
+        <div class="scene">
+          <div class="wine-intro">
+            <h1 id="wine-title">Deo <em>Favente</em></h1>
+            <p>Sonoma Coast Pinot Noir</p>
+          </div>
+          <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=11">
+            <div class="wine-canvas-wrap">
+              <p class="wine-loader" role="status" hidden>Loading bottle preview…</p>
+            </div>
+          </div>
+          <ul class="tasting-notes" aria-label="Tasting notes">
+            <li class="is-current">Wild Strawberry</li>
+            <li>Blood Orange</li>
+            <li>Rhubarb</li>
+          </ul>
+        </div>
+      </section>
+      <section id="tribute" class="editorial" aria-labelledby="tribute-title">
+        <h2 id="tribute-title">Tribute</h2>
+        <blockquote>
+          <p>Translated from Latin, Deo Favente means “With God’s Favor” and was originally proposed by the Founding Fathers of our great country for the Seal of the United States of America.</p>
+          <p>This wine from our vineyard, Terra de Promissio, is our tribute to the Almighty God, His guidance and providence, which our family witnessed on our journey to the Land of Promise.</p>
+        </blockquote>
+      </section>
+      <section id="acquire" class="editorial" aria-labelledby="acquire-title">
+        <h2 id="acquire-title">Buy</h2>
+        <details class="buy">
+          <summary>Buy <span aria-hidden="true">↗</span></summary>
+          <p>This preview does not accept orders.</p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
