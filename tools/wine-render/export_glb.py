@@ -422,8 +422,9 @@ base_obj = create_bottle_base_object('BottleBase', segments=128)
 base_obj.parent = bottle_root
 marks_obj = create_3d_punt_marks('BottleBaseMarks', bottle_root)
 
-# 2. Straight Matte-Burgundy Foil Capsule with Crisp Raised Lip Band
+# 2. Straight Matte-Burgundy Foil Capsule with Crisp Raised Lip Band & Soft Rolled Top Rim
 z_cap_top = y_px_to_z(y_top)
+z_cap_disc = z_cap_top - 0.00022
 z_cap_bot = y_px_to_z(y_cap_bot)
 r_cap_top = 125.0 * scale
 r_cap_band = 135.5 * scale
@@ -431,10 +432,13 @@ r_cap_skirt_top = 126.0 * scale
 r_cap_skirt_bot = max(131.0 * scale, r_glass_seam) + 0.00065
 
 capsule_prof = [
-    (0.0,              z_cap_top),
-    (r_cap_top * 0.85, z_cap_top),
-    (r_cap_top * 0.94, z_cap_top - 0.0003),
-    (r_cap_top * 0.99, z_cap_top - 0.0010),
+    (0.0,              z_cap_disc),
+    (r_cap_top * 0.75, z_cap_disc),
+    (r_cap_top * 0.81, z_cap_top - 0.00004),
+    (r_cap_top * 0.86, z_cap_top),
+    (r_cap_top * 0.91, z_cap_top - 0.00008),
+    (r_cap_top * 0.96, z_cap_top - 0.00038),
+    (r_cap_top * 0.99, z_cap_top - 0.00095),
     (r_cap_top,        y_px_to_z(498)),
     (r_cap_top,        y_px_to_z(528)),
     (r_cap_top + 0.0003, y_px_to_z(533)),
@@ -627,18 +631,102 @@ def make_label_mat(name, color_path, mr_path=None):
 front_lbl.data.materials.append(make_label_mat('FrontLabelMat', args.front_label, args.front_mr))
 back_lbl.data.materials.append(make_label_mat('BackLabelMat', args.back_label))
 
-# Subtle embossed silver-gray flag mark on top of the foil capsule (IMG_0138)
-bpy.ops.mesh.primitive_plane_add(size=r_cap_top * 0.92, location=(0.0, 0.0, z_cap_top + 0.00018))
-cap_mark = bpy.context.active_object
-cap_mark.name = 'FoilTopMark'
-cap_mark.scale = (1.0, 0.72, 1.0)
-cap_mark.parent = bottle_root
+# Real 3D embossed metallic-silver Land of Promise flag on top of the foil capsule
+# Follows the official LoP_LOGOlockup flag proportions (344x232 = 1.483 aspect: canton + 4 upper
+# stripes + 3 full-width lower stripes), with pillow-beveled raised foil relief and no breather dots.
+def create_3d_foil_top_flag(name, parent_obj):
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    bm = bmesh.new()
+
+    flag_w = r_cap_top * 1.38
+    flag_h = flag_w / 1.483
+    relief_h = 0.00046
+    z_embed = z_cap_disc - 0.00008
+
+    def add_embossed_foil_rect(u0, u1, v0, v1, nu, nv, seed=0.0):
+        """Build a smoothly pillow-beveled 3D embossed foil plate with subtle stamped organic undulation."""
+        grid = []
+        for iv in range(nv + 1):
+            tv = iv / nv
+            v_norm = v0 + tv * (v1 - v0)
+            # Distance from top/bottom edge in [0, 1]
+            ev = min(tv, 1.0 - tv) * 2.0
+            row = []
+            for iu in range(nu + 1):
+                tu = iu / nu
+                u_norm = u0 + tu * (u1 - u0)
+                eu = min(tu, 1.0 - tu) * 2.0
+
+                # Subtle organic foil-stamp edge waviness along the horizontal stripes
+                wave_v = 0.0045 * math.sin(u_norm * 13.0 + seed) * (1.0 - 0.3 * abs(2.0 * tv - 1.0))
+                x = u_norm * flag_w
+                y = (v_norm + wave_v) * flag_h
+
+                # Smooth pillow-bevel profile: crisp 45-deg foil shoulder rising to gently crowned top
+                bevel_u = min(1.0, eu / 0.20)
+                bevel_v = min(1.0, ev / 0.36)
+                b_u = bevel_u * bevel_u * (3.0 - 2.0 * bevel_u)
+                b_v = bevel_v * bevel_v * (3.0 - 2.0 * bevel_v)
+                h_env = b_u * b_v
+
+                # Subtle stamped-foil micro-undulation on the raised metallic top face
+                micro = 0.000028 * math.sin(u_norm * 17.0 + seed) * math.cos(v_norm * 19.0 - seed)
+                crown = 0.000045 * math.sin(math.pi * tu) * math.sin(math.pi * tv)
+                z = z_embed + (relief_h + crown + micro) * (h_env ** 0.72)
+                row.append(bm.verts.new((x, y, z)))
+            grid.append(row)
+
+        for iv in range(nv):
+            for iu in range(nu):
+                v00 = grid[iv][iu]
+                v10 = grid[iv][iu + 1]
+                v11 = grid[iv + 1][iu + 1]
+                v01 = grid[iv + 1][iu]
+                bm.faces.new((v00, v10, v11, v01))
+
+    # Canton (top-left in Blender +Y/-X so it reads right-side-up when tilted down from the front)
+    add_embossed_foil_rect(-0.500, -0.025, 0.004, 0.500, nu=18, nv=16, seed=0.4)
+
+    # 4 upper stripes cleanly spaced right of the canton (matches official logo & Christian's cap)
+    upper_stripes = [
+        (0.408, 0.500, 1.1),
+        (0.274, 0.366, 2.2),
+        (0.140, 0.232, 3.3),
+        (0.004, 0.098, 4.4),
+    ]
+    for v0, v1, sd in upper_stripes:
+        add_embossed_foil_rect(0.006, 0.500, v0, v1, nu=18, nv=6, seed=sd)
+
+    # 3 full-width lower stripes
+    lower_stripes = [
+        (-0.162, -0.058, 5.5),
+        (-0.326, -0.222, 6.6),
+        (-0.500, -0.388, 7.7),
+    ]
+    for v0, v1, sd in lower_stripes:
+        add_embossed_foil_rect(-0.500, 0.500, v0, v1, nu=28, nv=6, seed=sd)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+
+    obj.parent = parent_obj
+    return obj
+
+
+cap_mark = create_3d_foil_top_flag('FoilTopMark', bottle_root)
 mat_mark = bpy.data.materials.new('FoilTopMarkMat')
 mat_mark.use_nodes = True
 bsdf_mk = mat_mark.node_tree.nodes['Principled BSDF']
-bsdf_mk.inputs['Base Color'].default_value = (0.48, 0.44, 0.44, 1.0)
-bsdf_mk.inputs['Metallic'].default_value = 0.65
-bsdf_mk.inputs['Roughness'].default_value = 0.35
+bsdf_mk.inputs['Base Color'].default_value = (0.78, 0.79, 0.80, 1.0)
+bsdf_mk.inputs['Metallic'].default_value = 0.84
+bsdf_mk.inputs['Roughness'].default_value = 0.28
 cap_mark.data.materials.append(mat_mark)
 
 # Export glTF Binary (.glb) with +Y up (Blender -Y front -> glTF +Z front)
