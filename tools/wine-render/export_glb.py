@@ -235,10 +235,10 @@ z_lbl_top = y_px_to_z(1928)
 z_lbl_bot = y_px_to_z(2702)
 R_label = R_body + 0.00050
 
-front_lbl = create_label_object('FrontLabel', R_label, z_lbl_top, z_lbl_bot, 0.0, 156.0, seg_u=128, seg_v=12)
+front_lbl = create_label_object('FrontLabel', R_label, z_lbl_top, z_lbl_bot, 0.0, 176.0, seg_u=144, seg_v=12)
 front_lbl.parent = bottle_root
 
-back_lbl = create_label_object('BackLabel', R_label, z_lbl_top, z_lbl_bot, 180.0, 148.0, seg_u=120, seg_v=12)
+back_lbl = create_label_object('BackLabel', R_label, z_lbl_top, z_lbl_bot, 180.0, 144.0, seg_u=120, seg_v=12)
 back_lbl.parent = bottle_root
 
 
