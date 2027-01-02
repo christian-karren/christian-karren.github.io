@@ -335,6 +335,7 @@ async function initWineBottle(stageEl) {
 
         if (name.includes('BottleBase') || matName.includes('BurgundyGlassBase')) {
           const baseNormal = obj.material.normalMap || null;
+          const normalScaleSignY = obj.material.normalScale ? (Math.sign(obj.material.normalScale.y) || 1) : 1;
           if (baseNormal) {
             baseNormal.anisotropy = maxAniso;
             baseNormal.needsUpdate = true;
@@ -350,9 +351,9 @@ async function initWineBottle(stageEl) {
             clearcoatRoughness: 0.095,
             envMapIntensity: 1.05,
             normalMap: baseNormal,
-            normalScale: new THREE.Vector2(1.0, 1.0),
+            normalScale: new THREE.Vector2(1.0, normalScaleSignY),
             clearcoatNormalMap: baseNormal,
-            clearcoatNormalScale: new THREE.Vector2(0.85, 0.85),
+            clearcoatNormalScale: new THREE.Vector2(0.85, 0.85 * normalScaleSignY),
           });
         } else if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
