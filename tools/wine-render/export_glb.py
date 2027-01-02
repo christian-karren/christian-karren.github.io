@@ -111,18 +111,19 @@ for y_px, r in sample_pairs:
     r_use = R_body if y_px >= 1910 else min(float(r), R_body)
     glass_outer.append((r_use, z))
 
-# Tightened Burgundy heel corner matching Christian's real bottle bottom (ring sits at ~0.88 R_body;
-# everything above y = 2710 stays identical to the approved bottle silhouette)
+# Smoothly rounded Burgundy heel corner matching Christian's side-on bottom photos (2.50.20 AM):
+# rounder than a square corner (r_contact = 0.840 R_body) while giving full room for the resting ring;
+# everything above y = 2710 stays identical to the approved bottle silhouette.
 z_heel_start = y_px_to_z(2710)
 z_bottom = -H_m * 0.5
 heel_h = z_heel_start - z_bottom
-r_contact = R_body * 0.895
-n_heel = 28
+r_contact = R_body * 0.840
+n_heel = 32
 for k in range(1, n_heel + 1):
     t = k / n_heel
     ang = t * (math.pi * 0.5)
-    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.78)
-    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.90)
+    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.72)
+    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.86)
     glass_outer.append((float(r_h), float(z_h)))
 
 bottle_root = bpy.data.objects.new('BottleRoot', None)
@@ -133,38 +134,41 @@ glass_obj.parent = bottle_root
 
 
 # 3-step Saverglass punt profile matching Christian's real bottle photos:
-# (1) resting ring (~0.815..0.915 R_body) where 80 real 3D slanted rope ridges sit,
-# (2) wide smooth outer slope (0.815..0.555 R_body),
-# (3) distinct stepped inner well (0.555..0.240 R_body) holding real 3D beveled 75cl/63mm/11,
-# (4) circular moat + raised rounded central glass bump (0.240..0.0) holding the thin S stamp.
+# (1) resting ring (~0.765..0.860 R_body) where 68 fat slanted glass ribs sit flush (zero front bumps),
+# (2) wide smooth outer slope (0.765..0.515 R_body),
+# (3) distinct stepped inner well (0.515..0.225 R_body) holding bold 3D beveled 75cl/63mm/11,
+# (4) circular moat + raised rounded central glass bump (0.225..0.0) holding the bold S stamp.
 BASE_PROFILE = [
-    (R_body * 0.915, z_bottom + 0.0003),
-    (R_body * 0.895, z_bottom),
-    (R_body * 0.855, z_bottom),
-    (R_body * 0.815, z_bottom + 0.0002),
+    (R_body * 0.865, z_bottom + 0.0004),
+    (R_body * 0.854, z_bottom),
+    # Recessed knurling channel (z_bottom + 0.00080) so the 68 fat slanted ribs stand 0.72 mm proud
+    # toward -Z inside the channel while staying strictly >= z_bottom + 0.00008 (zero front bumps!)
+    (R_body * 0.848, z_bottom + 0.00080),
+    (R_body * 0.768, z_bottom + 0.00080),
+    (R_body * 0.758, z_bottom + 0.00050),
     # Step 1: wide smooth outer slope
-    (R_body * 0.770, z_bottom + 0.0020),
-    (R_body * 0.710, z_bottom + 0.0062),
-    (R_body * 0.640, z_bottom + 0.0124),
-    (R_body * 0.575, z_bottom + 0.0190),
-    # Distinct rounded shoulder stepping down into the inner well
-    (R_body * 0.545, z_bottom + 0.0226),
-    (R_body * 0.520, z_bottom + 0.0268),
-    (R_body * 0.495, z_bottom + 0.0306),
-    # Step 2: inner well wall (where 75cl, 63mm, 11 sit)
-    (R_body * 0.455, z_bottom + 0.0332),
-    (R_body * 0.400, z_bottom + 0.0358),
-    (R_body * 0.340, z_bottom + 0.0378),
-    (R_body * 0.280, z_bottom + 0.0392),
+    (R_body * 0.720, z_bottom + 0.0024),
+    (R_body * 0.660, z_bottom + 0.0068),
+    (R_body * 0.590, z_bottom + 0.0130),
+    (R_body * 0.530, z_bottom + 0.0196),
+    # Distinct rounded shoulder stepping down into the inner well (catches soft ring of light)
+    (R_body * 0.500, z_bottom + 0.0234),
+    (R_body * 0.475, z_bottom + 0.0276),
+    (R_body * 0.450, z_bottom + 0.0312),
+    # Step 2: inner well wall (where bold 75cl, 63mm, 11 sit close around the well)
+    (R_body * 0.410, z_bottom + 0.0338),
+    (R_body * 0.360, z_bottom + 0.0362),
+    (R_body * 0.305, z_bottom + 0.0380),
+    (R_body * 0.255, z_bottom + 0.0394),
     # Circular moat around the raised central bump
-    (R_body * 0.235, z_bottom + 0.0402),
-    (R_body * 0.205, z_bottom + 0.0404),
+    (R_body * 0.225, z_bottom + 0.0403),
+    (R_body * 0.195, z_bottom + 0.0405),
     # Step 3: raised rounded central bump protruding back toward -Z
-    (R_body * 0.175, z_bottom + 0.0394),
-    (R_body * 0.140, z_bottom + 0.0384),
-    (R_body * 0.095, z_bottom + 0.0376),
-    (R_body * 0.045, z_bottom + 0.0372),
-    (0.0,            z_bottom + 0.0370),
+    (R_body * 0.165, z_bottom + 0.0394),
+    (R_body * 0.130, z_bottom + 0.0383),
+    (R_body * 0.090, z_bottom + 0.0375),
+    (R_body * 0.045, z_bottom + 0.0371),
+    (0.0,            z_bottom + 0.0369),
 ]
 
 
@@ -212,16 +216,17 @@ def create_bottle_base_object(name, segments=128):
         j = (i + 1) % segments
         bm.faces.new((inner_ring[i], inner_ring[j], center_v))
 
-    # Real 3D sculpted knurling: 80 plump, elongated, touching slanted black-glass rope ridges
-    # sitting directly on the outer resting ring (r = 0.818..0.902 * R_body)
-    n_ridges = 80
-    r_in = R_body * 0.816
-    r_out = R_body * 0.904
+    # Real 3D sculpted knurling: 68 fat, plump, single slanted black-glass ribs
+    # spanning the full resting band (r = 0.768..0.856 * R_body) and recessed flush with z_bottom
+    # so zero bumps ever show along the bottom edge from the front view.
+    n_ridges = 68
+    r_in = R_body * 0.768
+    r_out = R_body * 0.856
     ridge_len = r_out - r_in
     r_mid = 0.5 * (r_in + r_out)
-    ridge_half_w = (2.0 * math.pi * r_mid / n_ridges) * 0.48
-    ridge_depth = 0.00088  # 0.88 mm real 3D rounded glass protrusion toward -Z
-    slant_ang = math.radians(20.0)
+    ridge_half_w = (2.0 * math.pi * r_mid / n_ridges) * 0.47
+    ridge_depth = 0.00072  # plump rounded glass rib flush with z_bottom
+    slant_ang = math.radians(22.0)
     n_len = 6
     n_arc = 7
 
@@ -229,8 +234,6 @@ def create_bottle_base_object(name, segments=128):
         base_theta = 2.0 * math.pi * k / n_ridges
         ct = math.cos(base_theta)
         st = math.sin(base_theta)
-        # Local orthonormal frame at ridge center: radial (ct, st) and tangential (-st, ct)
-        # Rotated by slant_ang so ridges twist like a glass rope
         ca = math.cos(slant_ang)
         sa = math.sin(slant_ang)
         ux = ct * ca - st * sa
@@ -242,20 +245,20 @@ def create_bottle_base_object(name, segments=128):
 
         grid = []
         for il in range(n_len + 1):
-            # s in [-1, 1] along the ridge length
             s = -1.0 + 2.0 * (il / n_len)
-            # Smooth rounded capsule envelope along length
             env_l = math.sqrt(max(0.0, 1.0 - s * s))
             row = []
             for ia in range(n_arc + 1):
-                # u in [-1, 1] across the ridge width
                 u = -1.0 + 2.0 * (ia / n_arc)
                 env_w = math.sqrt(max(0.0, 1.0 - u * u))
                 px = cx_r + (s * 0.5 * ridge_len) * ux + (u * ridge_half_w) * vx
                 py = cy_r + (s * 0.5 * ridge_len) * uy + (u * ridge_half_w) * vy
                 pr = math.hypot(px, py)
-                pz_base = punt_z_at_r(pr) + 0.00045  # embed base cleanly so ridges stay flush with z_bottom in front view
-                pz = pz_base - ridge_depth * (env_l ** 0.85) * (env_w ** 0.85)
+                # Ribs sit proudly in the recessed channel (z_bottom + 0.00080) protruding toward -Z
+                # down to z_bottom + 0.00008 so they catch bold single glints from below while staying
+                # strictly above z_bottom (zero bumps ever visible from the front view)
+                pz_base = punt_z_at_r(pr) + 0.00004
+                pz = max(z_bottom + 0.00008, pz_base - ridge_depth * (env_l ** 0.72) * (env_w ** 0.72))
                 row.append(bm.verts.new((px, py, pz)))
             grid.append(row)
 
@@ -284,14 +287,14 @@ def create_3d_punt_marks(name, parent_obj):
     """Real 3D beveled raised-glass markings conformed onto the 3-step punt bowl:
     thin rounded-rectangle frame + smooth S on the central bump, and curved 75cl / 63mm / 11
     along the inner well wall."""
-    font_sans_path = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-    font_serif_path = '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
+    font_sans_path = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    font_serif_path = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
     font_sans = bpy.data.fonts.load(font_sans_path) if os.path.exists(font_sans_path) else None
     font_serif = bpy.data.fonts.load(font_serif_path) if os.path.exists(font_serif_path) else None
 
     part_objs = []
 
-    def add_beveled_glyph(ch, x_pos, y_pos, rot_z_rad, size_m, font_obj, extrude_m=0.00024, bevel_m=0.00024):
+    def add_beveled_glyph(ch, x_pos, y_pos, rot_z_rad, size_m, font_obj, extrude_m=0.00032, bevel_m=0.00038):
         fc = bpy.data.curves.new(name=f'Glyph_{ch}', type='FONT')
         fc.body = ch
         if font_obj:
@@ -305,9 +308,9 @@ def create_3d_punt_marks(name, parent_obj):
         fc.bevel_resolution = 1
         fo = bpy.data.objects.new(f'GlyphObj_{ch}', fc)
         bpy.context.collection.objects.link(fo)
-        # Flip X so text reads un-mirrored when viewed from -Z (looking at bottle bottom)
-        fo.scale = (-1.0, 1.0, 1.0)
-        fo.rotation_euler = (0.0, 0.0, rot_z_rad)
+        # Rotate 180 deg around X (proper rotation, det=+1, preserves outward face normals!)
+        # so text reads un-mirrored when viewed from -Z (looking straight at the bottle bottom)
+        fo.rotation_euler = (math.pi, 0.0, rot_z_rad)
         fo.location = (x_pos, y_pos, 0.0)
         bpy.context.view_layer.update()
         bpy.ops.object.select_all(action='DESELECT')
@@ -325,16 +328,16 @@ def create_3d_punt_marks(name, parent_obj):
             gy = radius_m * math.sin(ang)
             # Tangent orientation so characters read upright around the punt well from -Z
             rot_z = ang - math.pi * 0.5
-            add_beveled_glyph(ch, gx, gy, rot_z, size_m, font_sans, extrude_m=0.00038, bevel_m=0.00036)
+            add_beveled_glyph(ch, gx, gy, rot_z, size_m, font_sans, extrude_m=0.00036, bevel_m=0.00042)
 
-    # 1. Curved raised-glass lettering on the inner well wall (r = 0.415 * R_body)
-    r_txt = R_body * 0.415
-    add_arc_text('75cl', r_txt, -24.0, 17.5, R_body * 0.165)
-    add_arc_text('63mm', r_txt, 128.0, 20.5, R_body * 0.165)
-    add_arc_text('11',   r_txt, -118.0, 14.0, R_body * 0.130)
+    # 1. Bold rounded raised-glass lettering seated close around the inner well (r = 0.370 * R_body)
+    r_txt = R_body * 0.370
+    add_arc_text('75cl', r_txt, -28.0, 21.0, R_body * 0.155)
+    add_arc_text('63mm', r_txt, 122.0, 25.0, R_body * 0.155)
+    add_arc_text('11',   r_txt, -118.0, 16.0, R_body * 0.125)
 
-    # 2. Central smooth S inside a thin, clean, unbroken rounded-rectangle frame on the center bump
-    add_beveled_glyph('S', 0.0, 0.0, 0.0, R_body * 0.195, font_serif, extrude_m=0.00036, bevel_m=0.00032)
+    # 2. One bold S filling most of the thin clean rounded-rectangle frame on the center bump
+    add_beveled_glyph('S', 0.0, 0.0, 0.0, R_body * 0.250, font_serif, extrude_m=0.00034, bevel_m=0.00032)
 
     # Build thin clean rounded rectangle as a closed 3D beveled tube with subdivided straight sides
     # so every segment smoothly hugs the convex central bump without chord-clipping
