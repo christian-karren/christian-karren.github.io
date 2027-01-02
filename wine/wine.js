@@ -181,6 +181,7 @@ function initPostcards() {
   let current = 0;
   let paused = false;
   let hovered = false;
+  let focused = false;
   let ready = false;
   let timer;
 
@@ -196,7 +197,7 @@ function initPostcards() {
 
   function schedule() {
     clearTimeout(timer);
-    if (!ready || paused || reducedMotion.matches || hovered || gallery.contains(document.activeElement)) return;
+    if (!ready || paused || reducedMotion.matches || hovered || focused) return;
     timer = setTimeout(() => {
       advance(1);
       schedule();
@@ -213,6 +214,10 @@ function initPostcards() {
   gallery.querySelector('.postcard-next').addEventListener('click', () => advance(1, true));
   play.addEventListener('click', () => {
     paused = !paused;
+    if (!paused) {
+      hovered = false;
+      focused = false;
+    }
     syncPlayback();
   });
   gallery.addEventListener('pointerenter', (event) => {
@@ -225,9 +230,14 @@ function initPostcards() {
     hovered = false;
     schedule();
   });
-  gallery.addEventListener('focusin', schedule);
+  gallery.addEventListener('focusin', () => {
+    focused = true;
+    schedule();
+  });
   gallery.addEventListener('focusout', (event) => {
-    if (!gallery.contains(event.relatedTarget)) queueMicrotask(schedule);
+    if (gallery.contains(event.relatedTarget)) return;
+    focused = false;
+    schedule();
   });
   reducedMotion.addEventListener('change', syncPlayback);
   controls.hidden = false;
