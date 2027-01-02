@@ -111,17 +111,18 @@ for y_px, r in sample_pairs:
     r_use = R_body if y_px >= 1910 else min(float(r), R_body)
     glass_outer.append((r_use, z))
 
-# Smooth 32-point rounded Burgundy heel (EXACT approved front silhouette, unchanged)
+# Tightened Burgundy heel corner matching Christian's real bottle bottom (ring sits at ~0.88 R_body;
+# everything above y = 2710 stays identical to the approved bottle silhouette)
 z_heel_start = y_px_to_z(2710)
 z_bottom = -H_m * 0.5
 heel_h = z_heel_start - z_bottom
-r_contact = R_body * 0.68
-n_heel = 32
+r_contact = R_body * 0.895
+n_heel = 28
 for k in range(1, n_heel + 1):
     t = k / n_heel
     ang = t * (math.pi * 0.5)
-    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.72)
-    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.88)
+    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.78)
+    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.90)
     glass_outer.append((float(r_h), float(z_h)))
 
 bottle_root = bpy.data.objects.new('BottleRoot', None)
@@ -132,9 +133,10 @@ glass_obj.parent = bottle_root
 
 
 def create_bottle_base_object(name, segments=128):
-    """Saverglass Burgundy bottle base seamlessly joining the approved heel at r_contact,
-    with smooth curved punt bowl, rounded center bump, and planar bottom UVs for the
-    72 plump knurled ridges and embossed 75cl / 63mm / S stamp."""
+    """Saverglass Burgundy bottle base matching Christian's real bottle photos:
+    knurled resting ring near the outer edge (~0.88 R_body), wide smooth glossy punt bowl,
+    rounded central bump, and planar bottom UVs for the touching rope-like ridges and
+    embossed 75cl / 63mm / S stamp."""
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
@@ -142,23 +144,25 @@ def create_bottle_base_object(name, segments=128):
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new('UVMap')
 
-    # Smooth concave punt profile joining seamlessly at r = 0.695 * R_body
+    # Wide Saverglass punt profile joining seamlessly at r = 0.915 * R_body:
+    # broad resting ring (~0.79..0.915 R_body) so 100% of the elongated rope ridges sit cleanly
+    # on the flat-ish contact ring, followed by the smooth glossy punt bowl and central dome
     base_profile = [
-        (R_body * 0.695, z_bottom + 0.0002),
-        (R_body * 0.675, z_bottom),
-        (R_body * 0.640, z_bottom),
-        (R_body * 0.605, z_bottom + 0.0002),
-        (R_body * 0.575, z_bottom + 0.0012),
-        (R_body * 0.535, z_bottom + 0.0040),
-        (R_body * 0.485, z_bottom + 0.0086),
-        (R_body * 0.430, z_bottom + 0.0142),
-        (R_body * 0.370, z_bottom + 0.0196),
-        (R_body * 0.310, z_bottom + 0.0238),
-        (R_body * 0.250, z_bottom + 0.0268),
-        (R_body * 0.195, z_bottom + 0.0288),
-        (R_body * 0.145, z_bottom + 0.0306),
-        (R_body * 0.095, z_bottom + 0.0320),
-        (R_body * 0.045, z_bottom + 0.0328),
+        (R_body * 0.915, z_bottom + 0.0003),
+        (R_body * 0.895, z_bottom),
+        (R_body * 0.855, z_bottom),
+        (R_body * 0.815, z_bottom + 0.0002),
+        (R_body * 0.775, z_bottom + 0.0014),
+        (R_body * 0.720, z_bottom + 0.0044),
+        (R_body * 0.655, z_bottom + 0.0092),
+        (R_body * 0.580, z_bottom + 0.0154),
+        (R_body * 0.500, z_bottom + 0.0222),
+        (R_body * 0.420, z_bottom + 0.0282),
+        (R_body * 0.340, z_bottom + 0.0328),
+        (R_body * 0.265, z_bottom + 0.0360),
+        (R_body * 0.195, z_bottom + 0.0380),
+        (R_body * 0.130, z_bottom + 0.0394),
+        (R_body * 0.065, z_bottom + 0.0402),
     ]
 
     rings = []
@@ -171,7 +175,7 @@ def create_bottle_base_object(name, segments=128):
             ring.append(bm.verts.new((x, y, z)))
         rings.append(ring)
 
-    center_v = bm.verts.new((0.0, 0.0, z_bottom + 0.0332))
+    center_v = bm.verts.new((0.0, 0.0, z_bottom + 0.0406))
 
     def planar_uv(v):
         # Looking at the bottle bottom from -Z (tilted up): +X is right, -Y is up
