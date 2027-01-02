@@ -77,7 +77,7 @@ function syncStage() {
   frame = 0;
   if (!motion.matches) return;
   const range = scrollRange();
-  const offset = -track.getBoundingClientRect().top;
+  const offset = scene.getBoundingClientRect().top - track.getBoundingClientRect().top;
   const progress = range > 0 ? Math.max(0, offset / range) : 0;
   showStage(Math.min(wines.length - 1, Math.floor(progress * wines.length)));
 }
@@ -90,7 +90,8 @@ function goToStage(stage) {
   if (motion.matches) {
     const trackTop = window.scrollY + track.getBoundingClientRect().top;
     const segment = (stage + .5) / wines.length;
-    window.scrollTo(0, trackTop + scrollRange() * segment);
+    const stickyTop = parseFloat(getComputedStyle(scene).top);
+    window.scrollTo(0, trackTop - stickyTop + scrollRange() * segment);
   }
   showStage(stage);
 }

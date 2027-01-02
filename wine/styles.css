@@ -7,6 +7,7 @@
   --line: #89766966;
   --serif: "Instrument Serif", Georgia, serif;
   --gutter: clamp(24px, 6vw, 96px);
+  --masthead-height: 4.5rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,8 +49,8 @@ button:hover, a:hover { color: var(--wine); }
 
 .story-hero {
   display: grid;
-  grid-template-rows: auto 1fr;
   min-height: 100svh;
+  padding-top: var(--masthead-height);
   background: #f7f3ec;
 }
 .story-hero-body {
@@ -111,11 +112,11 @@ button:hover, a:hover { color: var(--wine); }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  min-height: 100svh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: calc(100svh - var(--masthead-height));
   background: #f2eee6;
 }
-.is-scroll-driven .scene { position: sticky; top: 0; height: 100svh; }
+.is-scroll-driven .scene { position: sticky; top: var(--masthead-height); height: calc(100svh - var(--masthead-height)); }
 .backdrops, .backdrop { position: absolute; inset: 0; }
 .backdrops { z-index: -1; pointer-events: none; }
 .backdrop { opacity: 0; transition: opacity .44s ease-out; }
@@ -123,19 +124,37 @@ button:hover, a:hover { color: var(--wine); }
 .backdrop:nth-child(1) { background: radial-gradient(ellipse at 48% 32%, #fcf3de, #e0c7a5); }
 .backdrop:nth-child(2) { background: radial-gradient(ellipse at 62% 28%, #faf5e8, #dcd3be 65%, #ccc4ac); }
 .backdrop:nth-child(3) { background: radial-gradient(ellipse at 44% 30%, #f1f0e9, #b9c4cc); }
-.backdrop:nth-child(4) { background: radial-gradient(ellipse at 57% 28%, #f1eee0, #c1c5b0); }
+.backdrop:nth-child(4) { background: radial-gradient(ellipse at 57% 28%, #fbf7e9, #e9ddc4); }
+.backdrop:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(30%, 44svh, 25rem);
+  aspect-ratio: 840 / 1261;
+  background: url("assets/backdrops/patriae-fidelitas.webp") left bottom / contain no-repeat;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, #000 9% 82%, transparent),
+    linear-gradient(to bottom, transparent, #000 9% 93%, transparent);
+  mask-composite: intersect;
+}
 .backdrop:nth-child(5) { background: radial-gradient(ellipse at 57% 34%, #fbf0df, #dcb5a5); }
 
 .masthead {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  inset-inline: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-inline: var(--gutter);
-  padding-block: clamp(14px, 2.6vh, 28px);
+  height: var(--masthead-height);
+  padding-inline: var(--gutter);
+  background: rgba(246, 242, 234, .88);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.story-hero .masthead { padding-block: clamp(22px, calc(2.6vh + 8px), 36px); }
 .masthead a { display: block; padding-block: 8px; }
 .masthead img { display: block; width: clamp(134px, 15vw, 215px); height: auto; }
 .masthead-nav { display: flex; gap: clamp(16px, 3vw, 32px); font-size: 14px; }
@@ -202,7 +221,7 @@ noscript .wine-error { background: var(--ivory); }
 .wine-index button:hover, .wine-index button[aria-current] { color: var(--wine); }
 .wine-index button[aria-current]::before { background: currentColor; }
 
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; scroll-padding-top: var(--masthead-height); }
 body:has(.notes-drawer[open]) { overflow: hidden; }
 .notes-drawer {
   position: fixed;
@@ -300,6 +319,11 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
   .story-intro h1 { font-size: clamp(51px, 13vw, 76px); text-wrap: initial; }
   .story-intro p { margin-top: 15px; font-size: 14px; line-height: 1.55; }
   .story-actions { margin-top: 11px; }
+  .backdrop:nth-child(4)::before {
+    bottom: calc(144px + clamp(10px, 2.5vh, 25px));
+    width: min(35%, 23svh);
+    opacity: .84;
+  }
   .scene-body { grid-template-rows: minmax(0, 1fr) 100px; }
   .wine-stage { width: 100%; max-width: 440px; min-height: 275px; }
   .is-scroll-driven .wine-stage { min-height: 0; }
