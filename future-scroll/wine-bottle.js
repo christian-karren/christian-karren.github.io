@@ -175,11 +175,13 @@ function createTastingRoomEnvironment(THREE, renderer) {
 }
 
 /**
- * Dedicated reflection environment for the concave bottle punt (`BottleBase`) only.
- * Places broad, bright sweeping room cards in the forward/lower hemisphere so tilting the
- * bottle up reveals realistic sweeping glass reflections across the punt bowl and soft
- * highlights on the knurled ring, `75cl`/`63mm` lettering, and center `S` stamp — without
- * altering a single pixel of the approved front view.
+ * Dedicated reflection environment for the real 3D modeled bottle bottom (`BottleBase` +
+ * `BottleBaseMarks`) only. Painted entirely onto a smooth equirectangular spherical dome
+ * (zero rectangular cards or stacked narrow bands) so:
+ * - each of the 68 fat slanted black-glass ribs catches ONE soft glint,
+ * - the wide outer punt slope carries a faint broad sheen,
+ * - the inner-well step catches a soft circular ring of light, and
+ * - angled 45° views stay completely organic with zero boxy outlines.
  */
 function createPuntBaseEnvironment(THREE, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,58 +189,72 @@ function createPuntBaseEnvironment(THREE, renderer) {
 
   const envScene = new THREE.Scene();
 
-  const domeGeo = new THREE.SphereGeometry(28, 32, 16);
+  // Smooth equirectangular HDR-like studio dome canvas (512x256, pure cosine-feathered fields)
+  const w = 512;
+  const h = 256;
+  const domeCanvas = document.createElement('canvas');
+  domeCanvas.width = w;
+  domeCanvas.height = h;
+  const dctx = domeCanvas.getContext('2d');
+  const img = dctx.createImageData(w, h);
+
+  for (let y = 0; y < h; y++) {
+    // lat in [-pi/2, +pi/2], where -pi/2 is straight below (-Y) and +pi/2 is straight above (+Y)
+    const v = (y + 0.5) / h;
+    const lat = (0.5 - v) * Math.PI;
+    // Continuous 360-degree soft latitude bands:
+    // 1. Faint broad room sheen across the outer punt slope (keeps glass deeply black, not silver)
+    const slopeSheen = 0.048 * Math.exp(-Math.pow((lat + 0.42) / 0.36, 2));
+    // 2. Soft continuous ring of light right at the inner-well step & beveled 75cl/63mm/S marks
+    const stepRing = 0.16 * Math.exp(-Math.pow((lat - 0.62) / 0.16, 2));
+
+    for (let x = 0; x < w; x++) {
+      const u = (x + 0.5) / w;
+      const lon = (u - 0.5) * 2.0 * Math.PI;
+
+      // Two soft-feathered curved room catchlights (zero boxy edges at any tilt)
+      const dLon1 = Math.atan2(Math.sin(lon - 0.55), Math.cos(lon - 0.55));
+      const arc1 = 0.58 * Math.exp(-Math.pow(dLon1 / 0.78, 2)) * Math.exp(-Math.pow((lat + 0.50) / 0.18, 2));
+
+      const dLon2 = Math.atan2(Math.sin(lon + 2.15), Math.cos(lon + 2.15));
+      const arc2 = 0.30 * Math.exp(-Math.pow(dLon2 / 0.85, 2)) * Math.exp(-Math.pow((lat - 0.44) / 0.20, 2));
+
+      // Single smooth grazing rim highlight so every fat slanted rib catches ONE crisp glint
+      const ribWrap = 0.24 * (0.55 + 0.45 * Math.cos(lon - 0.35)) * Math.exp(-Math.pow((lat + 0.06) / 0.18, 2));
+
+      // Deep dark black-glass base tone + smooth additive lighting
+      const lum = 0.006 + slopeSheen + stepRing + arc1 + arc2 + ribWrap;
+      const r = Math.min(255, Math.round(255 * Math.pow(Math.min(1.0, lum * 1.01), 1 / 2.2)));
+      const g = Math.min(255, Math.round(255 * Math.pow(Math.min(1.0, lum * 1.00), 1 / 2.2)));
+      const b = Math.min(255, Math.round(255 * Math.pow(Math.min(1.0, lum * 0.96), 1 / 2.2)));
+
+      const idx = (y * w + x) * 4;
+      img.data[idx] = r;
+      img.data[idx + 1] = g;
+      img.data[idx + 2] = b;
+      img.data[idx + 3] = 255;
+    }
+  }
+  dctx.putImageData(img, 0, 0);
+
+  const domeTex = new THREE.CanvasTexture(domeCanvas);
+  domeTex.colorSpace = THREE.SRGBColorSpace;
+  domeTex.mapping = THREE.EquirectangularReflectionMapping;
+
+  const domeGeo = new THREE.SphereGeometry(28, 48, 24);
   const domeMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#282520'),
+    map: domeTex,
+    color: new THREE.Color().setRGB(1.05, 1.04, 1.01),
+    toneMapped: false,
     side: THREE.BackSide,
   });
   envScene.add(new THREE.Mesh(domeGeo, domeMat));
 
-  const cardTex = createSoftCardTexture(THREE, 1.0, '#fdfaf5');
-  const brightMat = new THREE.MeshBasicMaterial({
-    map: cardTex,
-    color: new THREE.Color().setRGB(2.8, 2.72, 2.60),
-    toneMapped: false,
-  });
-  const midMat = new THREE.MeshBasicMaterial({
-    map: cardTex,
-    color: new THREE.Color().setRGB(1.75, 1.68, 1.58),
-    toneMapped: false,
-  });
-
-  // Concave punt walls slope ~35-55°, so straight-on rays reflect radially around the XY equator
-  // (z ≈ -2..+3). Placing broad sweeping room panels around the equator fills the bowl with
-  // bright curved glass reflections and lights up the embossed `75cl` / `63mm` markings cleanly.
-  const panels = [
-    // Broad sweeping equatorial arcs (left, right, top, bottom around z ≈ 0..+2)
-    { w: 12.0, h: 8.0, pos: [6.8, 2.4, 1.4], mat: brightMat },
-    { w: 12.0, h: 8.0, pos: [-6.8, -2.0, 1.2], mat: brightMat },
-    { w: 11.0, h: 7.5, pos: [-2.2, 6.8, 1.6], mat: brightMat },
-    { w: 11.0, h: 7.5, pos: [2.6, -6.8, 1.6], mat: midMat },
-    // Back-equator sweep for steeper inner punt slopes
-    { w: 12.0, h: 8.0, pos: [5.5, -3.5, -3.2], mat: midMat },
-    { w: 12.0, h: 8.0, pos: [-5.5, 3.5, -3.2], mat: midMat },
-    // Gentle forward fill for the center dome & thin S stamp
-    { w: 6.5, h: 5.0, pos: [1.6, 2.2, 6.6], mat: midMat },
-  ];
-  const geos = [];
-  for (const p of panels) {
-    const g = new THREE.PlaneGeometry(p.w, p.h);
-    geos.push(g);
-    const m = new THREE.Mesh(g, p.mat);
-    m.position.set(p.pos[0], p.pos[1], p.pos[2]);
-    m.lookAt(0, 0, 0);
-    envScene.add(m);
-  }
-
-  const baseEnvRT = pmrem.fromScene(envScene, 0.04);
+  const baseEnvRT = pmrem.fromScene(envScene, 0.035);
 
   domeGeo.dispose();
+  domeTex.dispose();
   domeMat.dispose();
-  cardTex.dispose();
-  brightMat.dispose();
-  midMat.dispose();
-  for (const g of geos) g.dispose();
   pmrem.dispose();
 
   return baseEnvRT;
@@ -405,27 +421,18 @@ async function initWineBottle(stageEl) {
         const matName = obj.material.name || '';
 
         if (name.includes('BottleBase') || matName.includes('BurgundyGlassBase')) {
-          const baseNormal = obj.material.normalMap || null;
-          const normalScaleSignY = obj.material.normalScale ? (Math.sign(obj.material.normalScale.y) || 1) : 1;
-          if (baseNormal) {
-            baseNormal.anisotropy = maxAniso;
-            baseNormal.needsUpdate = true;
-          }
           obj.material.dispose();
           obj.material = new THREE.MeshPhysicalMaterial({
-            color: new THREE.Color(0x0b100b),
-            roughness: 0.055,
+            color: new THREE.Color(0x090d09),
+            roughness: 0.065,
             metalness: 0.0,
             ior: 1.52,
-            reflectivity: 0.92,
+            reflectivity: 0.94,
             clearcoat: 1.0,
             clearcoatRoughness: 0.045,
             envMap: baseEnvRT.texture,
-            envMapIntensity: 1.45,
-            normalMap: baseNormal,
-            normalScale: new THREE.Vector2(0.85, 0.85 * normalScaleSignY),
-            clearcoatNormalMap: baseNormal,
-            clearcoatNormalScale: new THREE.Vector2(0.80, 0.80 * normalScaleSignY),
+            envMapIntensity: 1.25,
+            side: name.includes('Marks') ? THREE.DoubleSide : THREE.FrontSide,
           });
         } else if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
@@ -450,18 +457,11 @@ async function initWineBottle(stageEl) {
           mat.polygonOffsetUnits = -8;
           obj.renderOrder = 2;
           if (mat.normalScale) mat.normalScale.set(0.55, 0.55);
-          const isFrontLabel = name.includes('FrontLabel') || matName.includes('FrontLabel');
           for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
             if (mat[mapKey]) {
               mat[mapKey].wrapS = THREE.ClampToEdgeWrapping;
               mat[mapKey].wrapT = THREE.ClampToEdgeWrapping;
-              if (mapKey === 'map' && isFrontLabel) {
-                mat[mapKey].generateMipmaps = false;
-                mat[mapKey].minFilter = THREE.LinearFilter;
-                mat[mapKey].magFilter = THREE.LinearFilter;
-              } else {
-                mat[mapKey].anisotropy = maxAniso;
-              }
+              mat[mapKey].anisotropy = maxAniso;
               mat[mapKey].needsUpdate = true;
             }
           }
@@ -544,6 +544,7 @@ async function initWineBottle(stageEl) {
     return Math.max(MIN_PITCH, Math.min(MAX_PITCH, x));
   }
 
+  let lastActivePreset = null;
   function updatePresetState() {
     const a = normAngle(rotY);
     let active = 'front';
@@ -552,6 +553,8 @@ async function initWineBottle(stageEl) {
     const dBack = Math.abs(a - Math.PI);
     if (dBack < dFront && dBack < dSide) active = 'back';
     else if (dSide < dFront && dSide < dBack) active = 'side';
+    if (active === lastActivePreset) return;
+    lastActivePreset = active;
     for (const btn of viewButtons) {
       btn.setAttribute('aria-pressed', btn.dataset.wineView === active ? 'true' : 'false');
     }
