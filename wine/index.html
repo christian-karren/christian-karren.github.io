@@ -26,15 +26,17 @@
     <div class="curtain" aria-hidden="true">
       <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="">
     </div>
+    <header class="masthead">
+      <a href="#top" aria-label="Back to the Land of Promise introduction">
+        <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
+      </a>
+      <nav class="masthead-nav" aria-label="Wine page">
+        <a href="#visit">Visit</a>
+        <a href="#wines">Buy</a>
+      </nav>
+    </header>
     <main>
       <section class="story-hero" aria-labelledby="story-hero-title">
-        <header class="masthead">
-          <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
-          <nav class="masthead-nav" aria-label="Wine page">
-            <a href="#visit">Visit</a>
-            <a href="#wines">Buy</a>
-          </nav>
-        </header>
         <div class="story-hero-body">
           <div class="story-intro">
             <h1 id="story-hero-title">Pursuing the American Dream</h1>
@@ -81,16 +83,6 @@
             <div class="backdrop"></div>
             <div class="backdrop"></div>
           </div>
-          <header class="masthead">
-            <a href="#" aria-label="Back to the Land of Promise introduction">
-              <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
-            </a>
-            <nav class="masthead-nav" aria-label="Wine page">
-              <a href="#visit">Visit</a>
-              <a href="#wines">Buy</a>
-            </nav>
-          </header>
-
           <div class="scene-body">
             <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=12">
               <div class="wine-canvas-wrap" role="group" aria-label="3D Deo Favente bottle. Drag or use the arrow keys to inspect; Space toggles rotation." tabindex="0">
@@ -119,7 +111,7 @@
         </div>
       </section>
 
-      <section class="editorial editorial-awards" aria-labelledby="awards-title">
+      <section class="editorial editorial-awards" id="awards" aria-labelledby="awards-title">
         <div class="editorial-inner">
           <p class="eyebrow">Terra de Promissio · Sonoma Coast</p>
           <h2 id="awards-title">Grand Cru of Sonoma County</h2>
@@ -170,7 +162,7 @@
         </div>
       </section>
 
-      <section class="editorial editorial-list" aria-labelledby="mailing-title">
+      <section class="editorial editorial-list" id="list" aria-labelledby="mailing-title">
         <div class="editorial-inner">
           <h2 id="mailing-title">Join Our Mailing List</h2>
           <p class="editorial-lead">Hear about new releases, vineyard events, and mailing-list-only wines. Our limited releases are allocated almost exclusively to members of the list.</p>

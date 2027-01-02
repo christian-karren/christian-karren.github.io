@@ -7,6 +7,7 @@
   --line: #89766966;
   --serif: "Instrument Serif", Georgia, serif;
   --gutter: clamp(24px, 6vw, 96px);
+  --masthead-height: 4.5rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,8 +49,8 @@ button:hover, a:hover { color: var(--wine); }
 
 .story-hero {
   display: grid;
-  grid-template-rows: auto 1fr;
   min-height: 100svh;
+  padding-top: var(--masthead-height);
   background: #f7f3ec;
 }
 .story-hero-body {
@@ -111,11 +112,11 @@ button:hover, a:hover { color: var(--wine); }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  min-height: 100svh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: calc(100svh - var(--masthead-height));
   background: #f2eee6;
 }
-.is-scroll-driven .scene { position: sticky; top: 0; height: 100svh; }
+.is-scroll-driven .scene { position: sticky; top: var(--masthead-height); height: calc(100svh - var(--masthead-height)); }
 .backdrops, .backdrop { position: absolute; inset: 0; }
 .backdrops { z-index: -1; pointer-events: none; }
 .backdrop { opacity: 0; transition: opacity .44s ease-out; }
@@ -127,15 +128,20 @@ button:hover, a:hover { color: var(--wine); }
 .backdrop:nth-child(5) { background: radial-gradient(ellipse at 57% 34%, #fbf0df, #dcb5a5); }
 
 .masthead {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  inset-inline: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-inline: var(--gutter);
-  padding-block: clamp(14px, 2.6vh, 28px);
+  height: var(--masthead-height);
+  padding-inline: var(--gutter);
+  background: rgba(246, 242, 234, .88);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.story-hero .masthead { padding-block: clamp(22px, calc(2.6vh + 8px), 36px); }
 .masthead a { display: block; padding-block: 8px; }
 .masthead img { display: block; width: clamp(134px, 15vw, 215px); height: auto; }
 .masthead-nav { display: flex; gap: clamp(16px, 3vw, 32px); font-size: 14px; }
@@ -202,7 +208,7 @@ noscript .wine-error { background: var(--ivory); }
 .wine-index button:hover, .wine-index button[aria-current] { color: var(--wine); }
 .wine-index button[aria-current]::before { background: currentColor; }
 
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; scroll-padding-top: var(--masthead-height); }
 body:has(.notes-drawer[open]) { overflow: hidden; }
 .notes-drawer {
   position: fixed;
