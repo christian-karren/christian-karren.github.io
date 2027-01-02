@@ -118,26 +118,6 @@ button:hover, a:hover { color: var(--wine); }
   object-fit: contain;
   background: #fffcf5;
 }
-.postcard-footer, .postcard-controls { display: flex; align-items: center; }
-.postcard-footer {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 18px;
-}
-.postcard-count { margin-right: 6px; font-variant-numeric: tabular-nums; }
-.postcard-controls { color: var(--muted); font-size: 12px; }
-.postcard-controls button { min-width: 36px; min-height: 44px; text-decoration: none; }
-.postcard-controls button:not(.postcard-play) { font-size: 16px; }
-.postcard-controls .postcard-play { min-width: 45px; text-decoration: underline; }
-.postcard-announcement {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-  white-space: nowrap;
-}
 
 .scene-track.is-scroll-driven { height: 535svh; }
 .scene {
@@ -332,8 +312,6 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
   .story-intro h1 { font-size: clamp(51px, 13vw, 76px); text-wrap: initial; }
   .story-intro p { margin-top: 15px; font-size: 14px; line-height: 1.55; }
   .story-actions { margin-top: 11px; }
-  .postcard-footer { margin-top: 12px; }
-  .postcard-footer .eyebrow { font-size: 10px; }
   .scene-body { grid-template-rows: minmax(0, 1fr) 100px; }
   .wine-stage { width: 100%; max-width: 440px; min-height: 275px; }
   .is-scroll-driven .wine-stage { min-height: 0; }
