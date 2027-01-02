@@ -347,19 +347,26 @@ async function initWineBottle(stageEl) {
           });
         } else if (name.includes('FrontLabel') || name.includes('BackLabel') || matName.includes('Label')) {
           const mat = obj.material;
-          mat.color.setHex(0xfbf6ec);
+          mat.color.setHex(0xffffff);
           mat.roughness = 0.90;
           mat.metalness = 0.0;
           mat.envMapIntensity = 0.10;
           mat.polygonOffset = true;
           mat.polygonOffsetFactor = -1;
           mat.polygonOffsetUnits = -1;
-          if (mat.normalScale) mat.normalScale.set(0.36, 0.36);
+          if (mat.normalScale) mat.normalScale.set(0.48, 0.48);
+          const isFrontLabel = name.includes('FrontLabel') || matName.includes('FrontLabel');
           for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
             if (mat[mapKey]) {
               mat[mapKey].wrapS = THREE.ClampToEdgeWrapping;
               mat[mapKey].wrapT = THREE.ClampToEdgeWrapping;
-              mat[mapKey].anisotropy = maxAniso;
+              if (mapKey === 'map' && isFrontLabel) {
+                mat[mapKey].generateMipmaps = false;
+                mat[mapKey].minFilter = THREE.LinearFilter;
+                mat[mapKey].magFilter = THREE.LinearFilter;
+              } else {
+                mat[mapKey].anisotropy = maxAniso;
+              }
               mat[mapKey].needsUpdate = true;
             }
           }
