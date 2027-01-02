@@ -544,6 +544,7 @@ async function initWineBottle(stageEl) {
     return Math.max(MIN_PITCH, Math.min(MAX_PITCH, x));
   }
 
+  let lastActivePreset = null;
   function updatePresetState() {
     const a = normAngle(rotY);
     let active = 'front';
@@ -552,6 +553,8 @@ async function initWineBottle(stageEl) {
     const dBack = Math.abs(a - Math.PI);
     if (dBack < dFront && dBack < dSide) active = 'back';
     else if (dSide < dFront && dSide < dBack) active = 'side';
+    if (active === lastActivePreset) return;
+    lastActivePreset = active;
     for (const btn of viewButtons) {
       btn.setAttribute('aria-pressed', btn.dataset.wineView === active ? 'true' : 'false');
     }
