@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="Discover 2023 Deo Favente, an estate-grown Pinot Noir from the Terra de Promissio vineyard.">
-    <title>2023 Deo Favente</title>
+    <meta name="description" content="Explore five Land of Promise wines and the stories behind them.">
+    <title>Land of Promise Wines</title>
     <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,42 +27,145 @@
       <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="">
     </div>
     <main>
-      <section class="scene-track" aria-labelledby="wine-title">
+      <section class="scene-track" aria-label="Land of Promise wine collection">
         <div class="scene">
+          <div class="backdrops" aria-hidden="true">
+            <div class="backdrop is-active"></div>
+            <div class="backdrop"></div>
+            <div class="backdrop"></div>
+            <div class="backdrop"></div>
+            <div class="backdrop"></div>
+            <div class="backdrop"></div>
+          </div>
           <header class="masthead">
-            <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
-            <a href="#acquire">Buy</a>
+            <a href="#" aria-label="Land of Promise wines, introduction">
+              <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
+            </a>
+            <span>Estate-grown wines</span>
           </header>
 
           <div class="scene-body">
             <div class="wine-intro">
-              <h1 id="wine-title">2023 Deo Favente</h1>
+              <h1>The wines</h1>
               <p>For over 25 years, our family has been pursuing the American Dream. Land of Promise produces premium estate-grown wines sourced from our award-winning Terra de Promissio vineyard.</p>
             </div>
             <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=12">
-              <div class="wine-canvas-wrap">
+              <div class="wine-canvas-wrap" role="group" aria-label="3D Deo Favente bottle. Drag or use the arrow keys to inspect; Space toggles rotation." tabindex="0">
                 <p class="wine-loader" role="status">Loading bottle…</p>
               </div>
               <noscript><p class="wine-error">The 3D bottle preview requires JavaScript.</p></noscript>
             </div>
-            <ul class="tasting-notes" aria-label="Tasting notes">
-              <li class="is-active">Wild Strawberry</li>
-              <li>Blood Orange</li>
-              <li>Rhubarb</li>
-            </ul>
+            <div class="wine-caption">
+              <p class="scene-cue" hidden><span>Scroll to explore</span><span>Select a wine</span></p>
+              <div class="wine-details" hidden>
+                <h2 class="wine-name"></h2>
+                <div class="wine-actions">
+                  <button type="button" class="notes-button" aria-haspopup="dialog" aria-controls="wine-notes">Tribute &amp; Notes</button>
+                  <button type="button" class="buy-button">Buy</button>
+                </div>
+                <p class="purchase-note" role="status"></p>
+              </div>
+            </div>
+          </div>
+          <nav class="wine-index" aria-label="Choose a wine" hidden>
+            <button type="button" aria-label="01 Terra de Promissio">01</button>
+            <button type="button" aria-label="02 Deo Favente">02</button>
+            <button type="button" aria-label="03 E Pluribus Unum">03</button>
+            <button type="button" aria-label="04 Patriae Fidelitas">04</button>
+            <button type="button" aria-label="05 Lux Libertas">05</button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="editorial editorial-awards" aria-labelledby="awards-title">
+        <div class="editorial-inner">
+          <p class="eyebrow">Terra de Promissio · Sonoma Coast</p>
+          <h2 id="awards-title">Grand Cru of Sonoma County</h2>
+          <p class="editorial-lead">Our family’s Terra de Promissio estate is Sonoma County’s most vineyard-designated Pinot Noir site. Its 50 acres overlook the Petaluma River, with the first vines planted in 2002. Sonoma Magazine named it one of only 20 Grand Cru vineyards out of 1,800 in the county.</p>
+          <div class="editorial-grid awards-grid">
+            <article>
+              <p class="eyebrow">Wine Spectator · 95 points</p>
+              <h3>2011 Wine of the Year</h3>
+              <p>The 2009 Kosta Browne Sonoma Coast Pinot Noir, the first Sonoma County Pinot Noir to win the honor, was made with grapes from Terra de Promissio and two other vineyards.</p>
+            </article>
+            <article>
+              <p class="eyebrow">Wine Enthusiast</p>
+              <h3>97 points</h3>
+              <p>2018 Williams Selyem Terra de Promissio Pinot Noir. Wine Enthusiast also awarded 96 points to Senses and 95 to Domaine Della for their Terra de Promissio wines.</p>
+            </article>
+            <article>
+              <p class="eyebrow">Wine Business Monthly</p>
+              <h3>Hot Brand of the Year</h3>
+              <p>Land of Promise, our family’s estate-grown wine label.</p>
+            </article>
+          </div>
+          <div class="editorial-foot">
+            <p>Cool wind and fog from the Petaluma Gap slow ripening, and rows are farmed to each winemaker’s specifications. Kosta Browne, Kistler, Williams Selyem, Gary Farrell, Castello di Amorosa, Domaine Della, Dutcher Crossing, The Calling, Metzker, and Waypoint have all sourced fruit from the vineyard.</p>
+            <p><a href="https://www.terradepromissio.com/">Explore Terra de Promissio</a> <a href="https://www.landofpromisewine.com/awards">See awards and press</a></p>
           </div>
         </div>
       </section>
 
-      <section class="acquire" id="acquire" aria-labelledby="purchase-title">
-        <div class="purchase">
-          <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="Land of Promise">
-          <h2 id="purchase-title">2023 Deo Favente</h2>
-          <button type="button" class="buy-button" hidden>Buy</button>
-          <p class="purchase-note" role="status"></p>
-          <noscript><p>Online ordering coming soon.</p></noscript>
+      <section class="editorial editorial-visit" aria-labelledby="visit-title">
+        <div class="editorial-inner">
+          <p class="eyebrow">Fredericksburg, Texas · By appointment</p>
+          <h2 id="visit-title">Visit Our Ranch House &amp; Vineyard</h2>
+          <p class="editorial-lead">Seven minutes north of Main Street, next door to Boot Ranch, join us for a private, seated tasting at 4800 Ranch Rd 965. Your host welcomes you inside our restored Texas Ranch House or, weather permitting, in one of our elevated outdoor spaces at the vineyard. Seatings are at 11 am, 1 pm, and 3 pm for guests 21 and older.</p>
+          <div class="editorial-grid visit-grid">
+            <article>
+              <h3>“Stars &amp; Stripes” Wine Tasting</h3>
+              <p>A guided tasting of wines from our library, with stories about the vineyard sites, winemaking techniques, and each wine’s character.</p>
+              <p class="experience-time">60–75 min · $50 per guest · Parties of 2–6</p>
+            </article>
+            <article>
+              <h3>Private Reception Tasting</h3>
+              <p>A private, reception-style tasting for larger groups and special celebrations.</p>
+              <p class="experience-time">120 min · $80 per guest · Groups of 7–24</p>
+            </article>
+          </div>
+          <button type="button" class="reserve-button" hidden>Reserve</button>
+          <p class="action-note reserve-note" role="status"></p>
         </div>
       </section>
+
+      <section class="editorial editorial-list" aria-labelledby="mailing-title">
+        <div class="editorial-inner">
+          <h2 id="mailing-title">Join Our Mailing List</h2>
+          <p class="editorial-lead">Hear about new releases, vineyard events, and mailing-list-only wines. Our limited releases are allocated almost exclusively to members of the list.</p>
+          <form class="mailing-form" hidden>
+            <label for="mailing-email">Email address</label>
+            <div class="mailing-fields">
+              <input id="mailing-email" type="email" autocomplete="email" required>
+              <button type="submit">Join List</button>
+            </div>
+          </form>
+          <p class="action-note mailing-note" role="status"></p>
+        </div>
+      </section>
+
+      <dialog id="wine-notes" class="notes-drawer" aria-labelledby="notes-title">
+        <div class="drawer-content">
+          <header class="drawer-header">
+            <h2 id="notes-title"></h2>
+            <form method="dialog">
+              <button type="submit" autofocus>Close</button>
+            </form>
+          </header>
+          <section aria-labelledby="tribute-title">
+            <h3 id="tribute-title">Our Tribute</h3>
+            <div class="tribute-copy"></div>
+          </section>
+          <section aria-labelledby="description-title">
+            <h3 id="description-title">Wine Description</h3>
+            <p class="description-copy"></p>
+          </section>
+          <button type="button" class="buy-button">Buy</button>
+          <p class="purchase-note" role="status"></p>
+        </div>
+      </dialog>
     </main>
+    <footer class="site-footer">
+      <p><span>4800 Ranch Rd 965, Fredericksburg, TX 78624</span><span>(830) 800-4888</span><span>hello@landofpromisewine.com</span></p>
+    </footer>
   </body>
 </html>
