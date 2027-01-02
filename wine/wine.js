@@ -5,8 +5,6 @@ const wines = [
       'Land of Promise is a story of an immigrant family pursuing the American dream with hard work and sacrifices made along the way. Our ultimate goal is to create a wine, which expresses the unique terroir of our vineyard, Terra de Promissio, the commitment and passion of three generations who farm it, and the promise of this land.',
     ],
     description: 'This wine is a blend of our signature clones 115 and 777, which have rich history of producing award-winning wines. Handpicked in the middle of harvesting season, grapes were de-stemmed and cold soaked at low temperatures for 4 days to delay the fermentation and to extract color and flavor from grape skins. After the primary fermentation, the wine was inoculated with French yeast and went though the malolactic fermentation in the barrel, aging for 18 months. A dark ruby colored wine with flavors of tart cherry, blackberry, and subtle hint of Earl Grey tea; it is a highly appealing Pinot Noir.',
-    clones: '115 and 777',
-    alcohol: '14.2%',
   },
   {
     name: 'Deo Favente',
@@ -15,8 +13,6 @@ const wines = [
       'This wine from our vineyard, Terra de Promissio, is our tribute to the Almighty God, His guidance and providence, which our family witnessed on our journey to the Land of Promise.',
     ],
     description: 'There was a minimal involvement in the winemaking process of this blend. Hand-picked in the beginning of harvesting season, the de-stemmed fruit fermented on its natural yeast, present in our vineyard. Aged for 11 months in French barrels, the wine was bottled unfiltered to preserve flavors of wild strawberry, blood orange and rhubarb. Light and similar to high-end Burgundy in style, this blend is complex and spiritual.',
-    clones: '777',
-    alcohol: '13.2%',
   },
   {
     name: 'E Pluribus Unum',
@@ -26,8 +22,6 @@ const wines = [
       'OUT OF MANY, ONE',
     ],
     description: 'This wine contains all clones grown at Terra de Promissio vineyard, handpicked in the beginning of harvesting season. It was created to celebrate and compliment flavors of any ethnic food it is served with, from Indian and Thai to Mexican and Italian. This blend has beautiful aromas of cassis and lavender, building slowly on the palate in delicate layers of complexity. The lengthy finish is defined in black cherry and Middle Eastern pomegranate, with hint of white pepper and black tea.',
-    clones: '777, 115, 943, 90 and Calera',
-    alcohol: '13.6%',
   },
   {
     name: 'Patriae Fidelitas',
@@ -36,8 +30,6 @@ const wines = [
       'With a spirit of pride and gratitude, we honor and salute the United States Armed Forces for their loyal and valiant service. May God bless you!',
     ],
     description: 'Handpicked at the end of harvesting season, de-stemmed grapes fermented in the barrels to achieve a rounder mouth feel to the final wine. This richly textured Pinot Noir is fruit-forward, intense and complex. On the palate, it is fulsome and velvety, coating the mid-palate with flavors of ripe strawberry, clove, and a touch of tobacco on the lengthy finish. This is a big, yet balanced, Pinot Noir of supreme expressiveness and wholesomeness.',
-    clones: '97 and 943',
-    alcohol: '14.8%',
   },
   {
     name: 'Lux Libertas',
@@ -46,8 +38,6 @@ const wines = [
       'With this wine, we celebrate the Light of Liberty that Texas is to our country and to the world.',
     ],
     description: 'This Texas Hill Country white blend—67% Roussanne, 21% Muscat Canelli, and 10% Orange Muscat—offers a beautifully layered tasting experience that’s both aromatic and texturally rich. On the nose, it bursts with notes of white peach, honeysuckle, orange blossom, and a touch of jasmine, while hints of chamomile and beeswax from the Roussanne add depth. The palate opens with a slightly off-dry entry, featuring flavors of candied orange peel, ripe apricot, and tangerine, followed by a creamy mid-palate of pear, melon, and subtle almond. Roussanne contributes a rounded, waxy mouthfeel and a hint of spice, balanced by the bright citrus acidity and floral lift from the Muscats. The finish is medium-long, lingering with nectarine, honey, and a whisper of herbal minerality—a reflection of its Hill Country roots.',
-    blend: '67% Roussanne, 21% Muscat Canelli, and 10% Orange Muscat',
-    alcohol: '13.8%',
   },
 ];
 
@@ -138,9 +128,6 @@ detailsTrigger.addEventListener('click', () => {
     return paragraph;
   }));
   drawer.querySelector('.description-copy').textContent = wine.description;
-  drawer.querySelector('.composition-label').textContent = wine.clones ? 'Clones' : 'Composition';
-  drawer.querySelector('.composition-value').textContent = wine.clones ?? wine.blend;
-  drawer.querySelector('.alcohol-value').textContent = wine.alcohol;
   drawerNote.textContent = '';
   drawer.showModal();
   drawer.scrollTop = 0;

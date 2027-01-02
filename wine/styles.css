@@ -12,7 +12,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--ivory); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
-h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 button, input { font: inherit; }
 button {
@@ -78,7 +78,7 @@ button:hover, a:hover { color: var(--wine); }
 }
 .masthead a { display: block; padding-block: 8px; }
 .masthead img { display: block; width: clamp(134px, 15vw, 215px); height: auto; }
-.masthead span, .eyebrow, .scene-cue, .notes-drawer h3, .wine-specs dt {
+.masthead span, .eyebrow, .scene-cue, .notes-drawer h3 {
   color: var(--muted);
   font-size: 11px;
   font-weight: 550;
@@ -186,18 +186,10 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
 .drawer-header h2 { font-size: clamp(40px, 4.1vw, 58px); }
 .drawer-header button { padding-top: 0; font-size: 14px; }
 .drawer-content section { margin-top: 28px; }
-.drawer-content h3, .wine-specs dt { margin-bottom: 7px; }
-.drawer-content section p, .wine-specs { font-size: 14px; }
+.drawer-content h3 { margin-bottom: 7px; }
+.drawer-content section p { font-size: 14px; }
 .tribute-copy p + p { margin-top: 8px; }
-.wine-specs {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px;
-  margin-top: 24px;
-  padding-block: 12px;
-  border-block: 1px solid var(--line);
-}
-.drawer-content > .buy-button { margin-top: 8px; }
+.drawer-content > .buy-button { margin-top: 24px; }
 
 .editorial {
   padding: clamp(52px, 7vw, 105px) var(--gutter);
