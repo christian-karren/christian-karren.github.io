@@ -1,6 +1,30 @@
 const stage = document.querySelector('[data-wine-stage]');
 if (stage) initWineBottle(stage);
 
+function createRoomDomeTexture(THREE) {
+  const w = 256;
+  const h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  // Soft, natural room gradient (ceiling -> warm neutral walls -> dark table/floor)
+  // Glass Fresnel (~4%) scales this down into rich dark antique glass with soft form, never flat black
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0.0, '#7c7a74');
+  g.addColorStop(0.32, '#5c5b56');
+  g.addColorStop(0.55, '#464540');
+  g.addColorStop(0.78, '#2d2b27');
+  g.addColorStop(1.0, '#1c1a17');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createWindowTexture(THREE) {
   const w = 256;
   const h = 384;
@@ -11,25 +35,14 @@ function createWindowTexture(THREE) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
 
-  // Natural 2x2 daylight window panes with soft outer edge and crisp dark mullions
-  const padX = 24;
-  const padY = 24;
-  const gap = 16;
-  const pw = (w - padX * 2 - gap) * 0.5;
-  const ph = (h - padY * 2 - gap) * 0.5;
-
-  ctx.filter = 'blur(6px)';
-  for (let r = 0; r < 2; r++) {
-    for (let col = 0; col < 2; col++) {
-      const x = padX + col * (pw + gap);
-      const y = padY + r * (ph + gap);
-      const g = ctx.createLinearGradient(x, y, x, y + ph);
-      g.addColorStop(0, '#fffdf9');
-      g.addColorStop(1, '#e6ddd0');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, pw, ph);
-    }
-  }
+  // Soft diffused daylight window — gentle gradient, broad soft falloff (never harsh glare)
+  ctx.filter = 'blur(18px)';
+  const g = ctx.createLinearGradient(32, 24, 32, h - 24);
+  g.addColorStop(0, '#ebe6dc');
+  g.addColorStop(0.55, '#d2cbc0');
+  g.addColorStop(1, '#9c968b');
+  ctx.fillStyle = g;
+  ctx.fillRect(36, 28, w - 72, h - 56);
   ctx.filter = 'none';
 
   const tex = new THREE.CanvasTexture(c);
@@ -68,69 +81,72 @@ function createTastingRoomEnvironment(THREE, renderer) {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x050504);
+  envScene.background = new THREE.Color(0x2a2925);
 
-  // Subtle dark room dome with faint warm-olive ambient depth so glass isn't flat jet-black
+  // Soft natural room dome so dark glass reflects gentle room depth instead of solid black
   const domeGeo = new THREE.SphereGeometry(14, 32, 16);
+  const domeTex = createRoomDomeTexture(THREE);
   const domeMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(0x131411),
+    map: domeTex,
+    color: new THREE.Color().setRGB(1.15, 1.15, 1.12),
     side: THREE.BackSide,
+    toneMapped: false,
   });
   envScene.add(new THREE.Mesh(domeGeo, domeMat));
 
-  // Broad, very soft warm room wall bounce behind/beside camera for subtle glass curvature depth
-  const roomTex = createSoftCardTexture(THREE, 1.0, '#d8d2c7');
+  // Broad, soft warm room bounce in front/right for organic glass curvature depth
+  const roomTex = createSoftCardTexture(THREE, 1.0, '#ddd7cc');
   const roomMat = new THREE.MeshBasicMaterial({
     map: roomTex,
-    color: new THREE.Color().setRGB(0.42, 0.41, 0.38),
+    color: new THREE.Color().setRGB(1.18, 1.16, 1.11),
     toneMapped: false,
   });
-  const roomMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 8), roomMat);
-  roomMesh.position.set(1.5, 0.8, 7.2);
+  const roomMesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 9), roomMat);
+  roomMesh.position.set(1.8, 1.0, 7.2);
   roomMesh.lookAt(0, 0, 0);
   envScene.add(roomMesh);
 
-  // Primary natural daylight window (upper-right) with balanced HDR luminance
+  // Primary soft diffused daylight window (upper-right) — restrained so glass never looks "way too shiny"
   const winTex = createWindowTexture(THREE);
   const winMat = new THREE.MeshBasicMaterial({
     map: winTex,
-    color: new THREE.Color().setRGB(3.6, 3.5, 3.35),
+    color: new THREE.Color().setRGB(1.42, 1.39, 1.34),
     toneMapped: false,
   });
-  const winMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.4), winMat);
-  winMesh.position.set(5.4, 2.3, 4.8);
+  const winMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 6.4), winMat);
+  winMesh.position.set(5.6, 2.2, 4.6);
   winMesh.lookAt(0, 0.2, 0);
   envScene.add(winMesh);
 
-  // Secondary narrow rim light on far-left so the dark silhouette edge catches a restrained gleam
-  const rimTex = createSoftCardTexture(THREE, 1.0, '#eef3f9');
+  // Broad soft room wall reflection on the left so the dark left shoulder has natural curved depth
+  const rimTex = createSoftCardTexture(THREE, 1.0, '#e3e5e8');
   const rimMat = new THREE.MeshBasicMaterial({
     map: rimTex,
-    color: new THREE.Color().setRGB(1.35, 1.38, 1.45),
+    color: new THREE.Color().setRGB(1.30, 1.31, 1.33),
     toneMapped: false,
   });
-  const rimMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5.8), rimMat);
-  rimMesh.position.set(-6.4, 1.2, 2.2);
+  const rimMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.8), rimMat);
+  rimMesh.position.set(-6.0, 1.4, 2.8);
   rimMesh.lookAt(0, 0, 0);
   envScene.add(rimMesh);
 
-  // Small overhead skylight catchlight for crisp neck & shoulder curvature
-  const topTex = createSoftCardTexture(THREE, 1.0, '#fffbf4');
+  // Soft overhead room ceiling reflection for smooth neck & shoulder roll-off
+  const topTex = createSoftCardTexture(THREE, 1.0, '#f3eee4');
   const topMat = new THREE.MeshBasicMaterial({
     map: topTex,
-    color: new THREE.Color().setRGB(1.85, 1.82, 1.75),
+    color: new THREE.Color().setRGB(1.15, 1.13, 1.08),
     toneMapped: false,
   });
-  const topMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), topMat);
+  const topMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.8), topMat);
   topMesh.position.set(0.6, 7.2, 2.4);
   topMesh.lookAt(0, 0, 0);
   envScene.add(topMesh);
 
-  // Subtle warm lower table/floor bounce so the rounded heel & recessed punt gleam when tilted up
-  const floorTex = createSoftCardTexture(THREE, 1.0, '#f0e6d6');
+  // Subtle warm lower table/floor bounce so the rounded heel & recessed punt gleam softly when tilted up
+  const floorTex = createSoftCardTexture(THREE, 1.0, '#e8dfd0');
   const floorMat = new THREE.MeshBasicMaterial({
     map: floorTex,
-    color: new THREE.Color().setRGB(0.75, 0.71, 0.64),
+    color: new THREE.Color().setRGB(0.85, 0.80, 0.72),
     toneMapped: false,
   });
   const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), floorMat);
@@ -138,9 +154,10 @@ function createTastingRoomEnvironment(THREE, renderer) {
   floorMesh.lookAt(0, -0.4, 0);
   envScene.add(floorMesh);
 
-  const envRT = pmrem.fromScene(envScene, 0.018);
+  const envRT = pmrem.fromScene(envScene, 0.035);
 
   domeGeo.dispose();
+  domeTex.dispose();
   domeMat.dispose();
   roomTex.dispose();
   roomMat.dispose();
@@ -237,7 +254,7 @@ async function initWineBottle(stageEl) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.96;
   renderer.domElement.className = 'wine-canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
   canvasWrap.prepend(renderer.domElement);
@@ -251,19 +268,19 @@ async function initWineBottle(stageEl) {
   camera.position.set(0, -0.025, 0.86);
   camera.lookAt(0, -0.004, 0);
 
-  // Clean natural studio/room lighting calibrated for warm ivory paper & burgundy foil
-  const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cec0, 1.35);
+  // Directional natural light calibrated to match approved warm ivory label, subtle paper ribbing & muted dark burgundy foil
+  const hemi = new THREE.HemisphereLight(0xfaf4ea, 0xb2a89b, 1.12);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
-  keyLight.position.set(2.4, 2.6, 3.2);
+  const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.62);
+  keyLight.position.set(3.0, 2.2, 2.4);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xeef2f8, 0.50);
-  fillLight.position.set(-3.0, 1.0, 2.0);
+  const fillLight = new THREE.DirectionalLight(0xeef1f5, 0.30);
+  fillLight.position.set(-3.2, 0.8, 1.8);
   scene.add(fillLight);
 
-  const underFill = new THREE.DirectionalLight(0xf6ede0, 0.42);
+  const underFill = new THREE.DirectionalLight(0xf2e8d8, 0.38);
   underFill.position.set(0.5, -2.5, 2.2);
   scene.add(underFill);
 
@@ -319,33 +336,42 @@ async function initWineBottle(stageEl) {
         if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
           obj.material = new THREE.MeshPhysicalMaterial({
-            color: new THREE.Color(0x050906),
-            roughness: 0.046,
+            color: new THREE.Color(0x0b100b),
+            roughness: 0.105,
             metalness: 0.0,
             ior: 1.52,
-            reflectivity: 1.0,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.026,
-            envMapIntensity: 1.15,
+            reflectivity: 0.85,
+            clearcoat: 0.92,
+            clearcoatRoughness: 0.095,
+            envMapIntensity: 1.05,
           });
         } else if (name.includes('FrontLabel') || name.includes('BackLabel') || matName.includes('Label')) {
           const mat = obj.material;
-          mat.envMapIntensity = 0.28;
-          if (mat.normalScale) mat.normalScale.set(0.28, 0.28);
+          mat.color.setHex(0xfbf6ec);
+          mat.roughness = 0.90;
+          mat.metalness = 0.0;
+          mat.envMapIntensity = 0.10;
+          mat.polygonOffset = true;
+          mat.polygonOffsetFactor = -1;
+          mat.polygonOffsetUnits = -1;
+          if (mat.normalScale) mat.normalScale.set(0.36, 0.36);
           for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
             if (mat[mapKey]) {
+              mat[mapKey].wrapS = THREE.ClampToEdgeWrapping;
+              mat[mapKey].wrapT = THREE.ClampToEdgeWrapping;
               mat[mapKey].anisotropy = maxAniso;
               mat[mapKey].needsUpdate = true;
             }
           }
           mat.needsUpdate = true;
         } else if (name.includes('FoilCapsule') || matName.includes('BurgundyFoil')) {
-          obj.material.envMapIntensity = 0.50;
-          obj.material.roughness = 0.42;
-          obj.material.metalness = 0.24;
+          obj.material.color.setHex(0x5c282c);
+          obj.material.envMapIntensity = 0.24;
+          obj.material.roughness = 0.58;
+          obj.material.metalness = 0.10;
           obj.material.needsUpdate = true;
         } else if (name.includes('FoilTopMark') || matName.includes('FoilTopMark')) {
-          obj.material.envMapIntensity = 0.85;
+          obj.material.envMapIntensity = 0.65;
           obj.material.needsUpdate = true;
         }
       });
