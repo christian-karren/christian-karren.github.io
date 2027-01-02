@@ -1,6 +1,7 @@
 const wines = [
   {
     name: 'Terra de Promissio',
+    meaning: 'Land of Promise',
     tribute: [
       'Land of Promise is a story of an immigrant family pursuing the American dream with hard work and sacrifices made along the way. Our ultimate goal is to create a wine, which expresses the unique terroir of our vineyard, Terra de Promissio, the commitment and passion of three generations who farm it, and the promise of this land.',
     ],
@@ -8,6 +9,7 @@ const wines = [
   },
   {
     name: 'Deo Favente',
+    meaning: 'With God’s Favor',
     tribute: [
       'Translated from Latin, Deo Favente means “With God’s Favor” and was originally proposed by the Founding Fathers of our great country for the Seal of the United States of America.',
       'This wine from our vineyard, Terra de Promissio, is our tribute to the Almighty God, His guidance and providence, which our family witnessed on our journey to the Land of Promise.',
@@ -16,6 +18,7 @@ const wines = [
   },
   {
     name: 'E Pluribus Unum',
+    meaning: 'Out of Many, One',
     tribute: [
       'A tribute to all American immigrants, past and present, this wine captures the distinct expression of each Pinot Noir clone, grown at our vineyard, Terra de Promissio, and its unique contribution to the complexity and diversity of the final blend.',
       'When we reach deep into our national heritage, When we remember sacrifices and wisdom of past generations, When we believe in America - united, strong, compassionate, The whole becomes bigger than the sum of its parts:',
@@ -25,6 +28,7 @@ const wines = [
   },
   {
     name: 'Patriae Fidelitas',
+    meaning: 'Loyalty to Country',
     tribute: [
       'Translated from Latin, Patriae Fidelitas means “Loyalty to Country”. This bold, intense wine from Terra de Promissio vineyard is a tribute to the many sacrifices and achievements of the brave men and women, who have defended and preserved peace and freedom of our great Nation.',
       'With a spirit of pride and gratitude, we honor and salute the United States Armed Forces for their loyal and valiant service. May God bless you!',
@@ -33,6 +37,7 @@ const wines = [
   },
   {
     name: 'Lux Libertas',
+    meaning: 'Light of Liberty',
     tribute: [
       'Translated as Light of Liberty, Lux Libertas is a tribute to the Great State of Texas. Our ancestors came to Texas as part of Stephen F. Austins original colony. For the next 8 generations, we welcomed immigrants from all over the world into our family and we are proud to call Texas our home.',
       'With this wine, we celebrate the Light of Liberty that Texas is to our country and to the world.',
@@ -46,7 +51,9 @@ const scene = track.querySelector('.scene');
 const backdrops = [...scene.querySelectorAll('.backdrop')];
 const details = scene.querySelector('.wine-details');
 const detailsTrigger = details.querySelector('.notes-button');
-const name = details.querySelector('.wine-name');
+const nameFirst = details.querySelector('.wine-name span');
+const nameLast = details.querySelector('.wine-name em');
+const meaning = details.querySelector('.wine-meaning');
 const purchaseNote = details.querySelector('.purchase-note');
 const index = scene.querySelector('.wine-index');
 const indexButtons = [...index.querySelectorAll('button')];
@@ -60,9 +67,13 @@ let frame = 0;
 function showStage(stage) {
   if (stage === activeStage) return;
   activeStage = stage;
-  name.textContent = wines[stage].name;
+  const wine = wines[stage];
+  const nameBreak = wine.name.lastIndexOf(' ');
+  nameFirst.textContent = wine.name.slice(0, nameBreak);
+  nameLast.textContent = wine.name.slice(nameBreak + 1);
+  meaning.textContent = wine.meaning;
   purchaseNote.textContent = '';
-  backdrops.forEach((backdrop, i) => backdrop.classList.toggle('is-active', i === stage));
+  backdrops.forEach((backdrop) => backdrop.classList.toggle('is-active', Number(backdrop.dataset.wineStageIndex) === stage));
   indexButtons.forEach((button, i) => {
     if (i === stage) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
