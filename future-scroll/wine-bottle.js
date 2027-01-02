@@ -179,30 +179,40 @@ function createTastingRoomEnvironment(THREE, renderer) {
  * inside the concave bottle punt follow the glass curve as long, smooth highlights instead of
  * round grey blotches.
  */
-function createLinearStripTexture(THREE, hexColor = '#fdfaf5') {
+function createSoftPlumeTexture(THREE) {
+  const w = 128;
+  const h = 64;
   const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 128;
+  c.width = w;
+  c.height = h;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 128);
-  g.addColorStop(0.0, 'rgba(0,0,0,0)');
-  g.addColorStop(0.18, hexColor);
-  g.addColorStop(0.50, hexColor);
-  g.addColorStop(0.82, hexColor);
-  g.addColorStop(1.0, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 128);
+  const img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    const v = (y + 0.5) / h;
+    const sv = Math.pow(Math.sin(Math.PI * v), 2.2);
+    for (let x = 0; x < w; x++) {
+      const u = (x + 0.5) / w;
+      const su = Math.pow(Math.sin(Math.PI * u), 1.8);
+      const a = Math.round(255 * su * sv);
+      const idx = (y * w + x) * 4;
+      img.data[idx] = 253;
+      img.data[idx + 1] = 250;
+      img.data[idx + 2] = 244;
+      img.data[idx + 3] = a;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Dedicated reflection environment for the concave bottle punt (`BottleBase`) only.
- * Uses long, thin curved-room linear ribbons against deep dark glass so tilting the bottle up
- * produces a few long, smooth highlights following the bowl curve (no round grey blotches) and
- * crisp readability for the `S` stamp, `75cl`/`63mm` lettering, and touching rope-like ring,
- * without altering a single pixel of the approved front view above the heel.
+ * Dedicated reflection environment for the real 3D modeled bottle bottom (`BottleBase` +
+ * `BottleBaseMarks`) only. Deep dark room dome with soft-ended curved light plumes so
+ * reflections stay mostly dark, curve smoothly around the 3-step punt bowl (zero flat grey
+ * panels), and catch small crisp glints on the 80 real 3D black-glass ridges and beveled
+ * 3D lettering/stamp — without altering a single pixel of the approved front view above the heel.
  */
 function createPuntBaseEnvironment(THREE, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -210,18 +220,17 @@ function createPuntBaseEnvironment(THREE, renderer) {
 
   const envScene = new THREE.Scene();
 
-  // Soft room-tone dome gradient so dark glass has natural tonal depth (never flat black)
-  // and every plump ridge, thin S stamp, and raised 75cl/63mm letter reads cleanly
+  // Deep dark tasting-room dome so the bottom reads as pure glossy black glass, never grey
   const domeCanvas = document.createElement('canvas');
   domeCanvas.width = 64;
   domeCanvas.height = 128;
   const dctx = domeCanvas.getContext('2d');
   const dg = dctx.createLinearGradient(0, 0, 0, 128);
-  dg.addColorStop(0.0, '#363833');
-  dg.addColorStop(0.35, '#252722');
-  dg.addColorStop(0.55, '#191b18');
-  dg.addColorStop(0.80, '#2a2c27');
-  dg.addColorStop(1.0, '#3a3c36');
+  dg.addColorStop(0.0, '#161915');
+  dg.addColorStop(0.35, '#0e100d');
+  dg.addColorStop(0.55, '#090b09');
+  dg.addColorStop(0.80, '#10120f');
+  dg.addColorStop(1.0, '#181a16');
   dctx.fillStyle = dg;
   dctx.fillRect(0, 0, 64, 128);
   const domeTex = new THREE.CanvasTexture(domeCanvas);
@@ -234,27 +243,34 @@ function createPuntBaseEnvironment(THREE, renderer) {
   });
   envScene.add(new THREE.Mesh(domeGeo, domeMat));
 
-  const stripTex = createLinearStripTexture(THREE, '#fdfaf5');
-  const brightStripMat = new THREE.MeshBasicMaterial({
-    map: stripTex,
-    color: new THREE.Color().setRGB(2.45, 2.38, 2.28),
+  const plumeTex = createSoftPlumeTexture(THREE);
+  const keyPlumeMat = new THREE.MeshBasicMaterial({
+    map: plumeTex,
+    color: new THREE.Color().setRGB(2.6, 2.52, 2.40),
     toneMapped: false,
     transparent: true,
+    depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const softStripMat = new THREE.MeshBasicMaterial({
-    map: stripTex,
-    color: new THREE.Color().setRGB(1.15, 1.12, 1.06),
+  const rimPlumeMat = new THREE.MeshBasicMaterial({
+    map: plumeTex,
+    color: new THREE.Color().setRGB(1.35, 1.30, 1.24),
     toneMapped: false,
     transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const glintPlumeMat = new THREE.MeshBasicMaterial({
+    map: plumeTex,
+    color: new THREE.Color().setRGB(1.85, 1.80, 1.72),
+    toneMapped: false,
+    transparent: true,
+    depthWrite: false,
     side: THREE.DoubleSide,
   });
 
-  // Two long, smooth curved studio ribbons around the equator create sweeping highlights
-  // following the punt bowl curve (zero circular blotches), while a gentle forward-angled
-  // ribbon brings out the plump rope ridges, thin S stamp, and raised 75cl/63mm lettering.
   const geos = [];
-  const addArcRibbon = (radius, height, thetaStart, thetaLength, yPos, mat) => {
+  const addArcPlume = (radius, height, thetaStart, thetaLength, yPos, mat) => {
     const g = new THREE.CylinderGeometry(radius, radius, height, 48, 1, true, thetaStart, thetaLength);
     geos.push(g);
     const m = new THREE.Mesh(g, mat);
@@ -262,26 +278,30 @@ function createPuntBaseEnvironment(THREE, renderer) {
     envScene.add(m);
   };
 
-  // Primary long sweeping highlight hugging the lower-right & bottom curve of the bowl
-  addArcRibbon(9.5, 3.2, -Math.PI * 0.30, Math.PI * 0.95, -3.2, brightStripMat);
-  // Secondary smooth sweeping highlight along the upper-left curve
-  addArcRibbon(9.5, 2.8, Math.PI * 0.60, Math.PI * 0.85, 3.4, softStripMat);
-  // Wide gentle forward wash so straight-on 75cl, 63mm, S stamp, and rope ridges read clearly
-  const frontGeo = new THREE.PlaneGeometry(18.0, 4.2);
-  geos.push(frontGeo);
-  const frontStrip = new THREE.Mesh(frontGeo, softStripMat);
-  frontStrip.position.set(0.0, 3.8, 7.6);
-  frontStrip.lookAt(0, 0, 0);
-  envScene.add(frontStrip);
+  // Primary soft-ended curved highlight sweeping along the lower-right punt slope & inner well
+  addArcPlume(10.0, 2.6, -Math.PI * 0.25, Math.PI * 0.78, -3.6, keyPlumeMat);
+  // Secondary softer curved highlight wrapping the opposite upper-left curve
+  addArcPlume(10.0, 2.2, Math.PI * 0.68, Math.PI * 0.72, 3.8, rimPlumeMat);
+  // Narrow grazing rim plumes around the equator so every real 3D rope ridge catches a crisp glint
+  addArcPlume(10.5, 1.5, -Math.PI * 0.85, Math.PI * 0.65, -0.4, glintPlumeMat);
+  addArcPlume(10.5, 1.5, Math.PI * 0.15, Math.PI * 0.55, 0.8, rimPlumeMat);
+  // Subtle overhead soft plume so the beveled 3D edges of 75cl, 63mm, and the S stamp catch clean glints
+  const topGeo = new THREE.PlaneGeometry(14.0, 3.6);
+  geos.push(topGeo);
+  const topPlume = new THREE.Mesh(topGeo, rimPlumeMat);
+  topPlume.position.set(0.0, 4.8, 7.2);
+  topPlume.lookAt(0, 0, 0);
+  envScene.add(topPlume);
 
-  const baseEnvRT = pmrem.fromScene(envScene, 0.03);
+  const baseEnvRT = pmrem.fromScene(envScene, 0.025);
 
   domeGeo.dispose();
   domeTex.dispose();
   domeMat.dispose();
-  stripTex.dispose();
-  brightStripMat.dispose();
-  softStripMat.dispose();
+  plumeTex.dispose();
+  keyPlumeMat.dispose();
+  rimPlumeMat.dispose();
+  glintPlumeMat.dispose();
   for (const g of geos) g.dispose();
   pmrem.dispose();
 
@@ -449,47 +469,17 @@ async function initWineBottle(stageEl) {
         const matName = obj.material.name || '';
 
         if (name.includes('BottleBase') || matName.includes('BurgundyGlassBase')) {
-          const baseNormal = obj.material.normalMap || null;
-          const normalScaleSignY = obj.material.normalScale ? (Math.sign(obj.material.normalScale.y) || 1) : 1;
-          if (baseNormal) {
-            baseNormal.anisotropy = maxAniso;
-            baseNormal.needsUpdate = true;
-          }
-          // Radial roughness map: mirror-glossy concave punt bowl (0.045) + slightly satin-glossy
-          // knurled resting ring (0.20) so the plump rope ridges catch broad, soft highlights across
-          // their full rounded body instead of thin mirror zigzags.
-          const rCanvas = document.createElement('canvas');
-          rCanvas.width = 256;
-          rCanvas.height = 256;
-          const rctx = rCanvas.getContext('2d');
-          const rg = rctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-          rg.addColorStop(0.0, 'rgb(12,12,12)');    // ~0.047 mirror-glossy punt bowl & center dome
-          rg.addColorStop(0.72, 'rgb(12,12,12)');   // glossy bowl all the way to ring inner edge
-          rg.addColorStop(0.77, 'rgb(68,68,68)');   // ~0.27 satin-glossy knurled resting ring
-          rg.addColorStop(0.90, 'rgb(68,68,68)');
-          rg.addColorStop(0.95, 'rgb(14,14,14)');   // glossy outer heel lip
-          rg.addColorStop(1.0, 'rgb(14,14,14)');
-          rctx.fillStyle = rg;
-          rctx.fillRect(0, 0, 256, 256);
-          const baseRoughnessMap = new THREE.CanvasTexture(rCanvas);
-
           obj.material.dispose();
           obj.material = new THREE.MeshPhysicalMaterial({
             color: new THREE.Color(0x090d09),
-            roughness: 1.0,
-            roughnessMap: baseRoughnessMap,
+            roughness: 0.065,
             metalness: 0.0,
             ior: 1.52,
             reflectivity: 0.94,
             clearcoat: 1.0,
-            clearcoatRoughness: 1.0,
-            clearcoatRoughnessMap: baseRoughnessMap,
+            clearcoatRoughness: 0.045,
             envMap: baseEnvRT.texture,
-            envMapIntensity: 1.60,
-            normalMap: baseNormal,
-            normalScale: new THREE.Vector2(0.70, 0.70 * normalScaleSignY),
-            clearcoatNormalMap: baseNormal,
-            clearcoatNormalScale: new THREE.Vector2(0.50, 0.50 * normalScaleSignY),
+            envMapIntensity: 1.25,
           });
         } else if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
