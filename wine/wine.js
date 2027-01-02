@@ -1,45 +1,63 @@
 const track = document.querySelector('.scene-track');
-const wheel = track.querySelector('.wheel');
-const notes = [...wheel.querySelectorAll('.wheel-note')];
-const steps = [...track.querySelectorAll('.tasting-step')];
-const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 531px)');
+const scene = track.querySelector('.scene');
+const notes = [...track.querySelectorAll('.tasting-notes li')];
+const canvasWrap = track.querySelector('.wine-canvas-wrap');
+const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 620px)');
 const buyButton = document.querySelector('.buy-button');
 const purchaseNote = document.querySelector('.purchase-note');
 
 buyButton.hidden = false;
 buyButton.addEventListener('click', () => {
-  purchaseNote.textContent = 'This preview does not accept orders.';
+  purchaseNote.textContent = 'Online ordering coming soon.';
 });
 
+const tastingStart = .22;
+const bottomStart = .66;
+const bottomHold = .91;
+
+let activeNote = 0;
+let phase = 'hero';
 let progress = 0;
-let active = 0;
 let frame = 0;
 let previousTime = 0;
-let previousAngle;
+let previousYaw = Infinity;
+let previousPitch = Infinity;
 let scrollRange = 0;
 
+const clamp = (value) => Math.max(0, Math.min(1, value));
+const ease = (value) => value * value * (3 - 2 * value);
+
 function showProgress(value) {
-  wheel.style.setProperty('--turn', `${16 * value}deg`);
-  const index = Math.min(steps.length - 1, Math.floor(value * steps.length));
-  if (index !== active) {
-    notes[active].classList.remove('is-active');
-    steps[active].classList.remove('is-active');
-    notes[index].classList.add('is-active');
-    steps[index].classList.add('is-active');
-    active = index;
+  const nextPhase = value < tastingStart ? 'hero' : value < bottomStart ? 'tasting' : 'bottom';
+  if (nextPhase !== phase) {
+    phase = nextPhase;
+    track.dataset.phase = phase;
   }
 
+  const spin = clamp((value - tastingStart) / (bottomStart - tastingStart));
+  const index = Math.min(notes.length - 1, Math.floor(spin * notes.length));
+  if (index !== activeNote) {
+    notes[activeNote].classList.remove('is-active');
+    notes[index].classList.add('is-active');
+    activeNote = index;
+  }
+
+  const tilt = ease(clamp((value - bottomStart) / (bottomHold - bottomStart)));
+  const yaw = 360 * ease(spin) + 90 * tilt;
+  const pitch = -6 - 70 * tilt;
   const bottle = window.__wineBottle;
-  const angle = value * 360;
-  if (bottle && angle !== previousAngle) {
-    bottle.setAngle(angle);
-    previousAngle = angle;
+  if (bottle?.isLoaded() &&
+      (Math.abs(yaw - previousYaw) > .05 || Math.abs(pitch - previousPitch) > .05)) {
+    bottle.setAngle(yaw, true, pitch);
+    canvasWrap.style.setProperty('--inspection', tilt);
+    previousYaw = yaw;
+    previousPitch = pitch;
   }
 }
 
 function render(time) {
   frame = 0;
-  const target = scrollRange > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollRange)) : 0;
+  const target = scrollRange > 0 ? clamp(window.scrollY / scrollRange) : 0;
   const elapsed = previousTime ? Math.min(50, time - previousTime) : 16;
   progress += (target - progress) * (1 - Math.exp(-elapsed / 75));
   if (Math.abs(target - progress) < .0005) progress = target;
@@ -53,17 +71,18 @@ function requestFrame() {
 }
 
 function resizeScene() {
-  if (!motion.matches) return;
-  scrollRange = track.offsetHeight - track.firstElementChild.offsetHeight;
+  if (!motion.matches || canvasWrap.classList.contains('is-unavailable')) return;
+  scrollRange = track.offsetHeight - scene.offsetHeight;
   requestFrame();
 }
 
 function syncMotion() {
-  track.classList.toggle('is-scroll-driven', motion.matches);
+  const enabled = motion.matches && !canvasWrap.classList.contains('is-unavailable');
+  track.classList.toggle('is-scroll-driven', enabled);
   cancelAnimationFrame(frame);
   frame = 0;
   previousTime = 0;
-  if (motion.matches) {
+  if (enabled) {
     resizeScene();
   } else {
     progress = 0;
@@ -72,16 +91,21 @@ function syncMotion() {
 }
 
 window.addEventListener('scroll', () => {
-  if (motion.matches) requestFrame();
+  if (track.classList.contains('is-scroll-driven')) requestFrame();
 }, { passive: true });
 window.addEventListener('resize', resizeScene);
 motion.addEventListener('change', syncMotion);
 
-const canvasWrap = track.querySelector('.wine-canvas-wrap');
 const bottleObserver = new MutationObserver(() => {
-  if (!window.__wineBottle && !canvasWrap.classList.contains('is-unavailable')) return;
-  showProgress(progress);
+  if (window.__wineBottle?.isLoaded()) {
+    showProgress(progress);
+  } else if (canvasWrap.classList.contains('is-unavailable')) {
+    syncMotion();
+  } else {
+    return;
+  }
   bottleObserver.disconnect();
 });
-bottleObserver.observe(canvasWrap, { childList: true, attributes: true, attributeFilter: ['class'] });
+bottleObserver.observe(canvasWrap, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+track.dataset.phase = phase;
 syncMotion();
