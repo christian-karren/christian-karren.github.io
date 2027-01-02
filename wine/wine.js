@@ -43,9 +43,7 @@ const wines = [
 
 const track = document.querySelector('.scene-track');
 const scene = track.querySelector('.scene');
-const intro = scene.querySelector('.wine-intro');
 const backdrops = [...scene.querySelectorAll('.backdrop')];
-const cue = scene.querySelector('.scene-cue');
 const details = scene.querySelector('.wine-details');
 const detailsTrigger = details.querySelector('.notes-button');
 const name = details.querySelector('.wine-name');
@@ -53,24 +51,20 @@ const purchaseNote = details.querySelector('.purchase-note');
 const index = scene.querySelector('.wine-index');
 const indexButtons = [...index.querySelectorAll('button')];
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 620px)');
-const drawer = document.querySelector('.notes-drawer');
+const drawer = document.querySelector('#wine-notes');
 const drawerNote = drawer.querySelector('.purchase-note');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let activeStage = -1;
 let frame = 0;
 
 function showStage(stage) {
   if (stage === activeStage) return;
   activeStage = stage;
-  const wine = wines[stage - 1];
-  intro.classList.toggle('is-inactive', Boolean(wine));
-  intro.inert = Boolean(wine);
-  cue.hidden = Boolean(wine);
-  details.hidden = !wine;
-  name.textContent = wine?.name ?? '';
+  name.textContent = wines[stage].name;
   purchaseNote.textContent = '';
   backdrops.forEach((backdrop, i) => backdrop.classList.toggle('is-active', i === stage));
   indexButtons.forEach((button, i) => {
-    if (i + 1 === stage) button.setAttribute('aria-current', 'true');
+    if (i === stage) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
   });
 }
@@ -85,7 +79,7 @@ function syncStage() {
   const range = scrollRange();
   const offset = -track.getBoundingClientRect().top;
   const progress = range > 0 ? Math.max(0, offset / range) : 0;
-  showStage(Math.min(wines.length, Math.floor(progress * backdrops.length)));
+  showStage(Math.min(wines.length - 1, Math.floor(progress * wines.length)));
 }
 
 function requestStageSync() {
@@ -95,7 +89,7 @@ function requestStageSync() {
 function goToStage(stage) {
   if (motion.matches) {
     const trackTop = window.scrollY + track.getBoundingClientRect().top;
-    const segment = stage ? (stage + .5) / backdrops.length : 0;
+    const segment = (stage + .5) / wines.length;
     window.scrollTo(0, trackTop + scrollRange() * segment);
   }
   showStage(stage);
@@ -106,12 +100,8 @@ function syncMotion() {
   if (motion.matches) requestStageSync();
 }
 
-scene.querySelector('.masthead a').addEventListener('click', (event) => {
-  event.preventDefault();
-  goToStage(0);
-});
 indexButtons.forEach((button, i) => button.addEventListener('click', (event) => {
-  goToStage(i + 1);
+  goToStage(i);
   if (event.detail === 0) detailsTrigger.focus({ preventScroll: true });
 }));
 window.addEventListener('scroll', requestStageSync, { passive: true });
@@ -119,7 +109,7 @@ window.addEventListener('resize', requestStageSync);
 motion.addEventListener('change', syncMotion);
 
 detailsTrigger.addEventListener('click', () => {
-  const wine = wines[activeStage - 1];
+  const wine = wines[activeStage];
   if (!wine) return;
   drawer.querySelector('#notes-title').textContent = wine.name;
   drawer.querySelector('.tribute-copy').replaceChildren(...wine.tribute.map((text) => {
@@ -131,9 +121,6 @@ detailsTrigger.addEventListener('click', () => {
   drawerNote.textContent = '';
   drawer.showModal();
   drawer.scrollTop = 0;
-});
-drawer.addEventListener('click', (event) => {
-  if (event.target === drawer) drawer.close();
 });
 
 function showBuyMessage(note) {
@@ -158,5 +145,109 @@ mailingForm.addEventListener('submit', (event) => {
 mailingForm.hidden = false;
 
 showStage(0);
+details.querySelector('.wine-actions').hidden = false;
 index.hidden = false;
 syncMotion();
+
+const storyLink = document.querySelector('.story-link');
+const storyDrawer = document.querySelector('#story-notes');
+storyLink.setAttribute('aria-haspopup', 'dialog');
+storyLink.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  storyDrawer.showModal();
+  storyDrawer.scrollTop = 0;
+});
+[storyDrawer, drawer].forEach((panel) => panel.addEventListener('click', (event) => {
+  if (event.target === panel) panel.close();
+}));
+
+document.querySelector('.explore-link').addEventListener('click', (event) => {
+  if (reducedMotion.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash !== '#wines') history.pushState(null, '', '#wines');
+  track.focus({ preventScroll: true });
+  track.scrollIntoView({ behavior: 'smooth' });
+});
+
+function initPostcards() {
+  const gallery = document.querySelector('.postcards');
+  const cards = [...gallery.querySelectorAll('.postcard')];
+  const controls = gallery.querySelector('.postcard-controls');
+  const count = gallery.querySelector('.postcard-count');
+  const play = gallery.querySelector('.postcard-play');
+  const announcement = gallery.querySelector('.postcard-announcement');
+  const format = (number) => String(number).padStart(2, '0');
+  let current = 0;
+  let paused = false;
+  let hovered = false;
+  let focused = false;
+  let ready = false;
+  let timer;
+
+  function advance(step, announce = false) {
+    cards[current].classList.remove('is-active');
+    cards[current].setAttribute('aria-hidden', 'true');
+    current = (current + step + cards.length) % cards.length;
+    cards[current].classList.add('is-active');
+    cards[current].removeAttribute('aria-hidden');
+    count.textContent = `${format(current + 1)} / ${format(cards.length)}`;
+    if (announce) announcement.textContent = `Photograph ${current + 1} of ${cards.length}: ${cards[current].querySelector('img').alt}`;
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!ready || paused || reducedMotion.matches || hovered || focused) return;
+    timer = setTimeout(() => {
+      advance(1);
+      schedule();
+    }, 5000);
+  }
+
+  function syncPlayback() {
+    play.hidden = reducedMotion.matches;
+    play.textContent = paused ? 'Play' : 'Pause';
+    schedule();
+  }
+
+  gallery.querySelector('.postcard-prev').addEventListener('click', () => advance(-1, true));
+  gallery.querySelector('.postcard-next').addEventListener('click', () => advance(1, true));
+  play.addEventListener('click', () => {
+    paused = !paused;
+    if (!paused) {
+      hovered = false;
+      focused = false;
+    }
+    syncPlayback();
+  });
+  gallery.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = true;
+    schedule();
+  });
+  gallery.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = false;
+    schedule();
+  });
+  gallery.addEventListener('focusin', () => {
+    focused = true;
+    schedule();
+  });
+  gallery.addEventListener('focusout', (event) => {
+    if (gallery.contains(event.relatedTarget)) return;
+    focused = false;
+    schedule();
+  });
+  reducedMotion.addEventListener('change', syncPlayback);
+  controls.hidden = false;
+  syncPlayback();
+
+  const curtain = document.querySelector('.curtain');
+  Promise.allSettled(curtain.getAnimations().map((animation) => animation.finished)).then(() => {
+    ready = true;
+    schedule();
+  });
+}
+
+initPostcards();
