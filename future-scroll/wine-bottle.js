@@ -299,7 +299,7 @@ async function initWineBottle(stageEl) {
   const TWO_PI = Math.PI * 2;
   const AUTO_SPEED = 0.26;
   const DEFAULT_PITCH = -0.10; // ~-5.7° hero angle: subtle hint of the rounded heel while keeping label crisp
-  const MIN_PITCH = -0.78;     // ~-45° tilted up so you clearly see the bottom & recessed Burgundy punt
+  const MIN_PITCH = -1.18;     // ~-68° tilted up so you clearly see the knurled resting ring, recessed punt & embossed marks
   const MAX_PITCH = 0.34;      // ~+19° tilted down to peek at the burgundy foil top & embossed flag mark
 
   let rotY = 0;
@@ -333,7 +333,29 @@ async function initWineBottle(stageEl) {
         const name = obj.name || '';
         const matName = obj.material.name || '';
 
-        if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
+        if (name.includes('BottleBase') || matName.includes('BurgundyGlassBase')) {
+          const baseNormal = obj.material.normalMap || null;
+          const normalScaleSignY = obj.material.normalScale ? (Math.sign(obj.material.normalScale.y) || 1) : 1;
+          if (baseNormal) {
+            baseNormal.anisotropy = maxAniso;
+            baseNormal.needsUpdate = true;
+          }
+          obj.material.dispose();
+          obj.material = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(0x0b100b),
+            roughness: 0.105,
+            metalness: 0.0,
+            ior: 1.52,
+            reflectivity: 0.85,
+            clearcoat: 0.92,
+            clearcoatRoughness: 0.095,
+            envMapIntensity: 1.05,
+            normalMap: baseNormal,
+            normalScale: new THREE.Vector2(1.0, normalScaleSignY),
+            clearcoatNormalMap: baseNormal,
+            clearcoatNormalScale: new THREE.Vector2(0.85, 0.85 * normalScaleSignY),
+          });
+        } else if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
           obj.material = new THREE.MeshPhysicalMaterial({
             color: new THREE.Color(0x0b100b),
