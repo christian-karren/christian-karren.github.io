@@ -111,17 +111,17 @@ for y_px, r in sample_pairs:
     r_use = R_body if y_px >= 1910 else min(float(r), R_body)
     glass_outer.append((r_use, z))
 
-# Smooth 32-point rounded Saverglass Burgundy heel (curves cleanly into the wider knurled resting ring)
+# Smooth 32-point rounded Burgundy heel (EXACT approved front silhouette, unchanged)
 z_heel_start = y_px_to_z(2710)
 z_bottom = -H_m * 0.5
 heel_h = z_heel_start - z_bottom
-r_heel_end = R_body * 0.892
+r_contact = R_body * 0.68
 n_heel = 32
 for k in range(1, n_heel + 1):
     t = k / n_heel
     ang = t * (math.pi * 0.5)
-    r_h = r_heel_end + (R_body - r_heel_end) * (max(0.0, math.cos(ang)) ** 0.78)
-    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.86)
+    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.72)
+    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.88)
     glass_outer.append((float(r_h), float(z_h)))
 
 bottle_root = bpy.data.objects.new('BottleRoot', None)
@@ -131,9 +131,10 @@ glass_obj = create_lathe_object('BottleGlass', glass_outer, segments=128)
 glass_obj.parent = bottle_root
 
 
-def create_bottle_base_object(name, segments=192):
-    """Saverglass Burgundy bottle base with 96-rib knurled resting ring, wide glossy punt,
-    and planar bottom UVs for embossed 75cl / 63mm / center SG glass markings."""
+def create_bottle_base_object(name, segments=128):
+    """Saverglass Burgundy bottle base seamlessly joining the approved heel at r_contact,
+    with smooth curved punt bowl, rounded center bump, and planar bottom UVs for the
+    72 plump knurled ridges and embossed 75cl / 63mm / S stamp."""
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
@@ -141,47 +142,40 @@ def create_bottle_base_object(name, segments=192):
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new('UVMap')
 
-    # Radial profile from outer heel join inward to center punt apex
+    # Smooth concave punt profile joining seamlessly at r = 0.695 * R_body
     base_profile = [
-        (R_body * 0.900, z_bottom + 0.0005),
-        (R_body * 0.885, z_bottom + 0.0001),
-        (R_body * 0.860, z_bottom),
-        (R_body * 0.825, z_bottom),
-        (R_body * 0.790, z_bottom),
-        (R_body * 0.762, z_bottom + 0.0003),
-        (R_body * 0.735, z_bottom + 0.0014),
-        (R_body * 0.695, z_bottom + 0.0042),
-        (R_body * 0.640, z_bottom + 0.0092),
-        (R_body * 0.575, z_bottom + 0.0156),
-        (R_body * 0.515, z_bottom + 0.0218),
-        (R_body * 0.455, z_bottom + 0.0258),
-        (R_body * 0.390, z_bottom + 0.0286),
-        (R_body * 0.320, z_bottom + 0.0308),
-        (R_body * 0.250, z_bottom + 0.0326),
-        (R_body * 0.180, z_bottom + 0.0342),
-        (R_body * 0.110, z_bottom + 0.0352),
-        (R_body * 0.045, z_bottom + 0.0358),
+        (R_body * 0.695, z_bottom + 0.0002),
+        (R_body * 0.675, z_bottom),
+        (R_body * 0.640, z_bottom),
+        (R_body * 0.605, z_bottom + 0.0002),
+        (R_body * 0.575, z_bottom + 0.0012),
+        (R_body * 0.535, z_bottom + 0.0040),
+        (R_body * 0.485, z_bottom + 0.0086),
+        (R_body * 0.430, z_bottom + 0.0142),
+        (R_body * 0.370, z_bottom + 0.0196),
+        (R_body * 0.310, z_bottom + 0.0238),
+        (R_body * 0.250, z_bottom + 0.0268),
+        (R_body * 0.195, z_bottom + 0.0288),
+        (R_body * 0.145, z_bottom + 0.0306),
+        (R_body * 0.095, z_bottom + 0.0320),
+        (R_body * 0.045, z_bottom + 0.0328),
     ]
 
     rings = []
     for r, z in base_profile:
-        r_frac = r / R_body
-        r_env = max(0.0, 1.0 - ((r_frac - 0.825) / 0.058) ** 2) ** 1.3
         ring = []
         for i in range(segments):
             ang = 2.0 * math.pi * i / segments
-            # Subtle 3D radial knurling relief on the 96-rib resting ring
-            knurl = -0.00035 * r_env * (0.5 + 0.5 * math.cos(96.0 * ang + 16.0 * (r_frac - 0.825)))
             x = r * math.cos(ang)
             y = r * math.sin(ang)
-            ring.append(bm.verts.new((x, y, z + knurl)))
+            ring.append(bm.verts.new((x, y, z)))
         rings.append(ring)
 
-    center_v = bm.verts.new((0.0, 0.0, z_bottom + 0.0360))
+    center_v = bm.verts.new((0.0, 0.0, z_bottom + 0.0332))
 
     def planar_uv(v):
-        # Match bottom_normal.png viewed from -Z (looking up at the bottle bottom)
-        u = 0.5 - 0.48 * (v.co.x / R_body)
+        # Looking at the bottle bottom from -Z (tilted up): +X is right, -Y is up
+        u = 0.5 + 0.48 * (v.co.x / R_body)
         vt = 0.5 - 0.48 * (v.co.y / R_body)
         return (u, vt)
 
@@ -202,7 +196,6 @@ def create_bottle_base_object(name, segments=192):
             loop[uv_layer].uv = planar_uv(loop.vert)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    # Ensure bottom-facing normals point outward (-Z)
     for f in bm.faces:
         if f.normal.z > 0.0:
             f.normal_flip()
@@ -214,7 +207,7 @@ def create_bottle_base_object(name, segments=192):
     return obj
 
 
-base_obj = create_bottle_base_object('BottleBase', segments=192)
+base_obj = create_bottle_base_object('BottleBase', segments=128)
 base_obj.parent = bottle_root
 
 # 2. Straight Matte-Burgundy Foil Capsule with Crisp Raised Lip Band

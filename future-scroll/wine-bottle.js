@@ -142,16 +142,16 @@ function createTastingRoomEnvironment(THREE, renderer) {
   topMesh.lookAt(0, 0, 0);
   envScene.add(topMesh);
 
-  // Subtle warm lower table/floor bounce so the rounded heel & recessed punt gleam softly when tilted up
-  const floorTex = createSoftCardTexture(THREE, 1.0, '#e8dfd0');
+  // Subtle warm table/floor bounce below (exact approved PR #46 front-view environment)
+  const floorTex = createSoftCardTexture(THREE, 1.0, '#efe8dc');
   const floorMat = new THREE.MeshBasicMaterial({
     map: floorTex,
     color: new THREE.Color().setRGB(0.85, 0.80, 0.72),
     toneMapped: false,
   });
-  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), floorMat);
-  floorMesh.position.set(0.4, -5.2, 2.6);
-  floorMesh.lookAt(0, -0.4, 0);
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), floorMat);
+  floorMesh.position.set(0, -6.2, 0.6);
+  floorMesh.lookAt(0, 0, 0);
   envScene.add(floorMesh);
 
   const envRT = pmrem.fromScene(envScene, 0.035);
@@ -172,6 +172,76 @@ function createTastingRoomEnvironment(THREE, renderer) {
   pmrem.dispose();
 
   return envRT;
+}
+
+/**
+ * Dedicated reflection environment for the concave bottle punt (`BottleBase`) only.
+ * Places broad, bright sweeping room cards in the forward/lower hemisphere so tilting the
+ * bottle up reveals realistic sweeping glass reflections across the punt bowl and soft
+ * highlights on the knurled ring, `75cl`/`63mm` lettering, and center `S` stamp — without
+ * altering a single pixel of the approved front view.
+ */
+function createPuntBaseEnvironment(THREE, renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+
+  const domeGeo = new THREE.SphereGeometry(28, 32, 16);
+  const domeMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#282520'),
+    side: THREE.BackSide,
+  });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+  const cardTex = createSoftCardTexture(THREE, 1.0, '#fdfaf5');
+  const brightMat = new THREE.MeshBasicMaterial({
+    map: cardTex,
+    color: new THREE.Color().setRGB(2.8, 2.72, 2.60),
+    toneMapped: false,
+  });
+  const midMat = new THREE.MeshBasicMaterial({
+    map: cardTex,
+    color: new THREE.Color().setRGB(1.75, 1.68, 1.58),
+    toneMapped: false,
+  });
+
+  // Concave punt walls slope ~35-55°, so straight-on rays reflect radially around the XY equator
+  // (z ≈ -2..+3). Placing broad sweeping room panels around the equator fills the bowl with
+  // bright curved glass reflections and lights up the embossed `75cl` / `63mm` markings cleanly.
+  const panels = [
+    // Broad sweeping equatorial arcs (left, right, top, bottom around z ≈ 0..+2)
+    { w: 12.0, h: 8.0, pos: [6.8, 2.4, 1.4], mat: brightMat },
+    { w: 12.0, h: 8.0, pos: [-6.8, -2.0, 1.2], mat: brightMat },
+    { w: 11.0, h: 7.5, pos: [-2.2, 6.8, 1.6], mat: brightMat },
+    { w: 11.0, h: 7.5, pos: [2.6, -6.8, 1.6], mat: midMat },
+    // Back-equator sweep for steeper inner punt slopes
+    { w: 12.0, h: 8.0, pos: [5.5, -3.5, -3.2], mat: midMat },
+    { w: 12.0, h: 8.0, pos: [-5.5, 3.5, -3.2], mat: midMat },
+    // Gentle forward fill for the center dome & thin S stamp
+    { w: 6.5, h: 5.0, pos: [1.6, 2.2, 6.6], mat: midMat },
+  ];
+  const geos = [];
+  for (const p of panels) {
+    const g = new THREE.PlaneGeometry(p.w, p.h);
+    geos.push(g);
+    const m = new THREE.Mesh(g, p.mat);
+    m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    m.lookAt(0, 0, 0);
+    envScene.add(m);
+  }
+
+  const baseEnvRT = pmrem.fromScene(envScene, 0.04);
+
+  domeGeo.dispose();
+  domeMat.dispose();
+  cardTex.dispose();
+  brightMat.dispose();
+  midMat.dispose();
+  for (const g of geos) g.dispose();
+  pmrem.dispose();
+
+  return baseEnvRT;
 }
 
 function createFloorShadowMesh(THREE) {
@@ -261,6 +331,7 @@ async function initWineBottle(stageEl) {
 
   const scene = new THREE.Scene();
   const envRT = createTastingRoomEnvironment(THREE, renderer);
+  const baseEnvRT = createPuntBaseEnvironment(THREE, renderer);
   scene.environment = envRT.texture;
 
   // Camera slightly below center looking gently up so the bottle feels like it's floating above you
@@ -299,7 +370,7 @@ async function initWineBottle(stageEl) {
   const TWO_PI = Math.PI * 2;
   const AUTO_SPEED = 0.26;
   const DEFAULT_PITCH = -0.10; // ~-5.7° hero angle: subtle hint of the rounded heel while keeping label crisp
-  const MIN_PITCH = -1.18;     // ~-68° tilted up so you clearly see the knurled resting ring, recessed punt & embossed marks
+  const MIN_PITCH = -1.35;     // ~-77° tilted up so you can inspect the full knurled ring, punt & embossed marks
   const MAX_PITCH = 0.34;      // ~+19° tilted down to peek at the burgundy foil top & embossed flag mark
 
   let rotY = 0;
@@ -343,17 +414,18 @@ async function initWineBottle(stageEl) {
           obj.material.dispose();
           obj.material = new THREE.MeshPhysicalMaterial({
             color: new THREE.Color(0x0b100b),
-            roughness: 0.105,
+            roughness: 0.055,
             metalness: 0.0,
             ior: 1.52,
-            reflectivity: 0.85,
-            clearcoat: 0.92,
-            clearcoatRoughness: 0.095,
-            envMapIntensity: 1.05,
+            reflectivity: 0.92,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.045,
+            envMap: baseEnvRT.texture,
+            envMapIntensity: 1.45,
             normalMap: baseNormal,
-            normalScale: new THREE.Vector2(1.0, normalScaleSignY),
+            normalScale: new THREE.Vector2(0.85, 0.85 * normalScaleSignY),
             clearcoatNormalMap: baseNormal,
-            clearcoatNormalScale: new THREE.Vector2(0.85, 0.85 * normalScaleSignY),
+            clearcoatNormalScale: new THREE.Vector2(0.80, 0.80 * normalScaleSignY),
           });
         } else if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
           obj.material.dispose();
