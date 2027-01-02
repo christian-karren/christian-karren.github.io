@@ -69,7 +69,7 @@ a { color: inherit; text-decoration: none; }
 .wine-intro h1 em { font-weight: inherit; }
 .wine-intro p { margin-top: 14px; color: var(--secondary); font-size: .8125rem; }
 .wine-stage {
-  --stage-height: min(76svh, 700px);
+  --stage-height: clamp(320px, calc(100svh - 250px), 620px);
   --hero-height: min(52svh, 460px);
   --inspection-depth: min(82svh, 690px);
   position: relative;
