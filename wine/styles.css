@@ -109,6 +109,9 @@ button:hover, a:hover { color: var(--wine); }
 
 .scene-track.is-scroll-driven { height: 535svh; }
 .scene {
+  --caption-height: 112px;
+  --wine-index-target: 44px;
+  --wine-index-bottom: clamp(10px, 2.5vh, 25px);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -131,28 +134,30 @@ button:hover, a:hover { color: var(--wine); }
   background-size: contain;
   background-repeat: no-repeat;
   mix-blend-mode: multiply;
+  opacity: .76;
+  filter: saturate(.86);
   mask-image: linear-gradient(to right, transparent, #000 9% 82%, transparent),
     linear-gradient(to bottom, transparent, #000 9% 93%, transparent);
   mask-composite: intersect;
 }
 .backdrop:nth-child(1)::before {
-  top: 0;
-  left: 0;
+  top: clamp(8px, 3vh, 28px);
+  left: max(6%, calc(50% - 32rem));
   width: min(34%, 54svh, 30rem);
   aspect-ratio: 1000 / 792;
   background-image: url("assets/backdrops/terra-de-promissio.webp");
 }
 .backdrop:is(:nth-child(2), :nth-child(4))::before {
-  bottom: 0;
-  width: min(30%, 44svh, 25rem);
+  bottom: calc(var(--caption-height) + var(--wine-index-target) + var(--wine-index-bottom));
+  width: min(30%, 44svh, 24rem);
 }
 .backdrop:nth-child(2)::before {
-  right: 0;
+  right: max(7%, calc(50% - 27rem));
   aspect-ratio: 840 / 1309;
   background-image: url("assets/backdrops/deo-favente.webp");
 }
 .backdrop:nth-child(4)::before {
-  left: 0;
+  left: max(7%, calc(50% - 27rem));
   aspect-ratio: 840 / 1261;
   background-image: url("assets/backdrops/patriae-fidelitas.webp");
 }
@@ -188,7 +193,7 @@ button:hover, a:hover { color: var(--wine); }
 .scene-body {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) 112px;
+  grid-template-rows: minmax(0, 1fr) var(--caption-height);
   justify-items: center;
   padding-inline: var(--gutter);
 }
@@ -218,11 +223,11 @@ noscript .wine-error { background: var(--ivory); }
   justify-content: center;
   gap: clamp(8px, 1.4vw, 22px);
   margin-inline: var(--gutter);
-  padding-bottom: clamp(10px, 2.5vh, 25px);
+  padding-bottom: var(--wine-index-bottom);
 }
 .wine-index button {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--wine-index-target);
   padding-inline: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -338,12 +343,8 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
   .story-intro p { margin-top: 15px; font-size: 14px; line-height: 1.55; }
   .story-actions { margin-top: 11px; }
   .backdrop:nth-child(1)::before { width: min(44%, 27svh); }
-  .backdrop:is(:nth-child(2), :nth-child(4))::before {
-    bottom: calc(144px + clamp(10px, 2.5vh, 25px));
-    width: min(35%, 23svh);
-    opacity: .84;
-  }
-  .scene-body { grid-template-rows: minmax(0, 1fr) 100px; }
+  .backdrop:is(:nth-child(2), :nth-child(4))::before { width: min(35%, 23svh); }
+  .scene { --caption-height: 100px; }
   .wine-stage { width: 100%; max-width: 440px; min-height: 275px; }
   .is-scroll-driven .wine-stage { min-height: 0; }
   .notes-drawer {
