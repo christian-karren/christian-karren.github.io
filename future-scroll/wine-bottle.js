@@ -457,18 +457,11 @@ async function initWineBottle(stageEl) {
           mat.polygonOffsetUnits = -8;
           obj.renderOrder = 2;
           if (mat.normalScale) mat.normalScale.set(0.55, 0.55);
-          const isFrontLabel = name.includes('FrontLabel') || matName.includes('FrontLabel');
           for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
             if (mat[mapKey]) {
               mat[mapKey].wrapS = THREE.ClampToEdgeWrapping;
               mat[mapKey].wrapT = THREE.ClampToEdgeWrapping;
-              if (mapKey === 'map' && isFrontLabel) {
-                mat[mapKey].generateMipmaps = false;
-                mat[mapKey].minFilter = THREE.LinearFilter;
-                mat[mapKey].magFilter = THREE.LinearFilter;
-              } else {
-                mat[mapKey].anisotropy = maxAniso;
-              }
+              mat[mapKey].anisotropy = maxAniso;
               mat[mapKey].needsUpdate = true;
             }
           }
