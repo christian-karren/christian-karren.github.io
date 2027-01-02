@@ -140,9 +140,15 @@ button:hover, a:hover { color: var(--wine); }
   transition: opacity .44s ease-out;
 }
 .backdrop.is-active { opacity: .19; }
-.backdrop-eagle {
-  width: min(52vw, 760px);
-  mask-image: radial-gradient(ellipse 52% 48% at 50% 49%, #000 48%, transparent 100%);
+.backdrop.backdrop-eagle {
+  top: 34%;
+  left: 69.5%;
+  width: min(34vw, 500px);
+  height: auto;
+  filter: grayscale(1) brightness(.85) contrast(1.42) brightness(1.004);
+  mask-image: linear-gradient(to right, transparent, #000 8% 94%, transparent),
+    linear-gradient(to bottom, transparent, #000 8% 90%, transparent);
+  mask-composite: intersect;
 }
 
 .masthead {
@@ -345,6 +351,7 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
 @media (min-width: 761px) and (max-width: 1050px) {
   .wine-stage { left: 61%; width: 61vw; }
   .backdrop { left: 68%; }
+  .backdrop.backdrop-eagle { left: 76%; }
   .wine-name { font-size: clamp(78px, 10.2vw, 110px); }
 }
 
@@ -384,6 +391,7 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
     margin-inline: calc(-1 * var(--plate-gutter));
   }
   .backdrop { left: 59%; width: min(92vw, 580px); }
+  .backdrop.backdrop-eagle { top: 37%; left: 69%; width: min(60vw, 430px); }
   .wine-caption { grid-row: 2; padding-bottom: 34px; }
   .wine-name { margin-bottom: 12px; font-size: clamp(63px, 16.5vw, 100px); }
   .wine-meaning { font-size: 24px; }
