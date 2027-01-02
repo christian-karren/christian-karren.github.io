@@ -173,53 +173,28 @@ document.querySelector('.explore-link').addEventListener('click', (event) => {
 function initPostcards() {
   const gallery = document.querySelector('.postcards');
   const cards = [...gallery.querySelectorAll('.postcard')];
-  const controls = gallery.querySelector('.postcard-controls');
-  const count = gallery.querySelector('.postcard-count');
-  const play = gallery.querySelector('.postcard-play');
-  const announcement = gallery.querySelector('.postcard-announcement');
-  const format = (number) => String(number).padStart(2, '0');
   let current = 0;
-  let paused = false;
   let hovered = false;
-  let focused = false;
   let ready = false;
   let timer;
 
-  function advance(step, announce = false) {
+  function advance() {
     cards[current].classList.remove('is-active');
     cards[current].setAttribute('aria-hidden', 'true');
-    current = (current + step + cards.length) % cards.length;
+    current = (current + 1) % cards.length;
     cards[current].classList.add('is-active');
     cards[current].removeAttribute('aria-hidden');
-    count.textContent = `${format(current + 1)} / ${format(cards.length)}`;
-    if (announce) announcement.textContent = `Photograph ${current + 1} of ${cards.length}: ${cards[current].querySelector('img').alt}`;
   }
 
   function schedule() {
     clearTimeout(timer);
-    if (!ready || paused || reducedMotion.matches || hovered || focused) return;
+    if (!ready || reducedMotion.matches || hovered) return;
     timer = setTimeout(() => {
-      advance(1);
+      advance();
       schedule();
     }, 5000);
   }
 
-  function syncPlayback() {
-    play.hidden = reducedMotion.matches;
-    play.textContent = paused ? 'Play' : 'Pause';
-    schedule();
-  }
-
-  gallery.querySelector('.postcard-prev').addEventListener('click', () => advance(-1, true));
-  gallery.querySelector('.postcard-next').addEventListener('click', () => advance(1, true));
-  play.addEventListener('click', () => {
-    paused = !paused;
-    if (!paused) {
-      hovered = false;
-      focused = false;
-    }
-    syncPlayback();
-  });
   gallery.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'mouse') return;
     hovered = true;
@@ -230,18 +205,7 @@ function initPostcards() {
     hovered = false;
     schedule();
   });
-  gallery.addEventListener('focusin', () => {
-    focused = true;
-    schedule();
-  });
-  gallery.addEventListener('focusout', (event) => {
-    if (gallery.contains(event.relatedTarget)) return;
-    focused = false;
-    schedule();
-  });
-  reducedMotion.addEventListener('change', syncPlayback);
-  controls.hidden = false;
-  syncPlayback();
+  reducedMotion.addEventListener('change', schedule);
 
   const curtain = document.querySelector('.curtain');
   Promise.allSettled(curtain.getAnimations().map((animation) => animation.finished)).then(() => {
