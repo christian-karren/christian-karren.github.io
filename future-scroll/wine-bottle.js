@@ -1,7 +1,188 @@
 const stage = document.querySelector('[data-wine-stage]');
 if (stage) initWineBottle(stage);
 
-function initWineBottle(stageEl) {
+function createWindowTexture(THREE) {
+  const w = 256;
+  const h = 384;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, w, h);
+
+  // Natural 2x2 daylight window panes with soft outer edge and crisp dark mullions
+  const padX = 24;
+  const padY = 24;
+  const gap = 16;
+  const pw = (w - padX * 2 - gap) * 0.5;
+  const ph = (h - padY * 2 - gap) * 0.5;
+
+  ctx.filter = 'blur(6px)';
+  for (let r = 0; r < 2; r++) {
+    for (let col = 0; col < 2; col++) {
+      const x = padX + col * (pw + gap);
+      const y = padY + r * (ph + gap);
+      const g = ctx.createLinearGradient(x, y, x, y + ph);
+      g.addColorStop(0, '#fffdf9');
+      g.addColorStop(1, '#e6ddd0');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, pw, ph);
+    }
+  }
+  ctx.filter = 'none';
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createSoftCardTexture(THREE, peak = 1.0, tint = '#f7f2ea') {
+  const w = 128;
+  const h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 4, w * 0.5, h * 0.5, w * 0.48);
+  const col = new THREE.Color(tint);
+  const r = Math.round(col.r * 255);
+  const gr = Math.round(col.g * 255);
+  const b = Math.round(col.b * 255);
+  g.addColorStop(0, `rgba(${r},${gr},${b},${peak})`);
+  g.addColorStop(0.62, `rgba(${r},${gr},${b},${peak * 0.45})`);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createTastingRoomEnvironment(THREE, renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x050504);
+
+  // Subtle dark room dome with faint warm-olive ambient depth so glass isn't flat jet-black
+  const domeGeo = new THREE.SphereGeometry(14, 32, 16);
+  const domeMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(0x131411),
+    side: THREE.BackSide,
+  });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+  // Broad, very soft warm room wall bounce behind/beside camera for subtle glass curvature depth
+  const roomTex = createSoftCardTexture(THREE, 1.0, '#d8d2c7');
+  const roomMat = new THREE.MeshBasicMaterial({
+    map: roomTex,
+    color: new THREE.Color().setRGB(0.42, 0.41, 0.38),
+    toneMapped: false,
+  });
+  const roomMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 8), roomMat);
+  roomMesh.position.set(1.5, 0.8, 7.2);
+  roomMesh.lookAt(0, 0, 0);
+  envScene.add(roomMesh);
+
+  // Primary natural daylight window (upper-right) with balanced HDR luminance
+  const winTex = createWindowTexture(THREE);
+  const winMat = new THREE.MeshBasicMaterial({
+    map: winTex,
+    color: new THREE.Color().setRGB(3.6, 3.5, 3.35),
+    toneMapped: false,
+  });
+  const winMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.4), winMat);
+  winMesh.position.set(5.4, 2.3, 4.8);
+  winMesh.lookAt(0, 0.2, 0);
+  envScene.add(winMesh);
+
+  // Secondary narrow rim light on far-left so the dark silhouette edge catches a restrained gleam
+  const rimTex = createSoftCardTexture(THREE, 1.0, '#eef3f9');
+  const rimMat = new THREE.MeshBasicMaterial({
+    map: rimTex,
+    color: new THREE.Color().setRGB(1.35, 1.38, 1.45),
+    toneMapped: false,
+  });
+  const rimMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5.8), rimMat);
+  rimMesh.position.set(-6.4, 1.2, 2.2);
+  rimMesh.lookAt(0, 0, 0);
+  envScene.add(rimMesh);
+
+  // Small overhead skylight catchlight for crisp neck & shoulder curvature
+  const topTex = createSoftCardTexture(THREE, 1.0, '#fffbf4');
+  const topMat = new THREE.MeshBasicMaterial({
+    map: topTex,
+    color: new THREE.Color().setRGB(1.85, 1.82, 1.75),
+    toneMapped: false,
+  });
+  const topMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), topMat);
+  topMesh.position.set(0.6, 7.2, 2.4);
+  topMesh.lookAt(0, 0, 0);
+  envScene.add(topMesh);
+
+  // Subtle warm lower table/floor bounce so the rounded heel & recessed punt gleam when tilted up
+  const floorTex = createSoftCardTexture(THREE, 1.0, '#f0e6d6');
+  const floorMat = new THREE.MeshBasicMaterial({
+    map: floorTex,
+    color: new THREE.Color().setRGB(0.75, 0.71, 0.64),
+    toneMapped: false,
+  });
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), floorMat);
+  floorMesh.position.set(0.4, -5.2, 2.6);
+  floorMesh.lookAt(0, -0.4, 0);
+  envScene.add(floorMesh);
+
+  const envRT = pmrem.fromScene(envScene, 0.018);
+
+  domeGeo.dispose();
+  domeMat.dispose();
+  roomTex.dispose();
+  roomMat.dispose();
+  winTex.dispose();
+  winMat.dispose();
+  rimTex.dispose();
+  rimMat.dispose();
+  topTex.dispose();
+  topMat.dispose();
+  floorTex.dispose();
+  floorMat.dispose();
+  pmrem.dispose();
+
+  return envRT;
+}
+
+function createFloorShadowMesh(THREE) {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size * 0.5, size * 0.5, 2, size * 0.5, size * 0.5, size * 0.48);
+  g.addColorStop(0, 'rgba(28, 22, 16, 0.24)');
+  g.addColorStop(0.5, 'rgba(28, 22, 16, 0.10)');
+  g.addColorStop(1, 'rgba(28, 22, 16, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), mat);
+  mesh.rotation.x = -Math.PI * 0.5;
+  mesh.position.y = -0.172;
+  return mesh;
+}
+
+async function initWineBottle(stageEl) {
   const canvasWrap = stageEl.querySelector('.wine-canvas-wrap');
   const loaderEl = stageEl.querySelector('.wine-loader');
   const hintEl = stageEl.querySelector('.wine-hint');
@@ -9,19 +190,11 @@ function initWineBottle(stageEl) {
   const viewButtons = Array.from(stageEl.querySelectorAll('[data-wine-view]'));
   if (!canvasWrap) return;
 
-  const basePath = stageEl.dataset.wineFrames || 'assets/deo-favente-2023';
-  const frameCount = Math.max(1, parseInt(stageEl.dataset.wineCount || '60', 10));
-  const ext = stageEl.dataset.wineExt || 'webp';
-  const ver = stageEl.dataset.wineV || '1';
+  const modelUrl = stageEl.dataset.wineModel || 'assets/deo-favente-2023.glb?v=5';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const canvas = document.createElement('canvas');
-  canvas.className = 'wine-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-  canvasWrap.prepend(canvas);
-  const ctx = canvas.getContext('2d');
-
   function showUnavailable(message) {
+    canvasWrap.classList.add('is-unavailable');
     if (loaderEl) loaderEl.setAttribute('hidden', '');
     if (hintEl) hintEl.setAttribute('hidden', '');
     if (viewsEl) viewsEl.setAttribute('hidden', '');
@@ -35,98 +208,182 @@ function initWineBottle(stageEl) {
     }
   }
 
-  if (!ctx) {
-    showUnavailable('Interactive bottle preview is unavailable on this browser.');
+  let THREE;
+  let GLTFLoader;
+  try {
+    const [threeMod, loaderMod] = await Promise.all([
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+    ]);
+    THREE = threeMod;
+    GLTFLoader = loaderMod.GLTFLoader;
+  } catch {
+    showUnavailable('Unable to load the 3D bottle preview right now.');
     return;
   }
 
-  // Frame store: decoded HTMLImageElement per turntable angle
-  const frames = new Array(frameCount).fill(null);
-  let loadedCount = 0;
-  let frontReady = false;
-  let loadFailed = false;
-
-  function frameUrl(idx) {
-    const padded = String(idx).padStart(3, '0');
-    return `${basePath}/frame_${padded}.${ext}?v=${ver}`;
-  }
-
-  function loadFrame(idx) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        frames[idx] = img;
-        loadedCount += 1;
-        resolve(true);
-      };
-      img.onerror = () => resolve(false);
-      img.src = frameUrl(idx);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
     });
+  } catch {
+    showUnavailable('Interactive 3D bottle preview is unavailable on this browser.');
+    return;
   }
 
-  // Load front frame first for fast first paint, then key cardinal angles, then remaining angles
-  async function preloadTurntable() {
-    const ok = await loadFrame(0);
-    if (!ok) {
-      loadFailed = true;
-      showUnavailable('Unable to load the bottle preview right now.');
-      return;
-    }
-    frontReady = true;
-    if (loaderEl) loaderEl.setAttribute('hidden', '');
-    drawFrame(true);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.domElement.className = 'wine-canvas';
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  canvasWrap.prepend(renderer.domElement);
 
-    // Build progressive load order: cardinals first, then interleaved so scrubbing works smoothly while streaming
-    const order = [];
-    const seen = new Set([0]);
-    for (const step of [15, 5, 2, 1]) {
-      for (let i = 0; i < frameCount; i += step) {
-        if (!seen.has(i)) {
-          seen.add(i);
-          order.push(i);
-        }
-      }
-    }
+  const scene = new THREE.Scene();
+  const envRT = createTastingRoomEnvironment(THREE, renderer);
+  scene.environment = envRT.texture;
 
-    const CONCURRENCY = 6;
-    let cursor = 0;
-    async function worker() {
-      while (cursor < order.length) {
-        const idx = order[cursor++];
-        await loadFrame(idx);
-      }
-    }
-    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  }
+  // Camera slightly below center looking gently up so the bottle feels like it's floating above you
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 10);
+  camera.position.set(0, -0.025, 0.86);
+  camera.lookAt(0, -0.004, 0);
 
-  // Interaction & animation state (radians: 0 = front, PI/2 = side, PI = back)
+  // Clean natural studio/room lighting calibrated for warm ivory paper & burgundy foil
+  const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cec0, 1.35);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.85);
+  keyLight.position.set(2.4, 2.6, 3.2);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xeef2f8, 0.50);
+  fillLight.position.set(-3.0, 1.0, 2.0);
+  scene.add(fillLight);
+
+  const underFill = new THREE.DirectionalLight(0xf6ede0, 0.42);
+  underFill.position.set(0.5, -2.5, 2.2);
+  scene.add(underFill);
+
+  const shadowMesh = createFloorShadowMesh(THREE);
+  scene.add(shadowMesh);
+
+  // Outer pitch group (tilts up/down so you can see the bottom & recessed punt)
+  // Inner yaw group (spins cleanly 360° around the bottle's own axis)
+  const floatGroup = new THREE.Group();
+  const tiltGroup = new THREE.Group();
+  const spinGroup = new THREE.Group();
+  floatGroup.add(tiltGroup);
+  tiltGroup.add(spinGroup);
+  scene.add(floatGroup);
+
   const TWO_PI = Math.PI * 2;
-  const AUTO_SPEED = 0.24;
+  const AUTO_SPEED = 0.26;
+  const DEFAULT_PITCH = -0.10; // ~-5.7° hero angle: subtle hint of the rounded heel while keeping label crisp
+  const MIN_PITCH = -0.78;     // ~-45° tilted up so you clearly see the bottom & recessed Burgundy punt
+  const MAX_PITCH = 0.34;      // ~+19° tilted down to peek at the burgundy foil top & embossed flag mark
+
   let rotY = 0;
   let velY = 0;
+  let rotX = DEFAULT_PITCH;
+  let velX = 0;
+  let targetY = null;
+  let targetX = null;
+
   let dragging = false;
   let activePointerId = null;
   let lastX = 0;
+  let lastY = 0;
   let lastMoveTime = 0;
-  let targetAngle = null;
   let holdUntil = 0;
   let autoPaused = false;
   let visible = true;
   let floatPhase = 0;
+  let modelReady = false;
+  let loadFailed = false;
 
-  let viewW = 1;
-  let viewH = 1;
-  let dpr = 1;
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+  const loader = new GLTFLoader();
+  loader.load(
+    modelUrl,
+    (gltf) => {
+      const root = gltf.scene;
+      root.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const name = obj.name || '';
+        const matName = obj.material.name || '';
+
+        if (name.includes('BottleGlass') || matName.includes('BurgundyGlass')) {
+          obj.material.dispose();
+          obj.material = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(0x050906),
+            roughness: 0.046,
+            metalness: 0.0,
+            ior: 1.52,
+            reflectivity: 1.0,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.026,
+            envMapIntensity: 1.15,
+          });
+        } else if (name.includes('FrontLabel') || name.includes('BackLabel') || matName.includes('Label')) {
+          const mat = obj.material;
+          mat.envMapIntensity = 0.28;
+          if (mat.normalScale) mat.normalScale.set(0.28, 0.28);
+          for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
+            if (mat[mapKey]) {
+              mat[mapKey].anisotropy = maxAniso;
+              mat[mapKey].needsUpdate = true;
+            }
+          }
+          mat.needsUpdate = true;
+        } else if (name.includes('FoilCapsule') || matName.includes('BurgundyFoil')) {
+          obj.material.envMapIntensity = 0.50;
+          obj.material.roughness = 0.42;
+          obj.material.metalness = 0.24;
+          obj.material.needsUpdate = true;
+        } else if (name.includes('FoilTopMark') || matName.includes('FoilTopMark')) {
+          obj.material.envMapIntensity = 0.85;
+          obj.material.needsUpdate = true;
+        }
+      });
+
+      // Center bounding box cleanly at origin
+      const box = new THREE.Box3().setFromObject(root);
+      const center = box.getCenter(new THREE.Vector3());
+      root.position.sub(center);
+
+      spinGroup.add(root);
+      modelReady = true;
+      if (loaderEl) loaderEl.setAttribute('hidden', '');
+      applyTransforms();
+      renderer.render(scene, camera);
+    },
+    undefined,
+    () => {
+      loadFailed = true;
+      showUnavailable('Unable to load the 3D bottle preview right now.');
+    }
+  );
 
   function resize() {
     const rect = canvasWrap.getBoundingClientRect();
-    viewW = Math.max(1, rect.width);
-    viewH = Math.max(1, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(viewW * dpr);
-    canvas.height = Math.round(viewH * dpr);
-    if (frontReady) drawFrame(true);
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const compact = w < 640;
+
+    camera.aspect = w / h;
+    // Frame the bottle cleanly with breathing room for floating bob, bottom tilt, and bottom bar
+    const baseDist = compact ? 0.79 : 0.84;
+    const aspectScale = camera.aspect < 0.85 ? 0.85 / camera.aspect : 1.0;
+    camera.position.set(0, -0.022, baseDist * aspectScale);
+    camera.lookAt(0, compact ? -0.002 : -0.006, 0);
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(w, h, false);
+    if (modelReady) renderer.render(scene, camera);
   }
   resize();
   new ResizeObserver(resize).observe(canvasWrap);
@@ -155,15 +412,8 @@ function initWineBottle(stageEl) {
     return d;
   }
 
-  function closestLoadedFrame(idx) {
-    if (frames[idx]) return { img: frames[idx], actualIdx: idx };
-    for (let offset = 1; offset < frameCount; offset++) {
-      const fwd = (idx + offset) % frameCount;
-      if (frames[fwd]) return { img: frames[fwd], actualIdx: fwd };
-      const bwd = (idx - offset + frameCount) % frameCount;
-      if (frames[bwd]) return { img: frames[bwd], actualIdx: bwd };
-    }
-    return null;
+  function clampPitch(x) {
+    return Math.max(MIN_PITCH, Math.min(MAX_PITCH, x));
   }
 
   function updatePresetState() {
@@ -179,73 +429,29 @@ function initWineBottle(stageEl) {
     }
   }
 
-  let lastDrawnKey = '';
-  function drawFrame(force = false) {
-    if (!frontReady) return;
-    const norm = normAngle(rotY);
-    const idx = Math.round((norm / TWO_PI) * frameCount) % frameCount;
-    const match = closestLoadedFrame(idx);
-    if (!match) return;
-    const { img, actualIdx } = match;
-
-    const compact = viewW < 640;
-    const floatPx = reducedMotion ? 0 : Math.sin(floatPhase) * (compact ? 4.5 : 6.0);
-    const key = `${actualIdx}:${Math.round(floatPx * 2)}:${viewW}x${viewH}`;
-    if (!force && key === lastDrawnKey) return;
-    lastDrawnKey = key;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, viewW, viewH);
-
-    // Bottle framing: tall centered hero with breathing room for floating bob & bottom metadata bar on desktop
-    const imgAspect = img.naturalWidth / img.naturalHeight;
-    const maxH = compact ? viewH * 0.88 : viewH * 0.84;
-    const maxW = viewW * 0.72;
-    let drawH = maxH;
-    let drawW = drawH * imgAspect;
-    if (drawW > maxW) {
-      drawW = maxW;
-      drawH = drawW / imgAspect;
-    }
-
-    const cx = viewW * 0.5;
-    const baseCy = compact ? viewH * 0.50 : viewH * 0.485;
-    const cy = baseCy + floatPx;
-
-    // Soft breathing floor shadow beneath the floating bottle
+  function applyTransforms() {
     const lift = reducedMotion ? 0 : Math.sin(floatPhase);
-    const shadowY = baseCy + drawH * 0.455;
-    const shadowRx = drawW * (0.285 - lift * 0.018);
-    const shadowRy = Math.max(6, drawW * 0.048);
-    const shadowAlpha = 0.145 - lift * 0.025;
+    floatGroup.position.y = lift * 0.0055;
+    tiltGroup.rotation.x = rotX;
+    spinGroup.rotation.y = rotY;
 
-    ctx.save();
-    ctx.translate(cx, shadowY);
-    ctx.scale(1, shadowRy / shadowRx);
-    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, shadowRx);
-    grad.addColorStop(0, `rgba(28, 22, 16, ${shadowAlpha.toFixed(3)})`);
-    grad.addColorStop(0.55, `rgba(28, 22, 16, ${(shadowAlpha * 0.42).toFixed(3)})`);
-    grad.addColorStop(1, 'rgba(28, 22, 16, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, shadowRx, 0, TWO_PI);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, cx - drawW * 0.5, cy - drawH * 0.5, drawW, drawH);
+    const s = 1.0 - lift * 0.045;
+    shadowMesh.scale.set(s, s, 1);
+    shadowMesh.material.opacity = 0.88 - lift * 0.14;
   }
 
-  // Pointer & touch drag-to-spin
+  // 2-axis Pointer & Touch Drag: horizontal spins 360°, vertical tilts to inspect the bottom & top
   canvasWrap.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     dragging = true;
     activePointerId = e.pointerId;
     lastX = e.clientX;
+    lastY = e.clientY;
     lastMoveTime = performance.now();
     velY = 0;
-    targetAngle = null;
+    velX = 0;
+    targetY = null;
+    targetX = null;
     canvasWrap.setPointerCapture(e.pointerId);
     canvasWrap.classList.add('is-dragging');
     dismissHint();
@@ -256,13 +462,18 @@ function initWineBottle(stageEl) {
     const now = performance.now();
     const dt = Math.max(0.004, (now - lastMoveTime) / 1000);
     const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
     lastX = e.clientX;
+    lastY = e.clientY;
     lastMoveTime = now;
 
-    // Drag right -> turn bottle counter-clockwise (natural grab-and-turn feel)
-    const step = -dx * 0.0095;
-    rotY += step;
-    velY = (step / dt) * 0.42 + velY * 0.58;
+    // Drag right -> spin bottle counter-clockwise; drag up -> tilt bottom up toward viewer
+    const stepY = dx * 0.0095;
+    const stepX = dy * 0.0075;
+    rotY += stepY;
+    rotX = clampPitch(rotX + stepX);
+    velY = (stepY / dt) * 0.42 + velY * 0.58;
+    velX = (stepX / dt) * 0.35 + velX * 0.65;
   });
 
   function endDrag(e) {
@@ -271,27 +482,42 @@ function initWineBottle(stageEl) {
     activePointerId = null;
     canvasWrap.classList.remove('is-dragging');
     const idleMs = performance.now() - lastMoveTime;
-    velY = idleMs > 80 ? 0 : Math.max(-14, Math.min(14, velY));
-    holdUntil = performance.now() + 2600;
+    velY = idleMs > 80 ? 0 : Math.max(-12, Math.min(12, velY));
+    velX = idleMs > 80 ? 0 : Math.max(-4, Math.min(4, velX));
+    holdUntil = performance.now() + 2800;
   }
   canvasWrap.addEventListener('pointerup', endDrag);
   canvasWrap.addEventListener('pointercancel', endDrag);
 
-  // Keyboard support (Left/Right spin, Space toggles auto-spin)
+  // Keyboard support (Left/Right spin, Up/Down tilt, Space toggles auto-spin)
   canvasWrap.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      targetAngle = null;
+      targetY = null;
       velY = 0;
-      rotY += 0.35;
-      holdUntil = performance.now() + 2600;
+      rotY -= 0.35;
+      holdUntil = performance.now() + 2800;
       dismissHint();
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      targetAngle = null;
+      targetY = null;
       velY = 0;
-      rotY -= 0.35;
-      holdUntil = performance.now() + 2600;
+      rotY += 0.35;
+      holdUntil = performance.now() + 2800;
+      dismissHint();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      targetX = null;
+      velX = 0;
+      rotX = clampPitch(rotX - 0.16);
+      holdUntil = performance.now() + 3200;
+      dismissHint();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      targetX = null;
+      velX = 0;
+      rotX = clampPitch(rotX + 0.16);
+      holdUntil = performance.now() + 3200;
       dismissHint();
     } else if (e.key === ' ') {
       e.preventDefault();
@@ -300,13 +526,15 @@ function initWineBottle(stageEl) {
   });
 
   // Front / Side / Back preset pills
-  const PRESET_ANGLES = { front: 0, side: Math.PI * 0.5, back: Math.PI };
+  const PRESET_ANGLES = { front: 0, side: -Math.PI * 0.5, back: Math.PI };
   for (const btn of viewButtons) {
     btn.addEventListener('click', () => {
       const view = btn.dataset.wineView;
       if (!(view in PRESET_ANGLES)) return;
-      targetAngle = PRESET_ANGLES[view];
+      targetY = PRESET_ANGLES[view];
+      targetX = DEFAULT_PITCH;
       velY = 0;
+      velX = 0;
       holdUntil = performance.now() + 4500;
       dismissHint();
     });
@@ -314,33 +542,42 @@ function initWineBottle(stageEl) {
 
   // Deterministic inspection API for tests & screenshots
   window.__wineBottle = {
-    setAngle(deg, pause = true) {
-      rotY = (deg * Math.PI) / 180;
+    setAngle(yawDeg, pause = true, pitchDeg = null) {
+      rotY = -(yawDeg * Math.PI) / 180;
+      if (pitchDeg !== null && pitchDeg !== undefined) {
+        rotX = clampPitch((pitchDeg * Math.PI) / 180);
+      } else {
+        rotX = DEFAULT_PITCH;
+      }
       velY = 0;
-      targetAngle = null;
+      velX = 0;
+      targetY = null;
+      targetX = null;
       autoPaused = pause;
       updatePresetState();
-      drawFrame(true);
+      applyTransforms();
+      if (modelReady) renderer.render(scene, camera);
+    },
+    getState() {
+      return {
+        yawDeg: ((-rotY * 180) / Math.PI) % 360,
+        pitchDeg: (rotX * 180) / Math.PI,
+        loaded: modelReady,
+      };
     },
     resume() {
       autoPaused = false;
       holdUntil = 0;
     },
     isLoaded() {
-      return frontReady && !loadFailed;
+      return modelReady && !loadFailed;
     },
-    loadedFrames() {
-      return loadedCount;
-    },
-    frameCount,
   };
-
-  preloadTurntable();
 
   let prevTime = performance.now();
   function tick(now) {
     requestAnimationFrame(tick);
-    if (!visible || !frontReady) return;
+    if (!visible || !modelReady) return;
 
     const dt = Math.min(0.05, (now - prevTime) / 1000);
     prevTime = now;
@@ -350,15 +587,15 @@ function initWineBottle(stageEl) {
     }
 
     if (!dragging) {
-      if (targetAngle !== null) {
-        const delta = shortestDelta(rotY, targetAngle);
-        if (Math.abs(delta) < 0.005) {
-          rotY = targetAngle;
-          targetAngle = null;
+      if (targetY !== null) {
+        const deltaY = shortestDelta(rotY, targetY);
+        if (Math.abs(deltaY) < 0.004) {
+          rotY = targetY;
+          targetY = null;
         } else {
-          rotY += delta * Math.min(1, dt * 7.5);
+          rotY += deltaY * Math.min(1, dt * 7.5);
         }
-      } else if (Math.abs(velY) > 0.015) {
+      } else if (Math.abs(velY) > 0.012) {
         rotY += velY * dt;
         velY *= Math.exp(-3.4 * dt);
       } else {
@@ -367,10 +604,33 @@ function initWineBottle(stageEl) {
           rotY += AUTO_SPEED * dt;
         }
       }
+
+      if (targetX !== null) {
+        const deltaX = targetX - rotX;
+        if (Math.abs(deltaX) < 0.004) {
+          rotX = targetX;
+          targetX = null;
+        } else {
+          rotX += deltaX * Math.min(1, dt * 7.0);
+        }
+      } else if (Math.abs(velX) > 0.01) {
+        rotX = clampPitch(rotX + velX * dt);
+        velX *= Math.exp(-5.0 * dt);
+      } else {
+        velX = 0;
+        // Gently ease vertical tilt back to the subtle hero angle once idle auto-spin resumes
+        if (!reducedMotion && !autoPaused && now > holdUntil) {
+          const backDelta = DEFAULT_PITCH - rotX;
+          if (Math.abs(backDelta) > 0.002) {
+            rotX += backDelta * Math.min(1, dt * 1.8);
+          }
+        }
+      }
     }
 
     updatePresetState();
-    drawFrame(false);
+    applyTransforms();
+    renderer.render(scene, camera);
   }
   requestAnimationFrame(tick);
 }

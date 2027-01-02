@@ -319,7 +319,7 @@ path.wordmark-wall-edge {
   position: absolute;
   inset: 0;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   outline: none;
@@ -332,6 +332,11 @@ path.wordmark-wall-edge {
 
 .wine-canvas-wrap.is-dragging {
   cursor: grabbing;
+}
+
+.wine-canvas-wrap.is-unavailable {
+  cursor: default;
+  touch-action: pan-y;
 }
 
 .wine-canvas {
