@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Discover Deo Favente, a Sonoma Coast Pinot Noir from the Terra de Promissio Vineyard.">
+    <title>Deo Favente — Land of Promise</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="../future-scroll/wine-bottle.js?v=14" type="module"></script>
+    <script src="wine.js" defer></script>
+  </head>
+  <body>
+    <div class="curtain" aria-hidden="true">
+      <div class="curtain-content">
+        <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="">
+        <div class="curtain-progress"></div>
+      </div>
+    </div>
+    <main>
+      <section class="scene-track" aria-labelledby="wine-title">
+        <div class="scene">
+          <header class="masthead">
+            <div class="estate">
+              <span class="estate-flag" aria-hidden="true"></span>
+              <span>Land of Promise</span>
+            </div>
+            <a class="masthead-link" href="#acquire">Acquire <span aria-hidden="true">↗</span></a>
+          </header>
+
+          <div class="wine-intro">
+            <p class="eyebrow">Sonoma Coast Pinot Noir</p>
+            <h1 id="wine-title">Deo <em>Favente</em></h1>
+            <p class="vineyard">Terra de Promissio Vineyard</p>
+          </div>
+
+          <div class="wheel">
+            <div class="wheel-orbit">
+              <svg class="wheel-chart" viewBox="0 0 400 400" aria-hidden="true">
+                <circle cx="200" cy="200" r="199"></circle>
+                <circle cx="200" cy="200" r="177"></circle>
+                <circle class="wheel-dotted" cx="200" cy="200" r="155"></circle>
+                <path d="M200 1v44 M372.34 299.5l-38.1-22 M27.66 299.5l38.1-22"></path>
+              </svg>
+              <ol class="wheel-notes" aria-label="Tasting notes">
+                <li class="wheel-note is-active" style="--position: -48deg"><span>Wild Strawberry</span></li>
+                <li class="wheel-note" style="--position: 41deg"><span>Blood Orange</span></li>
+                <li class="wheel-note" style="--position: 186deg"><span>Rhubarb</span></li>
+              </ol>
+            </div>
+            <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=11">
+              <div class="wine-canvas-wrap">
+                <p class="wine-loader" role="status">Loading bottle preview…</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tasting">
+            <p class="eyebrow tasting-heading">The sensory wheel</p>
+            <ol class="tasting-steps">
+              <li class="tasting-step is-active">
+                <p class="tasting-number" aria-hidden="true">01 / 03</p>
+                <h2>Wild Strawberry</h2>
+                <p>Fermented with natural yeast from our vineyard.</p>
+              </li>
+              <li class="tasting-step">
+                <p class="tasting-number" aria-hidden="true">02 / 03</p>
+                <h2>Blood Orange</h2>
+                <p>Aged for 11 months in French barrels.</p>
+              </li>
+              <li class="tasting-step">
+                <p class="tasting-number" aria-hidden="true">03 / 03</p>
+                <h2>Rhubarb</h2>
+                <p>Bottled unfiltered to preserve its flavors.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="scene-footer">
+            <span class="scroll-cue"><span aria-hidden="true">↓</span> Scroll to explore</span>
+            <p>Clone 777 <span aria-hidden="true">·</span> 13.2% ABV</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="acquire" id="acquire" aria-labelledby="tribute-title">
+        <div class="acquire-inner">
+          <div class="tribute">
+            <p class="eyebrow">The story behind the label</p>
+            <h2 id="tribute-title">With God’s <em>Favor</em></h2>
+            <blockquote>Translated from Latin, Deo Favente means “With God’s Favor” and was originally proposed by the Founding Fathers of our great country for the Seal of the United States of America. This wine from our vineyard, Terra de Promissio, is our tribute to the Almighty God, His guidance and providence, which our family witnessed on our journey to the Land of Promise.</blockquote>
+          </div>
+          <div class="purchase">
+            <span class="estate-flag" aria-hidden="true"></span>
+            <p class="eyebrow">Land of Promise</p>
+            <p class="purchase-wine">Deo Favente</p>
+            <p class="purchase-type">Sonoma Coast Pinot Noir</p>
+            <button type="button" class="buy-button" hidden>Buy Deo Favente <span aria-hidden="true">↗</span></button>
+            <p class="purchase-note" role="status"></p>
+            <noscript><p>This preview does not accept orders.</p></noscript>
+          </div>
+        </div>
+        <footer class="estate-footer">
+          <span>Land of Promise</span>
+          <span>Terra de Promissio Vineyard</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
