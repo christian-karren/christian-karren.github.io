@@ -27,7 +27,59 @@
       <img src="assets/lop-logo-lockup.webp" width="950" height="480" alt="">
     </div>
     <main>
-      <section class="scene-track" aria-label="Land of Promise wine collection">
+      <section class="story-hero" aria-labelledby="story-hero-title">
+        <header class="masthead">
+          <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
+          <span>Estate-grown wines</span>
+        </header>
+        <div class="story-hero-body">
+          <div class="story-intro">
+            <h1 id="story-hero-title">Pursuing the American Dream</h1>
+            <p>For over 25 years, our family has been pursuing the American Dream. Land of Promise produces premium estate-grown wines sourced from our award-winning Terra de Promissio vineyard.</p>
+            <div class="story-actions">
+              <a href="https://www.landofpromisewine.com/family" class="story-link">Our Story</a>
+              <a href="#wines" class="explore-link">Explore the Wines <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="postcards" role="group" aria-label="Photographs from our family archive">
+            <div class="postcard-stack" id="postcard-stack">
+              <div class="postcard is-active">
+                <img src="assets/story/01-sale-pending.webp" width="1500" height="1000" alt="A sale pending sign on a fence advertising 50 acres">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/02-prowler-trailer.webp" width="1500" height="1000" alt="A Prowler trailer and a red ATV beside the field">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/03-bare-hillside.webp" width="1500" height="1000" alt="The bare hillside before the vineyard was planted">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/04-planted-rows.webp" width="1500" height="1000" alt="Newly planted vineyard rows marked with stakes">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/05-atv-vineyard.webp" width="1500" height="999" alt="Riding a red ATV through the young vines">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/06-american-flag.webp" width="1500" height="999" alt="The founders with an American flag in the vineyard">
+              </div>
+              <div class="postcard" aria-hidden="true">
+                <img src="assets/story/07-winter-rows.webp" width="1500" height="999" alt="Snow dusting the rows of the vineyard">
+              </div>
+            </div>
+            <div class="postcard-footer">
+              <span class="eyebrow">From the family archive</span>
+              <div class="postcard-controls" hidden>
+                <span class="postcard-count" aria-hidden="true">01 / 07</span>
+                <button type="button" class="postcard-prev" aria-controls="postcard-stack" aria-label="Previous photograph">←</button>
+                <button type="button" class="postcard-next" aria-controls="postcard-stack" aria-label="Next photograph">→</button>
+                <button type="button" class="postcard-play">Pause</button>
+                <span class="postcard-announcement" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene-track" id="wines" aria-label="Land of Promise wine collection" tabindex="-1">
         <div class="scene">
           <div class="backdrops" aria-hidden="true">
             <div class="backdrop is-active"></div>
@@ -35,20 +87,15 @@
             <div class="backdrop"></div>
             <div class="backdrop"></div>
             <div class="backdrop"></div>
-            <div class="backdrop"></div>
           </div>
           <header class="masthead">
-            <a href="#" aria-label="Land of Promise wines, introduction">
+            <a href="#" aria-label="Back to the Land of Promise introduction">
               <img src="assets/lop-wordmark.webp" width="950" height="86" alt="Land of Promise">
             </a>
             <span>Estate-grown wines</span>
           </header>
 
           <div class="scene-body">
-            <div class="wine-intro">
-              <h1>The wines</h1>
-              <p>For over 25 years, our family has been pursuing the American Dream. Land of Promise produces premium estate-grown wines sourced from our award-winning Terra de Promissio vineyard.</p>
-            </div>
             <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=12">
               <div class="wine-canvas-wrap" role="group" aria-label="3D Deo Favente bottle. Drag or use the arrow keys to inspect; Space toggles rotation." tabindex="0">
                 <p class="wine-loader" role="status">Loading bottle…</p>
@@ -56,10 +103,9 @@
               <noscript><p class="wine-error">The 3D bottle preview requires JavaScript.</p></noscript>
             </div>
             <div class="wine-caption">
-              <p class="scene-cue" hidden><span>Scroll to explore</span><span>Select a wine</span></p>
-              <div class="wine-details" hidden>
-                <h2 class="wine-name"></h2>
-                <div class="wine-actions">
+              <div class="wine-details">
+                <h2 class="wine-name">Terra de Promissio</h2>
+                <div class="wine-actions" hidden>
                   <button type="button" class="notes-button" aria-haspopup="dialog" aria-controls="wine-notes">Tribute &amp; Notes</button>
                   <button type="button" class="buy-button">Buy</button>
                 </div>
@@ -142,6 +188,22 @@
           <p class="action-note mailing-note" role="status"></p>
         </div>
       </section>
+
+      <dialog id="story-notes" class="notes-drawer" aria-labelledby="story-notes-title">
+        <div class="drawer-content">
+          <header class="drawer-header">
+            <h2 id="story-notes-title">Our Story</h2>
+            <form method="dialog">
+              <button type="submit" autofocus>Close</button>
+            </form>
+          </header>
+          <section aria-label="The beginnings of Land of Promise">
+            <p>Charles and Diana Karren bought an old dairy farm near Petaluma and planted the first 32 acres of Pinot Noir in 2002. Diana’s family came from Russia to help farm the land, and an American flag on the property became a symbol of what they were building together.</p>
+            <p>They named the vineyard Terra de Promissio, Latin for Land of Promise. Their first grape harvest was ready in 2005. In 2013, Diana made 100 cases of the family’s own wine.</p>
+          </section>
+          <a class="story-source" href="https://www.landofpromisewine.com/family">Meet the Karren family</a>
+        </div>
+      </dialog>
 
       <dialog id="wine-notes" class="notes-drawer" aria-labelledby="notes-title">
         <div class="drawer-content">
