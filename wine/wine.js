@@ -1,7 +1,8 @@
 const track = document.querySelector('.scene-track');
 const scene = track.querySelector('.scene');
 const notes = [...track.querySelectorAll('.tasting-notes li')];
-const canvasWrap = track.querySelector('.wine-canvas-wrap');
+const stage = track.querySelector('.wine-stage');
+const canvasWrap = stage.querySelector('.wine-canvas-wrap');
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 620px)');
 const buyButton = document.querySelector('.buy-button');
 const purchaseNote = document.querySelector('.purchase-note');
@@ -13,7 +14,9 @@ buyButton.addEventListener('click', () => {
 
 const tastingStart = .22;
 const bottomStart = .66;
-const bottomHold = .91;
+const bottomHold = .84;
+const bottomYaw = 300;
+const bottomPitch = -76;
 
 let activeNote = 0;
 let phase = 'hero';
@@ -43,13 +46,13 @@ function showProgress(value) {
   }
 
   const tilt = ease(clamp((value - bottomStart) / (bottomHold - bottomStart)));
-  const yaw = 360 * ease(spin) + 90 * tilt;
-  const pitch = -6 - 70 * tilt;
+  const yaw = 360 * ease(spin) + (bottomYaw - 360) * tilt;
+  const pitch = -6 + (bottomPitch + 6) * tilt;
   const bottle = window.__wineBottle;
   if (bottle?.isLoaded() &&
       (Math.abs(yaw - previousYaw) > .05 || Math.abs(pitch - previousPitch) > .05)) {
     bottle.setAngle(yaw, true, pitch);
-    canvasWrap.style.setProperty('--inspection', tilt);
+    if (pitch !== previousPitch) stage.style.setProperty('--inspection', tilt);
     previousYaw = yaw;
     previousPitch = pitch;
   }
@@ -58,12 +61,16 @@ function showProgress(value) {
 function render(time) {
   frame = 0;
   const target = scrollRange > 0 ? clamp(window.scrollY / scrollRange) : 0;
-  const elapsed = previousTime ? Math.min(50, time - previousTime) : 16;
+  const elapsed = previousTime ? Math.min(120, time - previousTime) : 16;
   progress += (target - progress) * (1 - Math.exp(-elapsed / 75));
   if (Math.abs(target - progress) < .0005) progress = target;
   showProgress(progress);
-  previousTime = time;
-  if (progress !== target) requestFrame();
+  if (progress !== target) {
+    previousTime = time;
+    requestFrame();
+  } else {
+    previousTime = 0;
+  }
 }
 
 function requestFrame() {
