@@ -352,9 +352,10 @@ async function initWineBottle(stageEl) {
           mat.metalness = 0.0;
           mat.envMapIntensity = 0.10;
           mat.polygonOffset = true;
-          mat.polygonOffsetFactor = -1;
-          mat.polygonOffsetUnits = -1;
-          if (mat.normalScale) mat.normalScale.set(0.48, 0.48);
+          mat.polygonOffsetFactor = -8;
+          mat.polygonOffsetUnits = -8;
+          obj.renderOrder = 2;
+          if (mat.normalScale) mat.normalScale.set(0.55, 0.55);
           const isFrontLabel = name.includes('FrontLabel') || matName.includes('FrontLabel');
           for (const mapKey of ['map', 'normalMap', 'metalnessMap', 'roughnessMap']) {
             if (mat[mapKey]) {
