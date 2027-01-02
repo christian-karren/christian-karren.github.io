@@ -334,6 +334,11 @@ path.wordmark-wall-edge {
   cursor: grabbing;
 }
 
+.wine-canvas-wrap.is-unavailable {
+  cursor: default;
+  touch-action: pan-y;
+}
+
 .wine-canvas {
   display: block;
   width: 100%;

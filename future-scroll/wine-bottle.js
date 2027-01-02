@@ -1,10 +1,7 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
 const stage = document.querySelector('[data-wine-stage]');
 if (stage) initWineBottle(stage);
 
-function createWindowTexture() {
+function createWindowTexture(THREE) {
   const w = 256;
   const h = 384;
   const c = document.createElement('canvas');
@@ -41,7 +38,7 @@ function createWindowTexture() {
   return tex;
 }
 
-function createSoftCardTexture(peak = 1.0, tint = '#f7f2ea') {
+function createSoftCardTexture(THREE, peak = 1.0, tint = '#f7f2ea') {
   const w = 128;
   const h = 128;
   const c = document.createElement('canvas');
@@ -66,7 +63,7 @@ function createSoftCardTexture(peak = 1.0, tint = '#f7f2ea') {
   return tex;
 }
 
-function createTastingRoomEnvironment(renderer) {
+function createTastingRoomEnvironment(THREE, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
@@ -82,7 +79,7 @@ function createTastingRoomEnvironment(renderer) {
   envScene.add(new THREE.Mesh(domeGeo, domeMat));
 
   // Broad, very soft warm room wall bounce behind/beside camera for subtle glass curvature depth
-  const roomTex = createSoftCardTexture(1.0, '#d8d2c7');
+  const roomTex = createSoftCardTexture(THREE, 1.0, '#d8d2c7');
   const roomMat = new THREE.MeshBasicMaterial({
     map: roomTex,
     color: new THREE.Color().setRGB(0.42, 0.41, 0.38),
@@ -94,7 +91,7 @@ function createTastingRoomEnvironment(renderer) {
   envScene.add(roomMesh);
 
   // Primary natural daylight window (upper-right) with balanced HDR luminance
-  const winTex = createWindowTexture();
+  const winTex = createWindowTexture(THREE);
   const winMat = new THREE.MeshBasicMaterial({
     map: winTex,
     color: new THREE.Color().setRGB(3.6, 3.5, 3.35),
@@ -106,7 +103,7 @@ function createTastingRoomEnvironment(renderer) {
   envScene.add(winMesh);
 
   // Secondary narrow rim light on far-left so the dark silhouette edge catches a restrained gleam
-  const rimTex = createSoftCardTexture(1.0, '#eef3f9');
+  const rimTex = createSoftCardTexture(THREE, 1.0, '#eef3f9');
   const rimMat = new THREE.MeshBasicMaterial({
     map: rimTex,
     color: new THREE.Color().setRGB(1.35, 1.38, 1.45),
@@ -118,7 +115,7 @@ function createTastingRoomEnvironment(renderer) {
   envScene.add(rimMesh);
 
   // Small overhead skylight catchlight for crisp neck & shoulder curvature
-  const topTex = createSoftCardTexture(1.0, '#fffbf4');
+  const topTex = createSoftCardTexture(THREE, 1.0, '#fffbf4');
   const topMat = new THREE.MeshBasicMaterial({
     map: topTex,
     color: new THREE.Color().setRGB(1.85, 1.82, 1.75),
@@ -130,7 +127,7 @@ function createTastingRoomEnvironment(renderer) {
   envScene.add(topMesh);
 
   // Subtle warm lower table/floor bounce so the rounded heel & recessed punt gleam when tilted up
-  const floorTex = createSoftCardTexture(1.0, '#f0e6d6');
+  const floorTex = createSoftCardTexture(THREE, 1.0, '#f0e6d6');
   const floorMat = new THREE.MeshBasicMaterial({
     map: floorTex,
     color: new THREE.Color().setRGB(0.75, 0.71, 0.64),
@@ -160,7 +157,7 @@ function createTastingRoomEnvironment(renderer) {
   return envRT;
 }
 
-function createFloorShadowMesh() {
+function createFloorShadowMesh(THREE) {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = size;
@@ -185,7 +182,7 @@ function createFloorShadowMesh() {
   return mesh;
 }
 
-function initWineBottle(stageEl) {
+async function initWineBottle(stageEl) {
   const canvasWrap = stageEl.querySelector('.wine-canvas-wrap');
   const loaderEl = stageEl.querySelector('.wine-loader');
   const hintEl = stageEl.querySelector('.wine-hint');
@@ -197,6 +194,7 @@ function initWineBottle(stageEl) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function showUnavailable(message) {
+    canvasWrap.classList.add('is-unavailable');
     if (loaderEl) loaderEl.setAttribute('hidden', '');
     if (hintEl) hintEl.setAttribute('hidden', '');
     if (viewsEl) viewsEl.setAttribute('hidden', '');
@@ -208,6 +206,20 @@ function initWineBottle(stageEl) {
       msg.textContent = message;
       canvasWrap.appendChild(msg);
     }
+  }
+
+  let THREE;
+  let GLTFLoader;
+  try {
+    const [threeMod, loaderMod] = await Promise.all([
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+    ]);
+    THREE = threeMod;
+    GLTFLoader = loaderMod.GLTFLoader;
+  } catch {
+    showUnavailable('Unable to load the 3D bottle preview right now.');
+    return;
   }
 
   let renderer;
@@ -231,7 +243,7 @@ function initWineBottle(stageEl) {
   canvasWrap.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const envRT = createTastingRoomEnvironment(renderer);
+  const envRT = createTastingRoomEnvironment(THREE, renderer);
   scene.environment = envRT.texture;
 
   // Camera slightly below center looking gently up so the bottle feels like it's floating above you
@@ -255,7 +267,7 @@ function initWineBottle(stageEl) {
   underFill.position.set(0.5, -2.5, 2.2);
   scene.add(underFill);
 
-  const shadowMesh = createFloorShadowMesh();
+  const shadowMesh = createFloorShadowMesh(THREE);
   scene.add(shadowMesh);
 
   // Outer pitch group (tilts up/down so you can see the bottom & recessed punt)
