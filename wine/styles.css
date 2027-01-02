@@ -199,7 +199,6 @@ button { font: inherit; }
 .tasting-steps { list-style: none; padding: 0; }
 .tasting-step + .tasting-step { margin-top: 6px; }
 .tasting-step h2 { font: 400 26px/1.04 var(--serif); }
-.tasting-step p { margin-top: 4px; font-size: 13px; color: var(--muted); }
 .is-scroll-driven .tasting-steps { display: grid; }
 .is-scroll-driven .tasting-step { grid-area: 1 / 1; margin: 0; padding-top: 7px; }
 .is-scroll-driven .tasting-step:not(.is-active) { opacity: 0; pointer-events: none; }
