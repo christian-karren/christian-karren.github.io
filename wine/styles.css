@@ -125,18 +125,36 @@ button:hover, a:hover { color: var(--wine); }
 .backdrop:nth-child(2) { background: radial-gradient(ellipse at 62% 28%, #faf5e8, #dcd3be 65%, #ccc4ac); }
 .backdrop:nth-child(3) { background: radial-gradient(ellipse at 44% 30%, #f1f0e9, #b9c4cc); }
 .backdrop:nth-child(4) { background: radial-gradient(ellipse at 57% 28%, #fbf7e9, #e9ddc4); }
-.backdrop:nth-child(4)::before {
+.backdrop:is(:nth-child(1), :nth-child(2), :nth-child(4))::before {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: min(30%, 44svh, 25rem);
-  aspect-ratio: 840 / 1261;
-  background: url("assets/backdrops/patriae-fidelitas.webp") left bottom / contain no-repeat;
+  background-size: contain;
+  background-repeat: no-repeat;
   mix-blend-mode: multiply;
   mask-image: linear-gradient(to right, transparent, #000 9% 82%, transparent),
     linear-gradient(to bottom, transparent, #000 9% 93%, transparent);
   mask-composite: intersect;
+}
+.backdrop:nth-child(1)::before {
+  top: 0;
+  left: 0;
+  width: min(34%, 54svh, 30rem);
+  aspect-ratio: 1000 / 792;
+  background-image: url("assets/backdrops/terra-de-promissio.webp");
+}
+.backdrop:is(:nth-child(2), :nth-child(4))::before {
+  bottom: 0;
+  width: min(30%, 44svh, 25rem);
+}
+.backdrop:nth-child(2)::before {
+  right: 0;
+  aspect-ratio: 840 / 1309;
+  background-image: url("assets/backdrops/deo-favente.webp");
+}
+.backdrop:nth-child(4)::before {
+  left: 0;
+  aspect-ratio: 840 / 1261;
+  background-image: url("assets/backdrops/patriae-fidelitas.webp");
 }
 .backdrop:nth-child(5) { background: radial-gradient(ellipse at 57% 34%, #fbf0df, #dcb5a5); }
 
@@ -319,7 +337,8 @@ body:has(.notes-drawer[open]) { overflow: hidden; }
   .story-intro h1 { font-size: clamp(51px, 13vw, 76px); text-wrap: initial; }
   .story-intro p { margin-top: 15px; font-size: 14px; line-height: 1.55; }
   .story-actions { margin-top: 11px; }
-  .backdrop:nth-child(4)::before {
+  .backdrop:nth-child(1)::before { width: min(44%, 27svh); }
+  .backdrop:is(:nth-child(2), :nth-child(4))::before {
     bottom: calc(144px + clamp(10px, 2.5vh, 25px));
     width: min(35%, 23svh);
     opacity: .84;
