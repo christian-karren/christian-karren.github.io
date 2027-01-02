@@ -17,6 +17,7 @@ parser.add_argument('--front-label', default='/tmp/lop/front_label.png')
 parser.add_argument('--front-mr', default='/tmp/lop/front_mr.png', help='Combined glTF metallic-roughness map (G=roughness, B=metallic)')
 parser.add_argument('--back-label', default='/tmp/lop/back_label.png')
 parser.add_argument('--paper-normal', default='/tmp/lop/paper_normal.png')
+parser.add_argument('--bottom-normal', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bottom_normal.png'))
 parser.add_argument('--capsule-hex', default='70242c')
 args = parser.parse_args(argv)
 
@@ -110,40 +111,111 @@ for y_px, r in sample_pairs:
     r_use = R_body if y_px >= 1910 else min(float(r), R_body)
     glass_outer.append((r_use, z))
 
-# Smooth 32-point rounded Burgundy heel
+# Smooth 32-point rounded Saverglass Burgundy heel (curves cleanly into the wider knurled resting ring)
 z_heel_start = y_px_to_z(2710)
 z_bottom = -H_m * 0.5
 heel_h = z_heel_start - z_bottom
-r_contact = R_body * 0.68
+r_heel_end = R_body * 0.892
 n_heel = 32
 for k in range(1, n_heel + 1):
     t = k / n_heel
     ang = t * (math.pi * 0.5)
-    r_h = r_contact + (R_body - r_contact) * (max(0.0, math.cos(ang)) ** 0.72)
-    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.88)
+    r_h = r_heel_end + (R_body - r_heel_end) * (max(0.0, math.cos(ang)) ** 0.78)
+    z_h = z_heel_start - heel_h * (max(0.0, math.sin(ang)) ** 0.86)
     glass_outer.append((float(r_h), float(z_h)))
-
-# Detailed rounded contact ring + deep recessed Burgundy punt (visible when tilted up!)
-glass_outer.extend([
-    (R_body * 0.655, z_bottom),
-    (R_body * 0.630, z_bottom),
-    (R_body * 0.605, z_bottom + 0.0007),
-    (R_body * 0.575, z_bottom + 0.0022),
-    (R_body * 0.530, z_bottom + 0.0052),
-    (R_body * 0.465, z_bottom + 0.0102),
-    (R_body * 0.385, z_bottom + 0.0160),
-    (R_body * 0.295, z_bottom + 0.0218),
-    (R_body * 0.200, z_bottom + 0.0268),
-    (R_body * 0.105, z_bottom + 0.0304),
-    (R_body * 0.040, z_bottom + 0.0320),
-    (0.0,            z_bottom + 0.0326),
-])
 
 bottle_root = bpy.data.objects.new('BottleRoot', None)
 bpy.context.collection.objects.link(bottle_root)
 
 glass_obj = create_lathe_object('BottleGlass', glass_outer, segments=128)
 glass_obj.parent = bottle_root
+
+
+def create_bottle_base_object(name, segments=192):
+    """Saverglass Burgundy bottle base with 96-rib knurled resting ring, wide glossy punt,
+    and planar bottom UVs for embossed 75cl / 63mm / center SG glass markings."""
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new('UVMap')
+
+    # Radial profile from outer heel join inward to center punt apex
+    base_profile = [
+        (R_body * 0.900, z_bottom + 0.0005),
+        (R_body * 0.885, z_bottom + 0.0001),
+        (R_body * 0.860, z_bottom),
+        (R_body * 0.825, z_bottom),
+        (R_body * 0.790, z_bottom),
+        (R_body * 0.762, z_bottom + 0.0003),
+        (R_body * 0.735, z_bottom + 0.0014),
+        (R_body * 0.695, z_bottom + 0.0042),
+        (R_body * 0.640, z_bottom + 0.0092),
+        (R_body * 0.575, z_bottom + 0.0156),
+        (R_body * 0.515, z_bottom + 0.0218),
+        (R_body * 0.455, z_bottom + 0.0258),
+        (R_body * 0.390, z_bottom + 0.0286),
+        (R_body * 0.320, z_bottom + 0.0308),
+        (R_body * 0.250, z_bottom + 0.0326),
+        (R_body * 0.180, z_bottom + 0.0342),
+        (R_body * 0.110, z_bottom + 0.0352),
+        (R_body * 0.045, z_bottom + 0.0358),
+    ]
+
+    rings = []
+    for r, z in base_profile:
+        r_frac = r / R_body
+        r_env = max(0.0, 1.0 - ((r_frac - 0.825) / 0.058) ** 2) ** 1.3
+        ring = []
+        for i in range(segments):
+            ang = 2.0 * math.pi * i / segments
+            # Subtle 3D radial knurling relief on the 96-rib resting ring
+            knurl = -0.00035 * r_env * (0.5 + 0.5 * math.cos(96.0 * ang + 16.0 * (r_frac - 0.825)))
+            x = r * math.cos(ang)
+            y = r * math.sin(ang)
+            ring.append(bm.verts.new((x, y, z + knurl)))
+        rings.append(ring)
+
+    center_v = bm.verts.new((0.0, 0.0, z_bottom + 0.0360))
+
+    def planar_uv(v):
+        # Match bottom_normal.png viewed from -Z (looking up at the bottle bottom)
+        u = 0.5 - 0.48 * (v.co.x / R_body)
+        vt = 0.5 - 0.48 * (v.co.y / R_body)
+        return (u, vt)
+
+    for ri in range(len(rings) - 1):
+        r0 = rings[ri]
+        r1 = rings[ri + 1]
+        for i in range(segments):
+            j = (i + 1) % segments
+            f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+            for loop in f.loops:
+                loop[uv_layer].uv = planar_uv(loop.vert)
+
+    inner_ring = rings[-1]
+    for i in range(segments):
+        j = (i + 1) % segments
+        f = bm.faces.new((inner_ring[i], inner_ring[j], center_v))
+        for loop in f.loops:
+            loop[uv_layer].uv = planar_uv(loop.vert)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Ensure bottom-facing normals point outward (-Z)
+    for f in bm.faces:
+        if f.normal.z > 0.0:
+            f.normal_flip()
+    bm.to_mesh(mesh)
+    bm.free()
+
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    return obj
+
+
+base_obj = create_bottle_base_object('BottleBase', segments=192)
+base_obj.parent = bottle_root
 
 # 2. Straight Matte-Burgundy Foil Capsule with Crisp Raised Lip Band
 z_cap_top = y_px_to_z(y_top)
@@ -288,6 +360,28 @@ bsdf_g.inputs['Metallic'].default_value = 0.0
 bsdf_g.inputs['Roughness'].default_value = 0.045
 bsdf_g.inputs['IOR'].default_value = 1.52
 glass_obj.data.materials.append(mat_glass)
+
+mat_base = bpy.data.materials.new('BurgundyGlassBase')
+mat_base.use_nodes = True
+nt_b = mat_base.node_tree
+nt_b.nodes.clear()
+out_b = nt_b.nodes.new('ShaderNodeOutputMaterial')
+bsdf_b = nt_b.nodes.new('ShaderNodeBsdfPrincipled')
+bsdf_b.inputs['Base Color'].default_value = (0.0022, 0.0040, 0.0018, 1.0)
+bsdf_b.inputs['Metallic'].default_value = 0.0
+bsdf_b.inputs['Roughness'].default_value = 0.045
+bsdf_b.inputs['IOR'].default_value = 1.52
+if args.bottom_normal and os.path.exists(args.bottom_normal):
+    tex_bn = nt_b.nodes.new('ShaderNodeTexImage')
+    img_bn = bpy.data.images.load(args.bottom_normal)
+    set_linear_cs(img_bn)
+    tex_bn.image = img_bn
+    nrm_b = nt_b.nodes.new('ShaderNodeNormalMap')
+    nrm_b.inputs['Strength'].default_value = 1.0
+    nt_b.links.new(tex_bn.outputs['Color'], nrm_b.inputs['Color'])
+    nt_b.links.new(nrm_b.outputs['Normal'], bsdf_b.inputs['Normal'])
+nt_b.links.new(bsdf_b.outputs['BSDF'], out_b.inputs['Surface'])
+base_obj.data.materials.append(mat_base)
 
 mat_cap = bpy.data.materials.new('BurgundyFoil')
 mat_cap.use_nodes = True
