@@ -9,7 +9,7 @@
     <link rel="icon" href="data:,">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@600&amp;display=swap">
     <link rel="stylesheet" href="styles.css">
     <script type="importmap">
       {
@@ -76,14 +76,12 @@
 
       <section class="scene-track" id="wines" aria-label="Land of Promise wine collection" tabindex="-1">
         <div class="scene">
-          <div class="backdrops" aria-hidden="true">
-            <div class="backdrop is-active"></div>
-            <div class="backdrop"></div>
-            <div class="backdrop"></div>
-            <div class="backdrop"></div>
-            <div class="backdrop"></div>
-          </div>
           <div class="scene-body">
+            <div class="backdrops" aria-hidden="true">
+              <img class="backdrop backdrop-eagle is-active" data-wine-stage-index="0" src="assets/backdrops/terra-de-promissio.webp" width="1000" height="792" alt="">
+              <img class="backdrop" data-wine-stage-index="1" src="assets/backdrops/deo-favente.webp" width="840" height="1309" alt="">
+              <img class="backdrop" data-wine-stage-index="3" src="assets/backdrops/patriae-fidelitas.webp" width="840" height="1261" alt="">
+            </div>
             <div class="wine-stage" data-wine-stage data-wine-model="../future-scroll/assets/deo-favente-2023.glb?v=12">
               <div class="wine-canvas-wrap" role="group" aria-label="3D Deo Favente bottle. Drag or use the arrow keys to inspect; Space toggles rotation." tabindex="0">
                 <p class="wine-loader" role="status">Loading bottle…</p>
@@ -92,10 +90,11 @@
             </div>
             <div class="wine-caption">
               <div class="wine-details">
-                <h2 class="wine-name">Terra de Promissio</h2>
+                <h2 class="wine-name"><span>Terra de</span> <em>Promissio</em></h2>
+                <p class="wine-meaning">Land of Promise</p>
                 <div class="wine-actions" hidden>
-                  <button type="button" class="notes-button" aria-haspopup="dialog" aria-controls="wine-notes">Tribute &amp; Notes</button>
-                  <button type="button" class="buy-button">Buy</button>
+                  <button type="button" class="notes-button" aria-haspopup="dialog" aria-controls="wine-notes">Tribute &amp; Notes <span aria-hidden="true">↗</span></button>
+                  <button type="button" class="buy-button">Buy <span aria-hidden="true">→</span></button>
                 </div>
                 <p class="purchase-note" role="status"></p>
               </div>
