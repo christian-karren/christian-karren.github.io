@@ -387,7 +387,7 @@ async function initWineBottle(stageEl) {
   const AUTO_SPEED = 0.26;
   const DEFAULT_PITCH = -0.10; // ~-5.7° hero angle: subtle hint of the rounded heel while keeping label crisp
   const MIN_PITCH = -1.35;     // ~-77° tilted up so you can inspect the full knurled ring, punt & embossed marks
-  const MAX_PITCH = 0.34;      // ~+19° tilted down to peek at the burgundy foil top & embossed flag mark
+  const MAX_PITCH = 1.35;      // ~+77° tilted down so you can inspect the burgundy foil top & 3D embossed silver flag
 
   let rotY = 0;
   let velY = 0;
@@ -473,8 +473,15 @@ async function initWineBottle(stageEl) {
           obj.material.metalness = 0.10;
           obj.material.needsUpdate = true;
         } else if (name.includes('FoilTopMark') || matName.includes('FoilTopMark')) {
-          obj.material.envMapIntensity = 0.65;
-          obj.material.needsUpdate = true;
+          obj.material.dispose();
+          obj.material = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(0xf0f1f3),
+            metalness: 0.72,
+            roughness: 0.25,
+            clearcoat: 0.32,
+            clearcoatRoughness: 0.24,
+            envMapIntensity: 1.45,
+          });
         }
       });
 
