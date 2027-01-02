@@ -331,10 +331,12 @@ def create_3d_punt_marks(name, parent_obj):
             add_beveled_glyph(ch, gx, gy, rot_z, size_m, font_sans, extrude_m=0.00036, bevel_m=0.00042)
 
     # 1. Bold rounded raised-glass lettering seated close around the inner well (r = 0.370 * R_body)
+    # With Rx(pi) + Rz(ang - pi/2), glyph +X points along decreasing ang (+sin, -cos), so negative step_deg
+    # lays out '75cl', '63mm', and '11' left-to-right in reading order when viewed from below (-Z).
     r_txt = R_body * 0.370
-    add_arc_text('75cl', r_txt, -28.0, 21.0, R_body * 0.155)
-    add_arc_text('63mm', r_txt, 122.0, 25.0, R_body * 0.155)
-    add_arc_text('11',   r_txt, -118.0, 16.0, R_body * 0.125)
+    add_arc_text('75cl', r_txt,  35.0, -21.0, R_body * 0.155)
+    add_arc_text('63mm', r_txt, 197.0, -25.0, R_body * 0.155)
+    add_arc_text('11',   r_txt, -102.0, -16.0, R_body * 0.125)
 
     # 2. One bold S filling most of the thin clean rounded-rectangle frame on the center bump
     add_beveled_glyph('S', 0.0, 0.0, 0.0, R_body * 0.250, font_serif, extrude_m=0.00034, bevel_m=0.00032)
