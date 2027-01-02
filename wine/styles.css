@@ -1,300 +1,195 @@
 :root {
   color-scheme: light;
-  --paper: #f4ece0;
-  --ink: #221914;
-  --muted: #65564d;
-  --line: #22191429;
-  --red: #8b1e24;
+  --ivory: #f6f2ea;
+  --ink: #29221d;
+  --muted: #5e514a;
+  --wine: #721e2b;
   --serif: "Instrument Serif", Georgia, serif;
-  --sans: system-ui, sans-serif;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
-  --paper-canvas: var(--grain), radial-gradient(ellipse at 51% 47%, #faf6ee 5%, var(--paper) 57%, #e9dac7 100%);
+  --gutter: clamp(24px, 5.5vw, 96px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
-h1, h2, p, blockquote, ol { margin: 0; }
-em { font-weight: inherit; }
+body { margin: 0; background: var(--ivory); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; }
 a { color: inherit; }
 button { font: inherit; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
-.eyebrow, .masthead, .scene-footer, .estate-footer {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-
 .curtain {
   position: fixed;
-  z-index: 5;
+  z-index: 2;
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--paper-canvas);
+  background: var(--ivory);
   pointer-events: none;
-  animation: unveil .52s .75s cubic-bezier(.72, 0, .23, 1) both;
+  animation: curtain-out .5s 1.95s ease-out both;
 }
 
-.curtain-content { width: min(275px, 65vw); }
-.curtain img { display: block; width: 100%; height: auto; }
-.curtain-progress { height: 1px; margin: 26px 28% 0; background: var(--line); }
-.curtain-progress::after {
-  content: "";
+.curtain img {
   display: block;
-  height: 100%;
-  background: var(--red);
-  transform-origin: left;
-  animation: curtain-progress .72s ease-out both;
+  width: min(475px, 80vw);
+  height: auto;
+  animation: lockup-in .35s ease-out both;
 }
 
-@keyframes curtain-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes unveil { to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes lockup-in { from { opacity: 0; } }
+@keyframes curtain-out { to { opacity: 0; visibility: hidden; } }
 
-.scene-track { min-height: 100dvh; }
-.scene-track.is-scroll-driven { height: 380dvh; }
+.scene-track.is-scroll-driven { height: 420dvh; }
 .scene {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  min-height: 490px;
-  isolation: isolate;
-  background: var(--paper-canvas);
-  --gutter: clamp(24px, 5vw, 84px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at center, #fdfbf6, #f1ebe1 83%);
+  overflow: clip;
 }
+.is-scroll-driven .scene { position: sticky; top: 0; height: 100svh; }
 
-.masthead, .scene-footer {
-  position: absolute;
-  z-index: 2;
-  inset-inline: var(--gutter);
+.masthead {
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  padding: clamp(14px, 2vh, 24px) var(--gutter) 0;
 }
+.masthead img { width: clamp(145px, 13vw, 210px); height: auto; }
+.masthead a {
+  padding: 10px 0 10px 16px;
+  font-size: 14px;
+  text-underline-offset: .28em;
+}
+.masthead a:hover { color: var(--wine); }
 
-.masthead { top: 0; min-height: 79px; border-bottom: 1px solid var(--line); }
-.estate { display: flex; align-items: center; gap: 12px; }
-.estate-flag {
-  display: block;
-  width: 33px;
-  aspect-ratio: 345 / 235;
-  flex: none;
-  background: url("assets/lop-logo-lockup.webp") 50% 0 / 275.36% auto no-repeat;
-}
-.masthead-link { text-decoration: none; padding-block: 12px; }
-.masthead-link:hover { color: var(--red); }
-.masthead-link span { margin-left: 4px; color: var(--red); }
-.scene-footer { bottom: 0; min-height: 68px; border-top: 1px solid var(--line); color: var(--muted); }
-.scroll-cue { display: none; align-items: center; gap: 9px; }
-.is-scroll-driven .scroll-cue { display: flex; }
-.scroll-cue span { color: var(--red); font-size: 16px; }
-.scene-footer p { margin-left: auto; }
-.scene-footer p span { margin-inline: 3px; }
-
-.wine-intro {
-  position: absolute;
-  z-index: 1;
-  left: var(--gutter);
-  top: 46%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.wine-intro .eyebrow, .tasting .eyebrow { color: var(--red); }
-.wine-intro h1 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-block: 14px 23px;
-  font: 400 clamp(68px, 8.5vw, 150px)/.77 var(--serif);
-  letter-spacing: -.035em;
-}
-.vineyard { color: var(--muted); }
-
-.wheel {
-  --size: min(47vw, 57dvh, 590px);
-  --radius: calc(var(--size) * .4425);
-  --turn: 0deg;
-  position: absolute;
-  inset: 0;
+.scene-body {
   display: grid;
-  place-items: center;
-  overflow: clip;
-  pointer-events: none;
+  flex: 1;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  padding-inline: var(--gutter);
+  isolation: isolate;
 }
-.wheel-orbit {
-  position: relative;
-  width: var(--size);
-  aspect-ratio: 1;
-  transform: rotate(var(--turn));
+.wine-intro {
+  grid-area: 1 / 1;
+  z-index: 1;
+  max-width: 22rem;
 }
-.wheel-chart { display: block; width: 100%; height: 100%; fill: none; stroke: #745c4b5c; stroke-width: .75; }
-.wheel-dotted { stroke-dasharray: 1 4; }
-.wheel-notes { list-style: none; padding: 0; }
-.wheel-note {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: rotate(var(--position)) translateX(var(--radius)) rotate(calc(0deg - var(--position) - var(--turn)));
+.wine-intro h1, .purchase h2 {
+  font: 400 clamp(39px, 3.65vw, 60px)/1 var(--serif);
+}
+.wine-intro p {
+  max-width: 34ch;
+  margin-top: 16px;
   color: var(--muted);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
-.wheel-note:nth-child(1) { --nudge: clamp(18px, 5.5vw, 26px); }
-.wheel-note:nth-child(2) { --nudge: clamp(16px, 6vw, 30px); --label-y: 13px; }
-.wheel-note::before {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-}
-.wheel-note span {
-  position: absolute;
-  top: var(--label-y, -13px);
-  left: var(--nudge, 0px);
-  width: max-content;
-  transform: translate(-50%, -50%);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-.wheel-note.is-active { color: var(--red); }
-.wheel-note.is-active span::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -3px;
-  height: 1px;
-  background: currentColor;
-  opacity: .45;
-}
+
 .wine-stage {
-  position: absolute;
-  width: min(62vw, 80dvh);
-  height: min(68dvh, 690px);
+  --stage-height: min(95svh, 950px);
+  --base-lift: -56px;
+  position: relative;
+  grid-area: 1 / 2;
+  justify-self: center;
+  width: calc(var(--stage-height) * .86);
+  height: var(--stage-height);
 }
-.wine-canvas-wrap { position: absolute; inset: 0; }
+.wine-canvas-wrap { position: absolute; inset: 0; touch-action: pan-y; }
+.is-scroll-driven .wine-canvas-wrap { pointer-events: none; }
 .wine-canvas { display: block; width: 100%; height: 100%; }
+.is-scroll-driven .wine-stage {
+  translate: 0 calc(var(--inspection, 0) * var(--base-lift));
+}
+.is-scroll-driven .wine-canvas {
+  filter: brightness(calc(1 + var(--inspection, 0) * .22));
+}
 .wine-loader, .wine-error {
   position: absolute;
-  inset: 50% 17% auto;
+  inset: 50% 18% auto;
   transform: translateY(-50%);
   text-align: center;
   color: var(--muted);
   font-size: 13px;
 }
-.wine-error { padding: 8px; background: var(--paper); }
 
-.tasting {
-  position: absolute;
+.tasting-notes {
   z-index: 1;
-  right: var(--gutter);
-  bottom: max(94px, 15%);
-  width: clamp(144px, 15vw, 225px);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+  grid-area: 1 / 3;
+  padding: 0;
+  list-style: none;
+  color: var(--wine);
+  font: 400 clamp(32px, 3.5vw, 54px)/1.05 var(--serif);
 }
-.tasting-steps { list-style: none; padding: 0; }
-.tasting-step + .tasting-step { margin-top: 6px; }
-.tasting-step h2 { font: 400 26px/1.04 var(--serif); }
-.is-scroll-driven .tasting-steps { display: grid; }
-.is-scroll-driven .tasting-step { grid-area: 1 / 1; margin: 0; padding-top: 7px; }
-.is-scroll-driven .tasting-step:not(.is-active) { opacity: 0; pointer-events: none; }
-.is-scroll-driven .tasting-step h2 { font-size: clamp(30px, 3vw, 42px); }
+.is-scroll-driven .wine-intro,
+.is-scroll-driven .tasting-notes {
+  transition: opacity .32s ease-out;
+}
+.is-scroll-driven:not([data-phase="hero"]) .wine-intro,
+.is-scroll-driven:not([data-phase="tasting"]) .tasting-notes {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.is-scroll-driven .tasting-notes { display: grid; }
+.is-scroll-driven .tasting-notes li { grid-area: 1 / 1; transition: opacity .24s ease-out; }
+.is-scroll-driven .tasting-notes li:not(.is-active) { opacity: 0; user-select: none; }
 
 .acquire {
+  min-height: 100svh;
   display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 100dvh;
-  padding: clamp(56px, 13dvh, 150px) clamp(24px, 8vw, 125px) 0;
-  color: #f9eddf;
-  background: var(--grain), radial-gradient(ellipse at 86% 15%, #612729, #381616 57%, #2b1415);
+  place-items: center;
+  padding: 56px var(--gutter);
+  background: var(--ivory);
+  text-align: center;
 }
-.acquire-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 340px);
-  align-items: center;
-  gap: clamp(40px, 9vw, 150px);
-  width: min(100%, 1200px);
-  margin: auto;
-  padding-bottom: 45px;
-}
-.tribute .eyebrow, .purchase .eyebrow { color: #e1bdaf; }
-.tribute h2 { margin-block: 13px 24px; font: 400 clamp(55px, 7.4vw, 120px)/.89 var(--serif); letter-spacing: -.025em; }
-.tribute blockquote { max-width: 33em; margin: 0; font: 400 clamp(20px, 2.05vw, 29px)/1.23 var(--serif); }
-.purchase { padding: 24px 0 0; border-top: 1px solid #f9eddf50; }
-.purchase .estate-flag { width: 50px; margin-bottom: 16px; }
-.purchase-wine { margin-top: 3px; font: 400 40px/.98 var(--serif); }
-.purchase-type { margin-top: 6px; color: #e1bdaf; font-size: 13px; }
+.purchase img { display: block; width: min(280px, 100%); height: auto; margin: 0 auto 38px; }
+.purchase h2 { margin-bottom: 25px; }
 .buy-button {
-  width: 100%;
-  margin-top: 20px;
-  padding: 13px 17px;
-  border: 1px solid #f9eddf;
-  background: #f9eddf;
-  color: #381616;
-  font-weight: 650;
-  text-align: left;
+  padding: 11px 46px;
+  border: 1px solid var(--wine);
+  border-radius: 0;
+  background: var(--wine);
+  color: #fffaf4;
+  font-size: 14px;
   cursor: pointer;
 }
-.buy-button span { float: right; }
-.buy-button:hover { background: transparent; color: #f9eddf; }
-.purchase-note { min-height: 1.5em; margin-top: 9px; color: #f9eddf; font-size: 13px; }
-.estate-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  padding-block: 18px;
-  border-top: 1px solid #f9eddf50;
-  color: #e1bdaf;
-}
+.buy-button:hover { background: transparent; color: var(--wine); }
+.purchase-note, .purchase noscript { display: block; margin-top: 14px; color: var(--muted); font-size: 14px; }
+.purchase-note { min-height: 1.55em; }
 
-@media (max-width: 950px) {
-  .scene { --gutter: clamp(16px, 5vw, 42px); }
-  .masthead { min-height: 58px; }
-  .scene-footer { min-height: 47px; font-size: 9px; letter-spacing: .1em; }
-  .wine-intro { inset: clamp(70px, 12dvh, 115px) var(--gutter) auto; text-align: center; transform: none; }
-  .wine-intro h1 {
-    display: block;
-    margin-block: 5px 7px;
-    font-size: clamp(50px, 9.3vw, 88px);
-    line-height: .93;
+@media (max-width: 920px) {
+  .scene-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    text-align: center;
   }
-  .wine-intro .eyebrow { font-size: 9px; }
-  .vineyard { font-size: 12px; }
-  .wheel {
-    --size: min(70vw, 38dvh, 450px);
-    top: 2%;
+  .wine-intro { grid-area: 1 / 1; align-self: end; padding: 14px 0 4px; }
+  .wine-intro p { margin: 9px auto 0; max-width: 39ch; font-size: 14px; line-height: 1.5; }
+  .wine-stage { --stage-height: min(67svh, 590px); --base-lift: -34px; grid-area: 2 / 1; }
+  .tasting-notes { grid-area: 3 / 1; padding-bottom: 18px; }
+  .is-scroll-driven .scene-body {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding-bottom: 24px;
   }
-  .wine-stage { width: min(93vw, 75dvh); height: min(49dvh, 530px); }
-  .wheel-note span { font-size: 9px; letter-spacing: .045em; }
-  .tasting { inset: auto var(--gutter) 65px; width: auto; padding-top: 8px; }
-  .tasting-heading { font-size: 9px; }
-  .is-scroll-driven .tasting-step { padding-top: 4px; }
-  .is-scroll-driven .tasting-step h2 { font-size: clamp(28px, 5vw, 40px); }
-  .acquire-inner { grid-template-columns: 1fr; gap: 30px; padding-bottom: 25px; }
-  .acquire { padding-top: clamp(35px, 8dvh, 80px); }
-  .tribute h2 { margin-bottom: 15px; }
-  .purchase { padding-top: 15px; }
-  .purchase .estate-flag { display: none; }
-  .estate-footer { font-size: 9px; letter-spacing: .09em; }
+  .is-scroll-driven .wine-stage {
+    width: auto;
+    height: min(var(--stage-height), 100%);
+    aspect-ratio: .86;
+  }
+  .is-scroll-driven .tasting-notes { padding-bottom: 0; }
+  .purchase img { width: min(220px, 100%); margin-bottom: 32px; }
 }
 
-@media (max-width: 950px) and (max-height: 670px) {
-  .wheel { --size: min(66vw, 34dvh); top: 6%; }
-  .wine-stage { height: 40dvh; }
-  .tasting { bottom: 53px; }
-}
-
-@media (max-height: 530px) {
-  .scene-track.is-scroll-driven { height: auto; }
-  .scene { position: relative; min-height: 640px; }
-  .wheel { --size: min(57vw, 245px); top: 2%; }
-  .wine-stage { height: 300px; }
+@media (max-height: 619px) {
+  .scene-body { padding-block: 24px; }
+  .wine-stage { --stage-height: min(68svh, 420px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .curtain { display: none; }
 }
+
+noscript .wine-error { z-index: 1; background: var(--ivory); }
