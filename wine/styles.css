@@ -114,7 +114,7 @@ button:hover, a:hover { color: var(--wine); }
 }
 
 .wine-stage { position: relative; width: min(100%, 520px); min-height: 320px; }
-.wine-canvas-wrap { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
+.wine-canvas-wrap { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; cursor: grab; }
 .wine-canvas-wrap.is-dragging { cursor: grabbing; }
 .wine-canvas-wrap.is-unavailable { cursor: auto; }
 .wine-canvas { display: block; width: 100%; height: 100%; }
