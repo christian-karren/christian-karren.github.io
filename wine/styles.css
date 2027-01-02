@@ -118,6 +118,7 @@ button:hover, a:hover { color: var(--wine); }
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 74px;
   min-height: calc(100svh - var(--masthead-height));
   color: var(--paper-ink);
