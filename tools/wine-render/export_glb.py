@@ -235,6 +235,25 @@ z_lbl_top = y_px_to_z(1928)
 z_lbl_bot = y_px_to_z(2702)
 R_label = R_body + 0.00050
 
+# Remove hidden BottleGlass faces strictly behind FrontLabel and BackLabel
+# (keeping top/bottom borders and bare-glass side gaps 100% intact & flush) so
+# dark glass behind the opaque paper can never bleed into MSAA subsamples at any angle.
+bm_g = bmesh.new()
+bm_g.from_mesh(glass_obj.data)
+del_faces = []
+for f in bm_g.faces:
+    c = f.calc_center_median()
+    if z_lbl_bot + 0.0018 < c.z < z_lbl_top - 0.0018:
+        r = math.hypot(c.x, c.y)
+        if r > R_body - 0.001:
+            ang_deg = math.degrees(math.atan2(c.x, -c.y))
+            if abs(ang_deg) < 85.0 or abs(abs(ang_deg) - 180.0) < 69.0:
+                del_faces.append(f)
+bmesh.ops.delete(bm_g, geom=del_faces, context='FACES')
+bm_g.to_mesh(glass_obj.data)
+bm_g.free()
+glass_obj.data.update()
+
 front_lbl = create_label_object('FrontLabel', R_label, z_lbl_top, z_lbl_bot, 0.0, 176.0, seg_u=144, seg_v=12)
 front_lbl.parent = bottle_root
 
