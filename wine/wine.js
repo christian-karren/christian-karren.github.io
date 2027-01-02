@@ -57,6 +57,7 @@ const intro = scene.querySelector('.wine-intro');
 const backdrops = [...scene.querySelectorAll('.backdrop')];
 const cue = scene.querySelector('.scene-cue');
 const details = scene.querySelector('.wine-details');
+const detailsTrigger = details.querySelector('.notes-button');
 const name = details.querySelector('.wine-name');
 const purchaseNote = details.querySelector('.purchase-note');
 const index = scene.querySelector('.wine-index');
@@ -119,12 +120,15 @@ scene.querySelector('.masthead a').addEventListener('click', (event) => {
   event.preventDefault();
   goToStage(0);
 });
-indexButtons.forEach((button, i) => button.addEventListener('click', () => goToStage(i + 1)));
+indexButtons.forEach((button, i) => button.addEventListener('click', (event) => {
+  goToStage(i + 1);
+  if (event.detail === 0) detailsTrigger.focus({ preventScroll: true });
+}));
 window.addEventListener('scroll', requestStageSync, { passive: true });
 window.addEventListener('resize', requestStageSync);
 motion.addEventListener('change', syncMotion);
 
-details.querySelector('.notes-button').addEventListener('click', () => {
+detailsTrigger.addEventListener('click', () => {
   const wine = wines[activeStage - 1];
   if (!wine) return;
   drawer.querySelector('#notes-title').textContent = wine.name;
