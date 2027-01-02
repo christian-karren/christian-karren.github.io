@@ -16,7 +16,7 @@ let pitch = -6;
 let activeSection = 0;
 let activeNote = 0;
 let bottle;
-let canvas;
+let inspection = 0;
 let initialized = false;
 
 function draw(now) {
@@ -38,18 +38,22 @@ function draw(now) {
   const progress = motion.matches ? 0 : clamp((fromTop - bounds.top) / travel);
   let nextYaw;
   let nextPitch = -6;
-  if (progress < .45) {
-    nextYaw = 240 * progress / .45;
-  } else if (progress < .8) {
-    nextYaw = 240 + 56 * (progress - .45) / .35;
-    nextPitch -= 68 * ease(clamp((progress - .45) / .22));
+  if (progress < .43) {
+    nextYaw = 240 * progress / .43;
+  } else if (progress < .57) {
+    const approach = ease((progress - .43) / .14);
+    nextYaw = 240 + 26 * approach;
+    nextPitch -= 70 * approach;
+  } else if (progress < .81) {
+    nextYaw = 266 + 29 * ease((progress - .57) / .24);
+    nextPitch = -76;
   } else {
-    const returnProgress = (progress - .8) / .2;
-    nextYaw = 296 + 64 * returnProgress;
-    nextPitch = -74 + 68 * ease(returnProgress);
+    const upright = ease((progress - .81) / .19);
+    nextYaw = 295 + 65 * upright;
+    nextPitch = -76 + 70 * upright;
   }
 
-  const nextNote = Math.min(2, Math.floor(3 * progress / .45));
+  const nextNote = Math.min(2, Math.floor(3 * progress / .43));
   if (activeNote !== nextNote) {
     notes[activeNote].classList.remove('is-current');
     notes[nextNote].classList.add('is-current');
@@ -59,10 +63,14 @@ function draw(now) {
   if (!bottle) return;
   const moving = Math.abs(nextYaw - yaw) > .1 || Math.abs(nextPitch - pitch) > .1;
   if (initialized && yaw === nextYaw && pitch === nextPitch) return;
-  const blend = motion.matches || !moving ? 1 : 1 - Math.exp(-Math.min(now - (lastTime ?? now - 16), 34) / 72);
+  const blend = motion.matches || !moving ? 1 : 1 - Math.exp(-Math.min(now - (lastTime ?? now - 16), 100) / 72);
   yaw = blend === 1 ? nextYaw : yaw + (nextYaw - yaw) * blend;
   pitch = blend === 1 ? nextPitch : pitch + (nextPitch - pitch) * blend;
-  canvas.style.scale = 1 + .7 * ease(clamp((-pitch - 28) / 46));
+  const nextInspection = ease(clamp((-pitch - 28) / 48));
+  if (inspection !== nextInspection) {
+    canvasWrap.style.setProperty('--inspection', nextInspection);
+    inspection = nextInspection;
+  }
   bottle.setAngle(yaw, true, pitch);
   initialized = true;
   lastTime = moving ? now : undefined;
@@ -81,7 +89,6 @@ schedule();
 
 const stageObserver = new MutationObserver(() => {
   bottle = window.__wineBottle;
-  canvas = canvasWrap.querySelector('canvas');
   if (bottle || canvasWrap.classList.contains('is-unavailable')) {
     stageObserver.disconnect();
     schedule();
